@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Reteia</string>
+    <string name="title_activity_main">Reteia</string>
+    <string name="package_name">com.reteia.panel</string>
+    <string name="custom_url_scheme">com.reteia.panel</string>
+</resources>

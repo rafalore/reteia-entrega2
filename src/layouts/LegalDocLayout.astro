@@ -1,0 +1,116 @@
+---
+/**
+ * LegalDocLayout.astro
+ * Layout dark cyber-tech para documentos legales (md) renderizados.
+ * Aplica el header del sitio + CountryLayout chrome (footer país, schema país).
+ */
+import CountryLayout from './CountryLayout.astro';
+import type { CountryCode } from '../i18n/companies';
+
+interface Props {
+  country: CountryCode;
+  title: string;
+  description: string;
+  slug: string;
+}
+
+const { country, title, description, slug } = Astro.props;
+---
+
+<CountryLayout country={country} title={title} description={description}>
+  <section class="relative overflow-hidden">
+    <div class="absolute inset-0 -z-10" aria-hidden="true"
+         style="background:
+           radial-gradient(circle at 20% 0%, rgba(0,255,255,0.10), transparent 55%),
+           linear-gradient(135deg, #001F3F 0%, #00152B 100%);">
+    </div>
+    <div class="absolute inset-0 -z-10 cw-grid-bg opacity-25" aria-hidden="true"></div>
+
+    <div class="relative mx-auto max-w-3xl px-4 py-20 sm:px-6 sm:py-24 lg:px-8">
+      <span class="cw-chip">Legal · {country.toUpperCase()}</span>
+      <article class="cw-legal-prose mt-6">
+        <slot />
+      </article>
+      {slug === 'contrato' && country === 'ar' && (
+        <p class="mt-10 text-sm cw-muted">
+          <a href="/legal-pdf/contrato-ar.md" download class="cw-cta-secondary inline-block rounded-md px-4 py-2">
+            Descargar texto completo (.md)
+          </a>
+        </p>
+      )}
+    </div>
+  </section>
+</CountryLayout>
+
+<style is:global>
+  .cw-legal-prose h1 {
+    font-size: 2.25rem;
+    line-height: 1.15;
+    margin: 0 0 1rem;
+    color: var(--color-text-primary);
+  }
+  .cw-legal-prose h2 {
+    font-size: 1.5rem;
+    margin: 2rem 0 0.75rem;
+    color: var(--color-accent-cyan);
+  }
+  .cw-legal-prose h3 {
+    font-size: 1.15rem;
+    margin: 1.5rem 0 0.5rem;
+    color: var(--color-text-primary);
+  }
+  .cw-legal-prose p,
+  .cw-legal-prose li {
+    color: var(--color-text-muted);
+    line-height: 1.7;
+  }
+  .cw-legal-prose p { margin: 0.6rem 0; }
+  .cw-legal-prose ul,
+  .cw-legal-prose ol {
+    margin: 0.6rem 0 0.6rem 1.5rem;
+    list-style: disc;
+  }
+  .cw-legal-prose ol { list-style: decimal; }
+  .cw-legal-prose li { margin: 0.25rem 0; }
+  .cw-legal-prose a {
+    color: var(--color-accent-cyan);
+    text-decoration: underline;
+  }
+  .cw-legal-prose strong { color: var(--color-text-primary); }
+  .cw-legal-prose blockquote {
+    border-left: 3px solid var(--color-accent-cyan);
+    padding-left: 1rem;
+    margin: 1rem 0;
+    color: var(--color-text-muted);
+    font-style: italic;
+  }
+  .cw-legal-prose code {
+    background: rgba(0,255,255,0.08);
+    padding: 0.1rem 0.35rem;
+    border-radius: 4px;
+    font-size: 0.85em;
+    color: var(--color-accent-cyan);
+  }
+  .cw-legal-prose hr {
+    border: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,255,255,0.3), transparent);
+    margin: 2rem 0;
+  }
+  .cw-legal-prose table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 0.9rem;
+  }
+  .cw-legal-prose th,
+  .cw-legal-prose td {
+    border: 1px solid rgba(0,255,255,0.2);
+    padding: 0.5rem 0.75rem;
+    color: var(--color-text-muted);
+  }
+  .cw-legal-prose th {
+    background: rgba(0,255,255,0.06);
+    color: var(--color-text-primary);
+  }
+</style>

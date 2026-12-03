@@ -1,0 +1,220 @@
+---
+/**
+ * Landing SEO nacional: Cámaras de seguridad Argentina.
+ */
+import CountryLayout from '../../layouts/CountryLayout.astro';
+import { COMPANIES } from '../../i18n/companies';
+
+const company = COMPANIES.ar;
+
+const title = 'Cámaras de seguridad para empresas y hogares · Videovigilancia IP profesional';
+const description =
+  'Cámaras de seguridad IP para empresas y hogares en Argentina: Hikvision, Dahua y Axis. NVR/DVR, PTZ, lectura de patentes (LPR), analítica con IA, monitoreo remoto y backup en nube. Instalación profesional llave en mano.';
+
+const keywords = [
+  'camaras de seguridad para empresas',
+  'camaras de seguridad hogar',
+  'videovigilancia IP',
+  'instalacion camaras seguridad Argentina',
+  'camaras Hikvision Dahua Axis',
+  'videovigilancia empresarial',
+  'camaras IP profesionales',
+  'LPR lectura de patentes',
+  'NVR DVR empresarial',
+  'CCTV con analitica IA',
+];
+
+const faqs = [
+  {
+    question: '¿Necesito habilitación para instalar cámaras en mi propiedad?',
+    answer:
+      'Para instalaciones privadas dentro del predio (casa, negocio, oficina) no suele requerirse habilitación específica. Si la cámara enfoca vía pública o registra terceros hay obligaciones de Ley 25.326 (protección de datos personales) y se recomienda cartel de aviso. Los requisitos varían según el municipio: asesoramos en cada proyecto según su ubicación.',
+  },
+  {
+    question: '¿Cuántas cámaras necesito para mi negocio o mi casa?',
+    answer:
+      'Depende de superficie, puntos ciegos y objetivos. Un local promedio de 100 m² suele necesitar 4-6 cámaras (entrada, caja, salón, depósito). Una casa entre 4 y 8. Una nave industrial entre 12 y 30 con al menos una PTZ. En la visita técnica diseñamos el plano de cobertura exacto para tu propiedad.',
+  },
+  {
+    question: '¿Qué diferencia hay entre cámaras Hikvision, Dahua y Axis?',
+    answer:
+      'Hikvision y Dahua son las marcas más instaladas por relación precio-prestación y variedad de modelos (bala, domo, PTZ, LPR, térmicas). Axis es premium europeo, usado en aeropuertos, entidades financieras y proyectos que requieren máxima calidad y ciclo de vida largo. Instalamos las tres según necesidad.',
+  },
+  {
+    question: '¿Puedo ver las cámaras desde el celular estando fuera del país?',
+    answer:
+      'Sí. Todas las instalaciones incluyen acceso remoto seguro por app móvil (Hik-Connect, Dahua DMSS, Axis Companion). También integramos con VMS profesionales (Milestone, Genetec) para clientes más grandes. Podés estar en cualquier lugar del mundo y ver tu empresa en vivo con calidad HD.',
+  },
+  {
+    question: '¿Qué es LPR y para qué sirve?',
+    answer:
+      'LPR (License Plate Recognition) es lectura automática de patentes. Registra la patente de cada vehículo que ingresa y egresa, con foto, fecha y hora. Muy usado en countries, condominios, estacionamientos privados, campos y comercios con playa de estacionamiento. Se integra con barreras automáticas.',
+  },
+  {
+    question: '¿Ofrecen analítica con IA en las cámaras que instalan?',
+    answer:
+      'Sí. Detección de personas, vehículos, cruce de línea, permanencia en zona, conteo de personas, detección de rostros y comportamiento anómalo. Las cámaras modernas Hikvision AcuSense, Dahua WizSense y Axis con ACAP hacen la analítica en el borde y reducen falsas alarmas. Ideal para perímetros, campos y comercios.',
+  },
+];
+---
+
+<CountryLayout
+  country="ar"
+  title={title}
+  description={description}
+  keywords={keywords}
+  faqs={faqs}
+  ogImage="/og/camaras-seguridad-salta.jpg"
+>
+  <section class="relative overflow-hidden">
+    <div class="absolute inset-0 -z-10" aria-hidden="true"
+         style="background: linear-gradient(135deg, #00081A 0%, #001F3F 60%, #00152B 100%);"></div>
+    <div class="absolute inset-0 -z-10 opacity-30" aria-hidden="true"
+         style="background:
+           radial-gradient(ellipse at 20% 25%, rgba(30,144,255,0.32), transparent 60%),
+           radial-gradient(ellipse at 80% 65%, rgba(0,255,255,0.22), transparent 60%);"></div>
+
+    <div class="mx-auto max-w-5xl px-4 py-24 sm:px-6 sm:py-28 lg:px-8 lg:py-32">
+      <span class="cw-chip">
+        <span class="inline-block h-1.5 w-1.5 rounded-full" style="background:#00FFFF;box-shadow:0 0 8px #00FFFF;"></span>
+        SERVICIO NACIONAL · ARGENTINA
+      </span>
+      <nav aria-label="Breadcrumb" class="mt-4 text-sm cw-muted">
+        <a href="/ar/">Inicio</a> · <a href="/ar/servicios/empresas">Servicios</a> · <span>Cámaras de seguridad</span>
+      </nav>
+      <h1 class="cw-bigh1 mt-6">Cámaras de seguridad IP profesionales para empresas y hogares</h1>
+      <p class="mt-6 max-w-3xl text-lg leading-relaxed sm:text-xl cw-muted" style="text-wrap: pretty;">
+        Videovigilancia empresarial y residencial en Argentina con Hikvision, Dahua y Axis. NVR/DVR, PTZ,
+        LPR, analítica IA, monitoreo remoto y backup en nube. Instaladores autorizados con soporte real.
+      </p>
+      <div class="mt-10 flex flex-wrap gap-4">
+        <a href="/ar/contacto?ref=camaras-seguridad" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-primary">
+          Cotizá tu sistema de cámaras
+          <svg class="ml-2 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+        <a href={`https://wa.me/${company.salesWhatsapp}?text=Hola%20Comway%2C%20necesito%20cámaras%20de%20seguridad%20en%20Argentina`} target="_blank" rel="noopener" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-secondary">
+          WhatsApp directo
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-20 sm:py-24" style="background: linear-gradient(180deg, #00081A 0%, #001025 100%);">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 prose-cw">
+      <h2 class="cw-h2">Videovigilancia seria, no chapuza</h2>
+      <p>
+        Instalar cámaras IP profesionales implica mucho más que colgar un aparato en la pared.
+        Requiere ingeniería de cobertura (qué cámara para qué escena), cableado UTP CAT6 correcto,
+        alimentación PoE con presupuesto de energía calculado, storage dimensionado en NVR con RAID,
+        red segmentada por VLAN y accesos por rol al VMS. Todo eso lo hacemos rutinariamente en
+        empresas, comercios y hogares de toda Argentina.
+      </p>
+      <p>
+        Somos <strong>instaladores autorizados Hikvision y Dahua</strong>, con partnership
+        activo con distribuidores oficiales del país. Eso implica acceso a stock real, garantía por
+        canal y capacitación certificada del equipo técnico.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Servicios de videovigilancia</h2>
+      <ul class="cw-list">
+        <li><strong>Cámaras IP fijas:</strong> bala, domo, mini domo, con IR nocturno hasta 80 m.</li>
+        <li><strong>Cámaras PTZ:</strong> pan-tilt-zoom con zoom óptico 25x/32x, preseteos y tour automático.</li>
+        <li><strong>Cámaras LPR:</strong> lectura de patentes en accesos vehiculares (countries, campos, playas).</li>
+        <li><strong>Cámaras térmicas:</strong> perímetros oscuros, medición de temperatura, detección de incendio.</li>
+        <li><strong>NVR y DVR:</strong> con RAID, backup dual y grabación 24/7 o por evento.</li>
+        <li><strong>Analítica con IA:</strong> detección de personas/vehículos, cruce de línea, conteo, comportamiento anómalo.</li>
+        <li><strong>Backup en nube:</strong> respaldo cifrado de metadatos y video crítico ante hurto del NVR.</li>
+        <li><strong>Monitoreo remoto:</strong> app móvil, VMS profesional, integración con central de alarmas.</li>
+        <li><strong>Control de acceso integrado:</strong> lectoras QR, RFID, biométricas conectadas a cámara.</li>
+      </ul>
+
+      <h2 class="cw-h2 mt-12">Casos de uso</h2>
+      <h3 class="cw-h3">Comercios y locales</h3>
+      <p>
+        Sistema típico: 4-8 cámaras Hikvision AcuSense con IR, NVR de 8 canales con disco 4 TB, panel
+        de visualización en caja y acceso remoto para el dueño. Analítica de conteo de personas para
+        marketing.
+      </p>
+      <h3 class="cw-h3">Condominios y countries</h3>
+      <p>
+        Perímetro con cámaras LPR en accesos, integración con barrera y visitas por WhatsApp, cámaras
+        panorámicas en zonas comunes y monitoreo desde guardia con multi-vista. Backup cifrado en nube.
+      </p>
+      <h3 class="cw-h3">Hoteles y hospedaje</h3>
+      <p>
+        Cobertura de recepción, pasillos, cocheras y áreas de servicio. Integración con sistema de
+        check-in y notificación de accesos fuera de horario. Cumplimiento de recomendaciones de
+        seguridad para el sector turístico.
+      </p>
+      <h3 class="cw-h3">Industria y parques industriales</h3>
+      <p>
+        Perímetro completo con cámaras térmicas y PTZ, analítica de intrusión y grabación 30 días.
+        Cero pérdidas por hurto desde la instalación en varios clientes industriales.
+      </p>
+      <h3 class="cw-h3">Campos y estancias</h3>
+      <p>
+        Cámaras solares autónomas con conectividad LTE o Starlink, detección de personas y vehículos,
+        alertas en tiempo real al celular del dueño esté donde esté. Cobertura de silos, mangas y
+        accesos rurales sin infraestructura eléctrica.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Marcas que instalamos</h2>
+      <p>
+        <strong>Hikvision:</strong> AcuSense, DarkFighter, ColorVu, LPR, térmicas.<br>
+        <strong>Dahua:</strong> WizSense, StarLight, PTZ, térmicas.<br>
+        <strong>Axis Communications:</strong> línea premium para clientes exigentes.<br>
+        <strong>VMS:</strong> Hik-Central, DSS Pro, Milestone XProtect, Axis Camera Station.<br>
+        <strong>Storage:</strong> discos WD Purple, Seagate Skyhawk, RAID en NVR o servidor.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Cómo trabajamos</h2>
+      <p>
+        1) Visita técnica en tu propiedad. 2) Plano con ubicación y ángulo de cada
+        cámara, dimensionado de storage y ancho de banda. 3) Propuesta técnica con marcas, cantidades
+        y precios. 4) Instalación con equipo propio, cableado UTP CAT6 nuevo y certificación PoE.
+        5) Configuración de NVR, VMS, app móvil y capacitación. 6) Soporte continuo.
+      </p>
+
+      <p>
+        Muchos clientes combinan cámaras con <a href="/ar/redes-empresariales">redes empresariales</a>,
+        <a href="/ar/internet-dedicado">Internet Dedicado</a> y control de acceso como proyecto
+        integral.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Preguntas frecuentes</h2>
+      {faqs.map((f) => (
+        <details class="cw-faq">
+          <summary>{f.question}</summary>
+          <p>{f.answer}</p>
+        </details>
+      ))}
+
+      <div class="mt-16 rounded-2xl p-8 sm:p-10" style="background: linear-gradient(135deg, rgba(30,144,255,0.18), rgba(0,255,255,0.10)); border: 1px solid rgba(0,255,255,0.30);">
+        <h2 class="cw-h2" style="margin-top:0;">Presupuesto de cámaras de seguridad</h2>
+        <p>
+          Visita técnica en tu propiedad. Propuesta técnica y económica en 48-72 hs.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-4">
+          <a href="/ar/contacto?ref=camaras-seguridad" class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-primary">Pedir cotización</a>
+          <a href={`tel:+${company.salesWhatsapp}`} class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-secondary">Llamar {company.salesPhone}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .cw-bigh1 { font-size: clamp(2.25rem, 5vw, 4rem); font-weight: 800; line-height: 1.06; letter-spacing: -0.025em; text-wrap: balance; background: linear-gradient(135deg, #FFFFFF 0%, #00FFFF 60%, #1E90FF 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .cw-h2 { font-size: clamp(1.6rem, 3vw, 2.25rem); font-weight: 800; letter-spacing: -0.02em; margin-top: 2.5rem; margin-bottom: 1rem; }
+    .cw-h3 { font-size: 1.25rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.5rem; color: var(--color-accent-cyan, #00FFFF); }
+    .prose-cw p { line-height: 1.75; margin: 0.75rem 0; color: rgba(230, 240, 255, 0.85); text-wrap: pretty; }
+    .prose-cw strong { color: #FFFFFF; }
+    .prose-cw a { color: #00FFFF; text-decoration: underline; }
+    .cw-list { margin: 1rem 0; padding-left: 1.25rem; line-height: 1.85; color: rgba(230,240,255,0.85); }
+    .cw-list li { margin: 0.4rem 0; list-style: disc; }
+    .cw-faq { margin: 0.75rem 0; padding: 1rem 1.25rem; border-radius: 12px; border: 1px solid rgba(0,255,255,0.18); background: linear-gradient(135deg, rgba(0,42,85,0.45), rgba(0,21,43,0.45)); }
+    .cw-faq summary { cursor: pointer; font-weight: 600; color: #FFFFFF; list-style: none; }
+    .cw-faq summary::-webkit-details-marker { display: none; }
+    .cw-faq[open] summary { color: var(--color-accent-cyan, #00FFFF); }
+    .cw-faq p { margin-top: 0.75rem; line-height: 1.7; color: rgba(230,240,255,0.82); }
+  </style>
+</CountryLayout>

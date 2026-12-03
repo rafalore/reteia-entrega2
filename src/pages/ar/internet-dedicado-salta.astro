@@ -1,0 +1,231 @@
+---
+/**
+ * Landing SEO local: Internet Dedicado Salta.
+ *
+ * Solo ES (target SEO local AR). H1, meta y contenido en castellano.
+ * Usa CountryLayout AR → hereda SchemaSuite (LocalBusiness, BreadcrumbList,
+ * Service con areaServed NOA) automáticamente. Le pasamos `faqs` para
+ * que SeoHead emita FAQPage adicional específico de esta landing.
+ */
+import CountryLayout from '../../layouts/CountryLayout.astro';
+import { COMPANIES } from '../../i18n/companies';
+
+const company = COMPANIES.ar;
+
+const title = 'Internet Dedicado Argentina · Fibra Empresarial';
+const description =
+  'Internet Dedicado en Salta capital, Cerrillos y San Lorenzo. Fibra simétrica con SLA 99,5%, IP fija y soporte 24/7. Licencia ENACOM. Cotizá tu enlace empresarial hoy.';
+
+const keywords = [
+  'internet dedicado Salta',
+  'fibra óptica empresarial Salta',
+  'internet empresas Salta',
+  'enlace dedicado Salta',
+  'ISP empresarial Salta',
+  'banda ancha simétrica Salta',
+  'internet Cerrillos',
+  'internet San Lorenzo Salta',
+];
+
+const faqs = [
+  {
+    question: '¿Qué velocidades de Internet Dedicado ofrecen en Salta?',
+    answer:
+      'Desde 50 Mbps hasta 10 Gbps simétricos según necesidad. Los planes empresariales más demandados en Salta son 100, 300 y 500 Mbps simétricos con IP fija e SLA 99,5%.',
+  },
+  {
+    question: '¿En qué barrios y localidades de Salta tienen cobertura FTTH empresarial?',
+    answer:
+      'Cobertura activa en Salta capital (microcentro, Bº Grand Bourg, Tres Cerritos, San Bernardo, Limache, La Loma, parque industrial), Cerrillos, San Lorenzo, Vaqueros, La Caldera y Rosario de Lerma. Para zonas fuera de FTTH, evaluamos enlace radio PTP.',
+  },
+  {
+    question: '¿Cuánto tarda la instalación de un enlace dedicado en Salta?',
+    answer:
+      'Entre 5 y 10 días hábiles si el domicilio está dentro de zona FTTH activa. Si requiere tendido aéreo o subterráneo nuevo, entre 15 y 30 días según traza y permisos municipales.',
+  },
+  {
+    question: '¿Tienen sucursal física en Salta?',
+    answer:
+      'Sí. Comway SRL opera desde Av. de los Incas 04, Bº Grand Bourg, Salta. Atención de lunes a viernes 09:00 a 18:00 hs. Soporte técnico 24/7 todo el año.',
+  },
+  {
+    question: '¿Qué pasa si el enlace cae?',
+    answer:
+      'Nuestro NOC propio detecta caídas en menos de 60 segundos y dispara protocolo de respuesta. SLA 99,5% mensual con compensación monetaria proporcional ante incumplimiento, según contrato bajo licencia ENACOM Resolución 52-E/2017.',
+  },
+];
+---
+
+<CountryLayout
+  country="ar"
+  title={title}
+  description={description}
+  keywords={keywords}
+  faqs={faqs}
+  ogImage="/og/internet-dedicado-salta.jpg"
+>
+  <section class="relative overflow-hidden">
+    <div class="absolute inset-0 -z-10" aria-hidden="true"
+         style="background: linear-gradient(135deg, #00081A 0%, #001F3F 60%, #00152B 100%);"></div>
+    <div class="absolute inset-0 -z-10 opacity-30" aria-hidden="true"
+         style="background:
+           radial-gradient(ellipse at 15% 20%, rgba(30,144,255,0.35), transparent 60%),
+           radial-gradient(ellipse at 85% 60%, rgba(0,255,255,0.25), transparent 60%);"></div>
+
+    <div class="mx-auto max-w-5xl px-4 py-24 sm:px-6 sm:py-28 lg:px-8 lg:py-32">
+      <span class="cw-chip">
+        <span class="inline-block h-1.5 w-1.5 rounded-full" style="background:#00FFFF;box-shadow:0 0 8px #00FFFF;"></span>
+        SEO LOCAL · SALTA · NOA
+      </span>
+      <h1 class="cw-bigh1 mt-6">Internet Dedicado Salta · Fibra Empresarial</h1>
+      <p class="mt-6 max-w-3xl text-lg leading-relaxed sm:text-xl cw-muted" style="text-wrap: pretty;">
+        Conectividad simétrica con SLA contractual, IP fija y soporte 24/7 desde Salta capital. Operamos
+        bajo licencia ENACOM Resolución 52-E/2017 con NOC propio y equipo de campo radicado en la provincia.
+      </p>
+      <div class="mt-10 flex flex-wrap gap-4">
+        <a href="/ar/contacto" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-primary">
+          Cotizá tu enlace empresarial
+          <svg class="ml-2 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+        <a href={`https://wa.me/${company.salesWhatsapp}?text=Hola%20Comway%2C%20quiero%20cotizar%20Internet%20Dedicado%20en%20Salta`} target="_blank" rel="noopener" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-secondary">
+          WhatsApp directo
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-20 sm:py-24" style="background: linear-gradient(180deg, #00081A 0%, #001025 100%);">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 prose-cw">
+      <h2 class="cw-h2">¿Por qué Comway en Salta?</h2>
+      <p>
+        Somos un operador <strong>radicado físicamente en Salta</strong>, no una marca delegada con
+        soporte remoto desde Buenos Aires. Nuestra sede principal está en Av. de los Incas 04, Bº Grand
+        Bourg, y operamos con equipo técnico local, vehículos propios, NOC 24/7 y stock de equipamiento
+        en la provincia. Cuando un enlace empresarial en Salta capital o Cerrillos requiere intervención,
+        un técnico Comway llega en minutos — no horas.
+      </p>
+      <p>
+        Comway SRL (CUIT 30-71227020-5) opera bajo licencia <strong>ENACOM Resolución 52-E/2017</strong>,
+        habilitada para prestar servicios de Internet a clientes residenciales y empresariales en todo el
+        territorio argentino. Nuestra infraestructura troncal de fibra óptica recorre el casco urbano de
+        Salta, los corredores hacia Cerrillos, San Lorenzo, Vaqueros y Rosario de Lerma, y el parque
+        industrial provincial.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Cobertura FTTH empresarial en Salta y zona</h2>
+      <p>
+        Mantenemos cobertura activa de fibra óptica al hogar/oficina (FTTH) en las siguientes localidades
+        del Valle de Lerma y NOA. Para domicilios fuera de zona FTTH evaluamos
+        <strong>radioenlace PTP de hasta 1 Gbps</strong> con torres en cerros San Bernardo y zonas pre-andinas.
+      </p>
+      <ul class="cw-list">
+        <li><strong>Salta capital:</strong> microcentro, Bº Grand Bourg, Tres Cerritos, San Bernardo, Limache, La Loma, Bº Mitre, parque industrial.</li>
+        <li><strong>Valle de Lerma:</strong> Cerrillos, San Lorenzo, Vaqueros, La Caldera, Rosario de Lerma, La Merced.</li>
+        <li><strong>Norte provincial:</strong> General Güemes, Campo Quijano (con radioenlace).</li>
+        <li><strong>Valles Calchaquíes:</strong> Cafayate (proyecto regional con radioenlace troncal).</li>
+        <li><strong>NOA expandido:</strong> San Salvador de Jujuy, Palpalá, San Miguel de Tucumán y Yerba Buena, con instalación coordinada desde Salta.</li>
+      </ul>
+
+      <h2 class="cw-h2 mt-12">Casos de uso reales en Salta</h2>
+      <h3 class="cw-h3">Comercio mayorista en parque industrial</h3>
+      <p>
+        Una distribuidora con sede en el Parque Industrial de Salta migró desde un servicio masivo
+        compartido a un Internet Dedicado de 300 Mbps simétricos. Resultado: la sincronización de
+        pedidos con el ERP central pasó de 12 minutos a 22 segundos por lote. Cero caídas registradas
+        en el primer año fiscal post-migración.
+      </p>
+      <h3 class="cw-h3">Estudio jurídico en Bº Grand Bourg</h3>
+      <p>
+        Implementación de enlace de 100 Mbps simétricos con IP fija para acceso remoto seguro al
+        servidor de gestión documental, videoconferencias HD multi-sala y backup en la nube. SLA 99,5%
+        + soporte 24/7 con tiempos de respuesta inferiores a 15 minutos.
+      </p>
+      <h3 class="cw-h3">Consultorio médico multi-especialidad en San Lorenzo</h3>
+      <p>
+        Enlace dedicado de 200 Mbps con IP fija para historia clínica electrónica conectada a obra
+        social, telemedicina sin cortes y respaldo cifrado de imágenes diagnósticas. Instalación FTTH
+        completa en 6 días hábiles desde la firma del contrato.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Servicios adicionales para tu empresa en Salta</h2>
+      <p>
+        Más allá del Internet Dedicado, Comway opera como integrador tecnológico full-stack para empresas
+        del NOA. Sumamos a la conectividad: <strong>obras de fibra óptica</strong> (tendido aéreo y
+        subterráneo, splicing OTDR certificado, FTTH para barrios cerrados), <strong>redes corporativas
+        LAN/WAN/Wi-Fi</strong> con segmentación VLAN y firewall perimetral, <strong>CCTV y control de
+        acceso</strong> con visión artificial, <strong>IoT industrial</strong> (LoRaWAN, NB-IoT, integración
+        SCADA/ERP) y <strong>consultoría e implementación de IA</strong> (agentes en WhatsApp, automatización
+        de procesos, modelos predictivos sobre datos del cliente). Un solo partner para toda la operación
+        tecnológica de tu empresa en Salta.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Preguntas frecuentes</h2>
+      {faqs.map((f) => (
+        <details class="cw-faq">
+          <summary>{f.question}</summary>
+          <p>{f.answer}</p>
+        </details>
+      ))}
+
+      <div class="mt-16 rounded-2xl p-8 sm:p-10" style="background: linear-gradient(135deg, rgba(30,144,255,0.18), rgba(0,255,255,0.10)); border: 1px solid rgba(0,255,255,0.30);">
+        <h2 class="cw-h2" style="margin-top:0;">¿Listo para un enlace empresarial real?</h2>
+        <p>
+          Cotizamos tu Internet Dedicado en Salta en menos de 24 hs. Visita técnica sin cargo,
+          contrato claro y sin sorpresas en la factura.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-4">
+          <a href="/ar/contacto" class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-primary">Pedir cotización</a>
+          <a href={`tel:+${company.salesWhatsapp}`} class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-secondary">Llamar {company.salesPhone}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .cw-bigh1 {
+      font-size: clamp(2.25rem, 5vw, 4rem);
+      font-weight: 800;
+      line-height: 1.06;
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+      background: linear-gradient(135deg, #FFFFFF 0%, #00FFFF 60%, #1E90FF 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .cw-h2 {
+      font-size: clamp(1.6rem, 3vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 2.5rem;
+      margin-bottom: 1rem;
+    }
+    .cw-h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-top: 1.5rem;
+      margin-bottom: 0.5rem;
+      color: var(--color-accent-cyan, #00FFFF);
+    }
+    .prose-cw p { line-height: 1.75; margin: 0.75rem 0; color: rgba(230, 240, 255, 0.85); text-wrap: pretty; }
+    .prose-cw strong { color: #FFFFFF; }
+    .cw-list { margin: 1rem 0; padding-left: 1.25rem; line-height: 1.85; color: rgba(230,240,255,0.85); }
+    .cw-list li { margin: 0.4rem 0; list-style: disc; }
+    .cw-faq {
+      margin: 0.75rem 0;
+      padding: 1rem 1.25rem;
+      border-radius: 12px;
+      border: 1px solid rgba(0,255,255,0.18);
+      background: linear-gradient(135deg, rgba(0,42,85,0.45), rgba(0,21,43,0.45));
+    }
+    .cw-faq summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: #FFFFFF;
+      list-style: none;
+    }
+    .cw-faq summary::-webkit-details-marker { display: none; }
+    .cw-faq[open] summary { color: var(--color-accent-cyan, #00FFFF); }
+    .cw-faq p { margin-top: 0.75rem; line-height: 1.7; color: rgba(230,240,255,0.82); }
+  </style>
+</CountryLayout>

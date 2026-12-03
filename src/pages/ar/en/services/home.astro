@@ -1,0 +1,9 @@
+---
+import CountryLayout from '../../../../layouts/CountryLayout.astro';
+import HomeServices from '../../../../components/HomeServices.astro';
+import { useTranslations } from '../../../../i18n/utils';
+const t = useTranslations('en');
+---
+<CountryLayout country="ar" title={t('home.title') + ' — Comway SRL'} description="Comway home services: fiber internet, expert Wi-Fi, security cameras, smart home and solar energy — designed, installed and maintained by our own team in Argentina.">
+  <HomeServices />
+</CountryLayout>

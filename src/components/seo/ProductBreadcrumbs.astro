@@ -1,0 +1,49 @@
+---
+/**
+ * ProductBreadcrumbs.astro
+ *
+ * BreadcrumbList JSON-LD standalone para landings de producto que no usan
+ * CountryLayout/SchemaSuite (Reteia, Veneia y sus variantes EN).
+ * Genera el trail desde Astro.url.pathname: Inicio → …segmentos.
+ *
+ * Uso:
+ *   <ProductBreadcrumbs />
+ *   <ProductBreadcrumbs site="https://comway.com.ar" />
+ */
+interface Props {
+  site?: string;
+}
+
+const { site = 'https://comway.com.ar' } = Astro.props;
+
+const LABELS: Record<string, string> = {
+  reteia: 'Reteia',
+  veneia: 'Veneia',
+  productos: 'Productos',
+  en: 'English',
+};
+
+const segments = Astro.url.pathname.replace(/\/$/, '').split('/').filter(Boolean);
+
+const crumbs: { name: string; item: string }[] = [{ name: 'Inicio', item: `${site}/` }];
+let acc = '';
+for (const seg of segments) {
+  acc += `/${seg}`;
+  const label = LABELS[seg] ?? seg.replace(/-/g, ' ').replace(/\b\w/g, (m) => m.toUpperCase());
+  crumbs.push({ name: label, item: site + acc });
+}
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  '@id': `${site}${Astro.url.pathname}#breadcrumbs`,
+  itemListElement: crumbs.map((c, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: c.name,
+    item: c.item,
+  })),
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />

@@ -1,0 +1,1071 @@
+---
+/**
+ * IaPage.astro — Página dedicada de Inteligencia Artificial.
+ * Vende IA aplicada a empresas: agentes, automatización, visión, predictivos.
+ *
+ * Estructura:
+ *   1. Hero con red neuronal de fondo (canvas)
+ *   2. ¿Para qué sirve la IA en tu empresa? (4 cards)
+ *   3. Nuestro enfoque (Diagnóstico → Implementación → Operación)
+ *   4. Tecnologías que usamos (mosaico de logos tech)
+ *   5. Casos de uso (3-4 detallados)
+ *   6. SIGNATURE — Pedile algo a Comway (demo interactiva con typewriter)
+ *   7. Programa de formación continua
+ *   8. Modelo de trabajo / pricing (3 tipos)
+ *   9. FAQ
+ *  10. CTA final
+ */
+import { getLangFromUrl, getCountryFromPath, useCountryTranslatedPath } from '../i18n/utils';
+import { COMPANIES } from '../i18n/companies';
+
+const lang = getLangFromUrl(Astro.url);
+const country = getCountryFromPath(Astro.url);
+const tp = useCountryTranslatedPath(country, lang);
+const company = COMPANIES[country ?? 'ar'];
+
+const contactPath = lang === 'en' ? tp('/contact')
+  : lang === 'pt' ? tp('/contato')
+  : tp('/contacto');
+
+// === HERO — v4 captativo
+const HERO = {
+  es: {
+    chip: 'IA · AGENTES · AUTOMATIZACIÓN',
+    h1: 'Tu equipo, multiplicado por agentes que no duermen.',
+    sub: 'Implementamos IA agéntica que responde, predice y decide. Reduce costos, libera tiempo y abre modelos de negocio que no podías ver.',
+    cta1: 'Empecemos esa conversación',
+    cta2: 'Casos de uso',
+  },
+  en: {
+    chip: 'AI · AGENTS · AUTOMATION',
+    h1: 'Your team, multiplied by agents that never sleep.',
+    sub: 'We deploy agentic AI that answers, predicts and decides. Cuts costs, frees time and unlocks business models you could not see before.',
+    cta1: 'Start that conversation',
+    cta2: 'Use cases',
+  },
+  pt: {
+    chip: 'IA · AGENTES · AUTOMAÇÃO',
+    h1: 'Sua equipe, multiplicada por agentes que não dormem.',
+    sub: 'Implantamos IA agêntica que responde, prevê e decide. Reduz custos, libera tempo e abre modelos de negócio que você não enxergava.',
+    cta1: 'Vamos começar essa conversa',
+    cta2: 'Casos de uso',
+  },
+  zh: {
+    chip: 'AI · 智能体 · 自动化',
+    h1: '你的团队，被永不疲倦的智能体倍增。',
+    sub: '我们部署能回答、预测、决策的代理式 AI。降本增效，释放时间，开启你过去看不见的商业模式。',
+    cta1: '开启这场对话',
+    cta2: '应用案例',
+  },
+} as const;
+const h = HERO[lang as keyof typeof HERO] ?? HERO.es;
+
+// === Capabilities (¿Para qué sirve?)
+const CAPS = [
+  {
+    icon: 'M21 15a4 4 0 0 1-4 4H7l-4 4V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v8z',
+    img: '/img/ai/whatsapp-ai-agent.webp',
+    title: { es: 'WhatsApp Business AI', en: 'WhatsApp Business AI', pt: 'WhatsApp Business AI', zh: 'WhatsApp Business AI' },
+    desc:  { es: 'Tu cliente recibe respuesta inmediata por WhatsApp, web o email — con tono de marca, integración a tu CRM/ERP y escalado a humano cuando hace falta.', en: 'Your customer gets an instant reply on WhatsApp, web or email — with brand voice, CRM/ERP integration and human escalation when needed.', pt: 'Seu cliente recebe resposta imediata com voz da marca e integração ao CRM.', zh: '客户可立即获得回复，具备品牌语气、CRM/ERP 集成与人工升级。' },
+  },
+  {
+    icon: 'M3 3v18h18M7 14l4-4 4 4 5-5',
+    img: '/img/ai/predictive-analytics.webp',
+    title: { es: 'Análisis predictivo', en: 'Predictive analytics', pt: 'Análise preditiva', zh: '业务预测分析' },
+    desc:  { es: 'Predecimos demanda, churn, fallas de equipos o ventas usando tu data histórica. Modelos auditables, ROI medible.', en: 'We forecast demand, churn, equipment failure or sales using your historical data. Auditable models, measurable ROI.', pt: 'Previsão de demanda, churn, falhas com seus dados históricos.', zh: '基于历史数据预测需求、流失与故障。' },
+  },
+  {
+    icon: 'M12 6v6l4 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z',
+    img: '/img/ai/process-automation.webp',
+    title: { es: 'Automatización de procesos', en: 'Process automation', pt: 'Automação de processos', zh: '流程自动化' },
+    desc:  { es: 'Tareas repetitivas (clasificación, carga de datos, reportes, ruteo) hechas por agentes IA + RPA. Tu equipo deja de hacer drudge work.', en: 'Repetitive tasks (classification, data entry, reports, routing) handled by AI agents + RPA.', pt: 'Tarefas repetitivas tratadas por agentes IA e RPA.', zh: '分类、数据录入、报告与转派由 AI 智能体 + RPA 处理。' },
+  },
+  {
+    icon: 'M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+    img: '/img/ai/vision-artificial.webp',
+    title: { es: 'Visión artificial / monitoreo', en: 'Computer vision / monitoring', pt: 'Visão computacional', zh: '计算机视觉' },
+    desc:  { es: 'Cámaras existentes + IA: detección de personas, EPP, vehículos, anomalías y conteo. Integramos sobre Hikvision, Dahua y CCTV genéricas.', en: 'Existing cameras + AI: person, PPE, vehicle, anomaly and count detection. On top of Hikvision, Dahua or generic CCTV.', pt: 'Câmeras existentes + IA: pessoas, EPI, veículos, anomalias.', zh: '现有摄像头 + AI：人员、PPE、车辆、异常与计数检测。' },
+  },
+];
+
+// === Approach (3 columns)
+const APPROACH = [
+  {
+    n: '01',
+    img: '/img/ai/approach-diagnostico.webp',
+    t: { es: 'Diagnóstico', en: 'Discovery', pt: 'Diagnóstico', zh: '诊断' },
+    d: { es: 'Identificamos dónde la IA agrega valor real — y donde NO. Honesto, sin hype. Workshop con tu equipo + análisis de procesos y data.', en: 'We map where AI adds real value — and where it does not. Honest, hype-free. Workshop with your team plus process and data review.', pt: 'Mapeamos onde IA agrega valor real — sem hype.', zh: '诚实评估 AI 真正能创造价值之处。' },
+  },
+  {
+    n: '02',
+    img: '/img/ai/approach-implementacion.webp',
+    t: { es: 'Implementación', en: 'Implementation', pt: 'Implementação', zh: '实施' },
+    d: { es: 'Desarrollo a medida o integración con frameworks líderes. Iteración corta, métricas claras, deployment cloud o on-premise.', en: 'Custom development or integration with leading frameworks. Short iterations, clear metrics, cloud or on-prem deployment.', pt: 'Desenvolvimento sob medida ou integração com frameworks líderes.', zh: '定制开发或集成主流框架，短迭代与清晰指标。' },
+  },
+  {
+    n: '03',
+    img: '/img/ai/approach-operacion.webp',
+    t: { es: 'Operación', en: 'Operation', pt: 'Operação', zh: '运营' },
+    d: { es: 'Monitoreo de calidad, mejora continua, gobernanza y auditoría. La IA mejora con el tiempo, no se degrada en silencio.', en: 'Quality monitoring, continuous improvement, governance and audit. AI improves over time — it does not silently degrade.', pt: 'Monitoramento de qualidade, melhoria contínua e governança.', zh: '质量监控、持续改进、治理与审计。' },
+  },
+];
+
+// === Tech logos
+const TECHS = [
+  'OpenAI', 'Anthropic', 'Google AI', 'Hugging Face', 'LangChain',
+  'PyTorch', 'TensorFlow', 'LangGraph', 'AWS Bedrock', 'Azure AI',
+  'Pinecone', 'Weaviate',
+];
+
+// === Cases
+const CASES = [
+  {
+    sector: { es: 'Retail', en: 'Retail', pt: 'Varejo', zh: '零售' },
+    title: { es: 'Agente WhatsApp atiende el 78% de las consultas sin humano', en: 'WhatsApp agent handles 78% of queries without humans', pt: 'Agente WhatsApp atende 78% sem humano', zh: 'WhatsApp 智能体处理 78% 无需人工' },
+    ctx:  { es: 'Cadena de retail con 12 sucursales recibía ~3.500 consultas/mes por WhatsApp. Soporte saturado, tiempos de respuesta > 4h.', en: 'Retail chain with 12 branches received ~3,500 monthly WhatsApp queries. Support saturated, response > 4h.', pt: 'Rede de varejo com 12 lojas recebia ~3.500 consultas/mês.', zh: '12 家门店每月收到约 3,500 条咨询。' },
+    sol:  { es: 'Agente IA con acceso a stock, precios, locales y políticas. Escala a humano sólo cuando hace falta.', en: 'AI agent with access to stock, prices, locations and policies. Escalates to human only when needed.', pt: 'Agente IA com acesso a estoque, preços e políticas.', zh: '可访问库存、价格与门店信息的 AI 智能体。' },
+    metric: '78% auto · 4h → 30s',
+  },
+  {
+    sector: { es: 'Industria', en: 'Industry', pt: 'Indústria', zh: '工业' },
+    title: { es: 'Visión artificial detecta EPP en planta minera', en: 'Computer vision detects PPE in mining plant', pt: 'Visão computacional detecta EPI', zh: '矿山 PPE 视觉检测' },
+    ctx:  { es: 'Operador minero requería verificar uso de casco, antiparras y chaleco refractivo en zonas de riesgo.', en: 'Mining operator needed to verify helmet, goggles and reflective vest in risk zones.', pt: 'Operador de mineração precisava verificar uso de EPI.', zh: '矿业运营商需要在风险区域验证 PPE 使用。' },
+    sol:  { es: 'Modelo de visión sobre las 24 cámaras existentes + alertas en tiempo real al supervisor.', en: 'Vision model on top of 24 existing cameras + real-time supervisor alerts.', pt: 'Modelo de visão sobre 24 câmeras + alertas ao supervisor.', zh: '基于 24 路现有摄像头的视觉模型 + 实时主管告警。' },
+    metric: '0 incidentes · 24 cám',
+  },
+  {
+    sector: { es: 'Servicios', en: 'Services', pt: 'Serviços', zh: '服务业' },
+    title: { es: 'Predicción de bajas reduce churn 31% en 6 meses', en: 'Churn prediction cuts losses 31% in 6 months', pt: 'Predição de churn reduz 31% em 6 meses', zh: '流失预测 6 个月内降低 31%' },
+    ctx:  { es: 'Empresa de servicios B2B perdía clientes sin entender por qué. Histórico de 3 años en CRM.', en: 'B2B services company was losing customers without insight. 3 years of CRM history.', pt: 'Empresa B2B perdia clientes sem entender o motivo.', zh: 'B2B 服务公司在不了解原因的情况下流失客户。' },
+    sol:  { es: 'Modelo de churn sobre data CRM + lista priorizada al equipo de Customer Success.', en: 'Churn model on CRM data + priority list for Customer Success.', pt: 'Modelo de churn no CRM e lista priorizada.', zh: '基于 CRM 的流失模型 + 客户成功团队的优先列表。' },
+    metric: '-31% churn',
+  },
+];
+
+// === Demo prompts (interactive — pre-rendered responses, no LLM call)
+// 24 prompts agrupados visualmente por categoría vía prefijo (IA · / Internet · / Seguridad · / Domótica · / Telco · / FAQ ·).
+// El layout flat con flex-wrap escala naturalmente en mobile; el prefijo permite escaneo rápido sin necesidad de chips de filtro adicionales.
+const DEMO = [
+  // === IA / Agentes ===
+  {
+    q: { es: 'IA · Agente WhatsApp para atender pedidos', en: 'AI · WhatsApp agent to handle orders', pt: 'IA · Agente WhatsApp para pedidos', zh: 'AI · 处理订单的 WhatsApp 智能体' },
+    a: {
+      es: 'Perfecto. Diseñamos un agente WhatsApp Business conectado a tu catálogo (o ERP), que toma pedidos, valida stock, sugiere productos relacionados y avisa al equipo cuando hay duda. Tiempo típico: 4-6 semanas. Te dejamos un MVP en 10 días para que veas el flujo real con tu data.',
+      en: 'Done. We design a WhatsApp Business agent connected to your catalog (or ERP) that takes orders, checks stock, suggests related products and notifies the team when in doubt. Typical timeline: 4-6 weeks. MVP in 10 days so you see the real flow with your data.',
+      pt: 'Perfeito. Desenhamos um agente WhatsApp Business conectado ao seu catálogo/ERP, que tira pedidos e valida estoque. Prazo: 4-6 semanas. MVP em 10 dias.',
+      zh: '我们将设计一个连接您的目录或 ERP 的 WhatsApp Business 智能体。典型周期 4-6 周，10 天可看到 MVP。',
+    },
+  },
+  {
+    q: { es: 'IA · Predicción de ventas a 90 días', en: 'AI · 90-day sales forecast', pt: 'IA · Previsão de vendas 90 dias', zh: 'AI · 90 天销售预测' },
+    a: {
+      es: 'Sí — siempre que tengas histórico de al menos 12-18 meses por SKU/sucursal, podemos entrenar un modelo (Prophet, XGBoost o un LSTM dependiendo del caso) que prediga ventas semana a semana. Va con dashboard de error, drift detection y re-entrenamiento mensual.',
+      en: 'Yes — given at least 12-18 months of history per SKU/branch, we can train a model (Prophet, XGBoost or an LSTM depending on the case) that predicts weekly sales. Includes error dashboard, drift detection and monthly retraining.',
+      pt: 'Sim — com 12-18 meses de histórico podemos treinar Prophet/XGBoost/LSTM. Inclui dashboard e re-treino mensal.',
+      zh: '若有 12-18 个月以上历史数据，可训练 Prophet/XGBoost/LSTM 模型预测每周销售。',
+    },
+  },
+  {
+    q: { es: 'IA · Visión artificial sobre nuestro CCTV', en: 'AI · Computer vision on our CCTV', pt: 'IA · Visão computacional no CCTV atual', zh: 'AI · 现有 CCTV 上的视觉模型' },
+    a: {
+      es: 'No hace falta cambiar las cámaras. Tomamos el stream RTSP de tu DVR/NVR y corremos modelos de detección (personas, vehículos, EPP, conteo, ocupación) en un servidor edge o en cloud. Alertas a Slack, WhatsApp o tu sistema. Demo en una semana.',
+      en: 'No need to replace cameras. We tap the RTSP stream from your DVR/NVR and run detection models (people, vehicles, PPE, count, occupancy) on an edge server or in cloud. Alerts to Slack, WhatsApp or your system. Demo in one week.',
+      pt: 'Não precisa trocar câmeras. Pegamos o RTSP e rodamos modelos no edge ou cloud.',
+      zh: '无需更换摄像头。我们从 DVR/NVR 接入 RTSP，在边缘或云端运行检测模型。',
+    },
+  },
+  {
+    q: { es: 'IA · Automatización de stock entre sucursales', en: 'AI · Inter-branch stock automation', pt: 'IA · Automação de estoque entre filiais', zh: 'AI · 门店间库存自动化' },
+    a: {
+      es: 'Construimos un agente que monitorea stock en tiempo real, predice quiebres por SKU/sucursal y dispara transferencias automáticas (con aprobación humana en montos altos). Integración por API con tu ERP o por scraping si no hay API.',
+      en: 'We build an agent that watches real-time stock, predicts stockouts per SKU/branch and triggers automatic transfers (human approval on high values). API integration with your ERP — or scraping if no API.',
+      pt: 'Agente que monitora estoque, prevê faltas e dispara transferências automáticas.',
+      zh: '构建一个实时监控库存、预测缺货并触发自动调拨的智能体。',
+    },
+  },
+  {
+    q: { es: 'IA · Asistente de soporte técnico interno', en: 'AI · Internal tech-support assistant', pt: 'IA · Assistente de suporte técnico interno', zh: 'AI · 内部技术支持助手' },
+    a: {
+      es: 'Indexamos tus manuales, runbooks, tickets resueltos y políticas en un asistente RAG que responde a tu equipo en segundos. Reduce tiempo de onboarding del Nivel 1 y baja los tickets escalados a Nivel 2. Funciona en Slack, Teams o web interna.',
+      en: 'We index your manuals, runbooks, solved tickets and policies into a RAG assistant that answers your team in seconds. Cuts onboarding time and reduces tickets escalated to Tier 2. Runs on Slack, Teams or internal web.',
+      pt: 'Indexamos manuais e tickets em um assistente RAG. Reduz tempo de onboarding e tickets escalados.',
+      zh: '将手册、runbook、已解决工单与政策索引为 RAG 助手，几秒回应团队。',
+    },
+  },
+  {
+    q: { es: 'IA · Visión para mi planta industrial', en: 'AI · Vision for my industrial plant', pt: 'IA · Visão para a planta industrial', zh: 'AI · 工业现场计算机视觉' },
+    a: {
+      es: 'Detección de EPP, conteo de personas en zonas de riesgo, lectura de matrículas, control de acceso, anomalías en línea de producción. Edge box on-site (sin enviar video a cloud) o híbrido. Pilotamos en 2 cámaras antes de escalar al resto.',
+      en: 'PPE detection, headcount in risk zones, license plate reading, access control, anomaly detection on production lines. On-site edge box (no video to cloud) or hybrid. We pilot 2 cameras before rolling out.',
+      pt: 'Detecção de EPI, contagem em zonas de risco, leitura de placas, anomalias em produção. Edge on-site ou híbrido.',
+      zh: 'PPE 检测、风险区人数、车牌识别、生产线异常检测。本地 edge 盒或混合部署，先试点两台摄像头。',
+    },
+  },
+  {
+    q: { es: 'IA · Análisis predictivo para mantenimiento', en: 'AI · Predictive analytics for maintenance', pt: 'IA · Análise preditiva para manutenção', zh: 'AI · 预测性维护分析' },
+    a: {
+      es: 'Mantenimiento predictivo sobre datos de sensores (vibración, temperatura, consumo) o registros históricos de fallas. Anticipamos cuándo un equipo va a fallar y priorizamos órdenes de trabajo. Típicamente baja paradas no planificadas un 30-50%.',
+      en: 'Predictive maintenance on sensor data (vibration, temperature, consumption) or failure history. We anticipate when equipment will fail and prioritize work orders. Typically cuts unplanned downtime 30-50%.',
+      pt: 'Manutenção preditiva sobre dados de sensores ou histórico de falhas. Reduz paradas em 30-50%.',
+      zh: '基于传感器或故障历史的预测性维护，通常减少 30-50% 的非计划停机。',
+    },
+  },
+
+  // === Internet & Conectividad ===
+  {
+    q: { es: 'Internet · ¿Llega FTTH a mi domicilio en Salta?', en: 'Internet · FTTH at my address in Salta?', pt: 'Internet · FTTH chega no meu endereço?', zh: '互联网 · 我的萨尔塔地址有 FTTH 吗？' },
+    a: {
+      es: 'Pasanos calle, número y barrio (o coordenadas) y revisamos cobertura FTTH propia y de carriers aliados en Salta capital y zonas conurbanas. Si no llega fibra, te ofrecemos radioenlace dedicado o satelital empresarial. Respondemos en menos de 24h hábiles.',
+      en: 'Send us street, number and neighborhood (or coordinates) and we check FTTH coverage on our own network and partner carriers in Salta city and metro area. If fiber is not available we offer dedicated radio or business satellite. Reply within 24 business hours.',
+      pt: 'Envie endereço completo e verificamos cobertura FTTH em Salta. Sem fibra, oferecemos rádio dedicado ou satélite empresarial.',
+      zh: '请提供街道与门牌号，我们将核查萨尔塔地区的 FTTH 覆盖；无光纤则提供专线无线或卫星方案。',
+    },
+  },
+  {
+    q: { es: 'Internet · IP fija para teletrabajo', en: 'Internet · Static IP for remote work', pt: 'Internet · IP fixo para teletrabalho', zh: '互联网 · 远程办公固定 IP' },
+    a: {
+      es: 'Sí. Sumamos IP pública fija al servicio (residencial o empresarial) para que accedas a recursos corporativos por VPN, expongas un servidor pequeño o uses cámaras remotas. Documentamos NAT, port-forwarding y reverse DNS si lo necesitás.',
+      en: 'Yes. We add a static public IP to your service (home or business) so you can reach corporate resources via VPN, expose a small server or run remote cameras. We document NAT, port-forwarding and reverse DNS if needed.',
+      pt: 'Sim, adicionamos IP fixo pública ao serviço para VPN, servidor ou câmeras remotas.',
+      zh: '可为住宅或商用线路加配公网静态 IP，便于 VPN、自托管服务器或远程摄像头。',
+    },
+  },
+  {
+    q: { es: 'Internet · Dedicado redundante para oficina', en: 'Internet · Redundant dedicated link for office', pt: 'Internet · Link dedicado redundante', zh: '互联网 · 办公室冗余专线' },
+    a: {
+      es: 'Diseñamos doble enlace simétrico (FTTH + radio o dos carriers distintos) con failover automático en el router corporativo, SLA 99.9%, IP fija y soporte 24/7. Para oficinas que no pueden quedarse sin conectividad ni 5 minutos.',
+      en: 'We design a dual symmetric link (FTTH + radio or two distinct carriers) with automatic failover on the corporate router, 99.9% SLA, static IP and 24/7 support. For offices that cannot afford 5 minutes of downtime.',
+      pt: 'Duplo link simétrico com failover automático, SLA 99.9% e suporte 24/7.',
+      zh: '双路对称专线（FTTH + 无线或双运营商）自动切换，99.9% SLA，静态 IP 与 7×24 支持。',
+    },
+  },
+  {
+    q: { es: 'Internet · Conectividad rural por radioenlace', en: 'Internet · Rural connectivity via radio link', pt: 'Internet · Conectividade rural via rádio', zh: '互联网 · 农村无线接入' },
+    a: {
+      es: 'Si estás fuera de zona de fibra (finca, paraje, obra, lodge), hacemos relevamiento RF, instalamos antena dirigida y bajamos un enlace simétrico de 20-200 Mbps. También integramos con Starlink u otros satelitales si la geografía lo exige.',
+      en: 'Outside fiber footprint (farm, remote site, construction, lodge) we run an RF survey, install a directional antenna and deliver a symmetric 20-200 Mbps link. Also integrate Starlink or other satellite where geography demands it.',
+      pt: 'Fora da área de fibra: levantamento RF, antena direcional e link simétrico 20-200 Mbps. Integramos Starlink se preciso.',
+      zh: '光纤无法到达时进行 RF 勘测，安装定向天线提供 20-200 Mbps 对称链路；必要时集成 Starlink。',
+    },
+  },
+
+  // === Seguridad / CCTV / Alarmas ===
+  {
+    q: { es: 'Seguridad · CCTV con detección IA en mi negocio', en: 'Security · AI-detection CCTV for my business', pt: 'Segurança · CCTV com detecção IA', zh: '安全 · 店铺 AI 检测 CCTV' },
+    a: {
+      es: 'CCTV moderno + IA: cámaras 4K Hikvision/Dahua, NVR con almacenamiento local y modelos de detección de intrusión, merodeo, manipulación de cajas, conteo de clientes y alertas push al dueño. Visualización en celular y soporte de mantenimiento.',
+      en: 'Modern CCTV + AI: 4K Hikvision/Dahua cameras, NVR with local storage and detection models for intrusion, loitering, till tampering, customer counting and push alerts to the owner. Mobile viewing and maintenance support.',
+      pt: 'CCTV 4K + IA com NVR local, detecção de intrusão e alertas no celular do dono.',
+      zh: '4K 海康/大华摄像机 + 本地 NVR，含入侵、滞留、收银异常、客流计数与手机推送告警。',
+    },
+  },
+  {
+    q: { es: 'Seguridad · ¿Cuántas cámaras para 200 m²?', en: 'Security · How many cameras for 200 m²?', pt: 'Segurança · Quantas câmeras para 200 m²?', zh: '安全 · 200 平米需要几台摄像头？' },
+    a: {
+      es: 'Depende del layout y los ángulos ciegos. Para un local comercial de 200 m² con un ingreso, caja y depósito, suelen alcanzar 6-8 cámaras (2 perimetrales, 2 internas amplias, 1 en caja, 1-3 en depósito) más NVR de 8 canales. Te hacemos el plano sin cargo.',
+      en: 'Depends on layout and blind spots. A 200 m² shop with one entrance, till and stockroom usually needs 6-8 cameras (2 perimeter, 2 wide indoor, 1 on the till, 1-3 in stock) plus an 8-channel NVR. Free site survey.',
+      pt: 'Em geral 6-8 câmeras + NVR 8 canais para 200 m². Levantamento gratuito.',
+      zh: '通常 6-8 路摄像头 + 8 通道 NVR；免费现场勘察。',
+    },
+  },
+  {
+    q: { es: 'Seguridad · Reconocimiento facial para acceso', en: 'Security · Facial recognition for access control', pt: 'Segurança · Reconhecimento facial para acesso', zh: '安全 · 人脸识别门禁' },
+    a: {
+      es: 'Terminales biométricas con reconocimiento facial 1:N, integradas a tu RR.HH. para fichaje y a la cerradura electrónica para acceso. Soporte de visitantes temporales con QR. Cumplimiento de buenas prácticas de privacidad: data en tu servidor, no en la nube.',
+      en: 'Biometric terminals with 1:N facial recognition, integrated to HR for time-tracking and to the electronic lock for access. Temporary visitor QR support. Privacy-friendly: data lives on your server, not in the cloud.',
+      pt: 'Terminais biométricos faciais 1:N integrados ao RH e à fechadura. Dados no seu servidor.',
+      zh: '生物识别终端（1:N 人脸），与 HR 考勤及电子门锁集成；数据保留在本地服务器。',
+    },
+  },
+  {
+    q: { es: 'Seguridad · Alarmas con monitoreo móvil', en: 'Security · Alarms with mobile monitoring', pt: 'Segurança · Alarmes com monitoramento móvel', zh: '安全 · 手机监控的报警系统' },
+    a: {
+      es: 'Centrales DSC/Paradox con sensores volumétricos, magnéticos y de humo, sirena exterior y comunicador IP/celular. App en tu celular para armar/desarmar y ver estado. Opcional: monitoreo 24/7 con respuesta de móvil de seguridad si tu zona lo permite.',
+      en: 'DSC/Paradox panels with motion, door and smoke sensors, outdoor siren and IP/cellular reporter. Mobile app to arm/disarm and see status. Optional 24/7 monitoring with patrol response where available.',
+      pt: 'Centrais DSC/Paradox com sensores e app no celular. Monitoramento 24/7 opcional.',
+      zh: 'DSC/Paradox 主机配多类传感器，外置警笛与 IP/蜂窝通信，手机 App 布撤防；可选 7×24 监控。',
+    },
+  },
+
+  // === Domótica / Smart Home ===
+  {
+    q: { es: 'Domótica · Automatizar persianas, luces y AC', en: 'Smart Home · Automate blinds, lights and AC', pt: 'Domótica · Automatizar persianas, luzes e AC', zh: '智能家居 · 自动化窗帘、灯与空调' },
+    a: {
+      es: 'Cableamos motores de cortina/persiana, dimmers de luces y splits inverter a una pasarela KNX o Shelly + Home Assistant. Escenas por horario, presencia o voz (Alexa/Google/Siri). Funciona en obra nueva o refacción.',
+      en: 'We wire blind motors, light dimmers and inverter ACs to a KNX or Shelly + Home Assistant gateway. Scenes by schedule, presence or voice (Alexa/Google/Siri). Works in new build or retrofit.',
+      pt: 'Motores de cortina, dimmers e ACs em KNX ou Shelly + Home Assistant. Cenas por horário, presença ou voz.',
+      zh: '将窗帘电机、灯光调光器与变频空调接入 KNX 或 Shelly + Home Assistant，按时间、人在场或语音控制。',
+    },
+  },
+  {
+    q: { es: 'Domótica · Casa con Control4 / Apple HomeKit', en: 'Smart Home · Control4 / Apple HomeKit project', pt: 'Domótica · Casa com Control4 / HomeKit', zh: '智能家居 · Control4 / HomeKit 住宅' },
+    a: {
+      es: 'Para casas premium proyectamos Control4 o HomeKit como ecosistema central, con paneles en pared, audio multiroom Sonos, climatización zonificada, riego inteligente y CCTV integrado a la misma app. Diseño y comisionado certificados.',
+      en: 'For premium homes we deliver Control4 or HomeKit as the central ecosystem, with wall panels, Sonos multiroom audio, zoned HVAC, smart irrigation and CCTV integrated to the same app. Certified design and commissioning.',
+      pt: 'Casas premium com Control4 ou HomeKit, áudio Sonos, HVAC zoneado e CCTV no mesmo app.',
+      zh: '高端住宅以 Control4 或 HomeKit 为中枢，含 Sonos 多房间音频、分区暖通、智能灌溉与 CCTV 整合。',
+    },
+  },
+  {
+    q: { es: 'Domótica · Audio multiroom Sonos', en: 'Smart Home · Sonos multiroom audio', pt: 'Domótica · Áudio multiroom Sonos', zh: '智能家居 · Sonos 多房间音频' },
+    a: {
+      es: 'Diseño acústico por ambiente, parlantes en techo Sonos Architectural o all-in-one Era/Beam, amp Sonos para zonas pasivas y enlace a Spotify/Tidal/Apple Music. Control unificado por app y voz. Si vienen de cero, optimizamos por presupuesto.',
+      en: 'Per-room acoustic design, Sonos Architectural in-ceiling or Era/Beam all-in-one, Sonos Amp for passive zones, link to Spotify/Tidal/Apple Music. Unified app and voice control. We optimize to budget when starting from scratch.',
+      pt: 'Projeto acústico por ambiente com Sonos in-ceiling ou Era/Beam, Sonos Amp e integração com streaming.',
+      zh: '按房间声学设计，使用 Sonos 吸顶或 Era/Beam，被动区配 Sonos Amp，统一 App 与语音控制。',
+    },
+  },
+
+  // === Telco / Operadores ===
+  {
+    q: { es: 'Telco · Tendido de fibra para mi ISP', en: 'Telco · Fiber deployment for my ISP', pt: 'Telco · Lançamento de fibra para meu ISP', zh: '电信 · 为我的 ISP 部署光纤' },
+    a: {
+      es: 'Hacemos ingeniería y obra de tendido aéreo o subterráneo, fusiones, terminación en NAP, certificación con OTDR y power meter, y entrega documentada (planimetría + pruebas). Trabajamos con operadores grandes y cooperativas regionales.',
+      en: 'We deliver engineering and construction of aerial or underground fiber, splicing, NAP termination, OTDR + power meter certification and documented handover (drawings + tests). We work with carriers and regional co-ops.',
+      pt: 'Engenharia e obra de fibra aérea ou subterrânea, fusões, NAP, certificação OTDR e entrega documentada.',
+      zh: '提供架空或埋地光缆工程、熔接、NAP 终端、OTDR 与光功率认证与完整交付文件。',
+    },
+  },
+  {
+    q: { es: 'Telco · Mediciones IP y certificación de red', en: 'Telco · IP measurements / network certification', pt: 'Telco · Medições IP e certificação de rede', zh: '电信 · IP 测量与网络认证' },
+    a: {
+      es: 'Mediciones de capacidad, latencia, jitter, packet loss y throughput por tramo (RFC 2544/Y.1564), certificación de cableado estructurado Cat6/6A y reportes formales para entregar al cliente final o a la regulación.',
+      en: 'Capacity, latency, jitter, packet loss and throughput tests per link (RFC 2544 / Y.1564), structured cabling certification Cat6/6A and formal reports for the end customer or regulator.',
+      pt: 'Medições RFC 2544/Y.1564 e certificação de cabeamento Cat6/6A com relatórios formais.',
+      zh: '按 RFC 2544/Y.1564 进行容量、时延、抖动、丢包与吞吐量测试，并提供 Cat6/6A 综合布线认证报告。',
+    },
+  },
+  {
+    q: { es: 'Telco · Ingeniería de campo para proyecto telco', en: 'Telco · Field engineering for telco project', pt: 'Telco · Engenharia de campo telco', zh: '电信 · 电信项目现场工程' },
+    a: {
+      es: 'Cuadrillas certificadas para relevamientos, replanteo, instalación de torres y antenas, configuración de OLTs/switches, puesta en servicio y soporte de aceptación. Cobertura en NOA argentino y proyectos puntuales en otras regiones.',
+      en: 'Certified crews for surveys, staking, tower and antenna install, OLT/switch config, commissioning and acceptance support. Coverage in Argentine NOA and selective projects elsewhere.',
+      pt: 'Equipes certificadas para levantamento, instalação de torres, configuração de OLT/switch e aceitação.',
+      zh: '持证团队提供勘测、塔与天线安装、OLT/交换机配置、调测与验收支持。',
+    },
+  },
+
+  // === FAQs / Comunes ===
+  {
+    q: { es: 'FAQ · Plazos típicos de instalación', en: 'FAQ · Typical install timelines', pt: 'FAQ · Prazos típicos de instalação', zh: 'FAQ · 典型安装周期' },
+    a: {
+      es: 'Internet residencial: 48-72h hábiles desde aprobación. Empresarial dedicado: 7-15 días. CCTV/alarma de comercio: 3-5 días. Domótica residencial: 2-6 semanas según alcance. IA / proyectos custom: MVP 10-30 días, producción 4-12 semanas.',
+      en: 'Home internet: 48-72 business hours after approval. Dedicated business: 7-15 days. Shop CCTV/alarm: 3-5 days. Home automation: 2-6 weeks. AI / custom projects: MVP 10-30 days, production 4-12 weeks.',
+      pt: 'Internet residencial 48-72h, dedicada 7-15 dias, CCTV 3-5 dias, domótica 2-6 semanas, IA 10-30 dias para MVP.',
+      zh: '家庭宽带 48-72 小时；企业专线 7-15 天；店铺 CCTV/报警 3-5 天；智能家居 2-6 周；AI 项目 MVP 10-30 天。',
+    },
+  },
+  {
+    q: { es: 'FAQ · Cobertura en mi zona', en: 'FAQ · Coverage in my area', pt: 'FAQ · Cobertura na minha região', zh: 'FAQ · 我所在地区的覆盖' },
+    a: {
+      es: 'Tenemos red propia en Salta capital, Vaqueros, San Lorenzo, Cerrillos y zonas vecinas, y operamos proyectos puntuales en todo el NOA argentino. Para servicios de IA, telco e instalación trabajamos también en otras provincias y países hispanohablantes.',
+      en: 'We run our own network in Salta city, Vaqueros, San Lorenzo, Cerrillos and surroundings, plus selective projects across Argentine NOA. AI, telco and install services also reach other provinces and Spanish-speaking countries.',
+      pt: 'Rede própria em Salta capital e arredores, projetos no NOA argentino, e IA/telco em outras províncias e países.',
+      zh: '在萨尔塔市及周边拥有自有网络，并在阿根廷 NOA 各地承接项目；AI 与电信服务可覆盖其他地区与西语国家。',
+    },
+  },
+  {
+    q: { es: 'FAQ · Precios y formas de pago', en: 'FAQ · Pricing and payment methods', pt: 'FAQ · Preços e formas de pagamento', zh: 'FAQ · 价格与付款方式' },
+    a: {
+      es: 'Cada proyecto se cotiza a medida (telco, seguridad, domótica, IA). Aceptamos transferencia, factura A/B, tarjeta y financiación a 3-12 cuotas según monto. Servicios mensuales (internet, monitoreo, IA managed) salen por débito automático o transferencia.',
+      en: 'Every project is custom-quoted (telco, security, smart home, AI). We accept bank transfer, A/B invoice, card and 3-12 month financing depending on amount. Monthly services (internet, monitoring, managed AI) by direct debit or transfer.',
+      pt: 'Cada projeto é cotado sob medida. Aceitamos transferência, cartão e parcelamento 3-12x. Mensalidades por débito.',
+      zh: '每个项目均为定制报价；接受转账、发票、信用卡及 3-12 期分期；月费服务支持自动扣款。',
+    },
+  },
+  {
+    q: { es: 'FAQ · ¿En qué países operan?', en: 'FAQ · Which countries do you operate in?', pt: 'FAQ · Em que países vocês atuam?', zh: 'FAQ · 你们在哪些国家运营？' },
+    a: {
+      es: 'Sede en Salta, Argentina. Servicios de telco e instalación física en Argentina (foco NOA). Servicios remotos de IA, ciberseguridad, consultoría y software corren para clientes en LATAM, España y Estados Unidos.',
+      en: 'HQ in Salta, Argentina. On-site telco and install services in Argentina (NOA focus). Remote AI, cybersecurity, consulting and software for clients across LATAM, Spain and the US.',
+      pt: 'Sede em Salta, Argentina. Telco/instalação na Argentina; serviços remotos de IA e consultoria em LATAM, Espanha e EUA.',
+      zh: '总部位于阿根廷萨尔塔。本地电信与安装服务覆盖阿根廷；远程 AI、网络安全与咨询服务覆盖拉美、西班牙与美国。',
+    },
+  },
+];
+
+// === Pricing
+const PLANS = [
+  {
+    name: { es: 'Consultoría puntual', en: 'One-off consulting', pt: 'Consultoria pontual', zh: '一次性咨询' },
+    tag:  { es: 'Diagnóstico + roadmap',     en: 'Discovery + roadmap',      pt: 'Diagnóstico e roadmap',       zh: '诊断与路线图' },
+    price:{ es: 'Consultar',            en: 'Contact us',           pt: 'Consultar',       zh: '咨询' },
+    items:{ es: ['Workshop 8h con tu equipo', 'Análisis de data y procesos', 'Roadmap 90 días', 'Reporte ejecutivo'], en: ['8h workshop with your team', 'Data and process review', '90-day roadmap', 'Executive report'], pt: ['Workshop de 8h', 'Análise de dados e processos', 'Roadmap 90 dias', 'Relatório executivo'], zh: ['8 小时团队工作坊', '数据与流程评估', '90 天路线图', '高管报告'] },
+    cta:  { es: 'Reservar diagnóstico',       en: 'Book a discovery',         pt: 'Agendar diagnóstico',         zh: '预约诊断' },
+  },
+  {
+    name: { es: 'Implementación de proyecto', en: 'Project implementation',   pt: 'Implementação de projeto',    zh: '项目实施' },
+    tag:  { es: 'Una solución end-to-end',    en: 'End-to-end solution',     pt: 'Solução completa',            zh: '端到端方案' },
+    price:{ es: 'Cotización a medida',        en: 'Custom quote',             pt: 'Orçamento sob medida',        zh: '定制报价' },
+    items:{ es: ['Diseño + arquitectura', 'Desarrollo o integración', 'Testing y deployment', 'Capacitación + handoff'], en: ['Design + architecture', 'Development or integration', 'Testing and deployment', 'Training + handoff'], pt: ['Design e arquitetura', 'Desenvolvimento e integração', 'Testing e deploy', 'Treinamento'], zh: ['设计与架构', '开发或集成', '测试与部署', '培训与交接'] },
+    cta:  { es: 'Pedir cotización',           en: 'Request quote',            pt: 'Solicitar orçamento',         zh: '获取报价' },
+    highlight: true,
+  },
+  {
+    name: { es: 'Operación as-a-service',     en: 'Operation as-a-service',   pt: 'Operação as-a-service',       zh: '运营即服务' },
+    tag:  { es: 'IA gestionada mensual',      en: 'Managed AI monthly',       pt: 'IA gerenciada mensal',        zh: '月度托管 AI' },
+    price:{ es: 'Consultar',        en: 'Contact us',     pt: 'Consultar',     zh: '咨询' },
+    items:{ es: ['Monitoreo y mejora continua', 'Re-entrenamiento periódico', 'Soporte de incidentes', 'Reporte mensual'], en: ['Monitoring and continuous improvement', 'Periodic retraining', 'Incident support', 'Monthly report'], pt: ['Monitoramento e melhoria contínua', 'Re-treino periódico', 'Suporte', 'Relatório mensal'], zh: ['监控与持续改进', '定期再训练', '事件支持', '月度报告'] },
+    cta:  { es: 'Hablar de operación',        en: 'Talk about operation',     pt: 'Conversar sobre operação',    zh: '咨询运营' },
+  },
+];
+
+// === FAQ
+const FAQ = [
+  {
+    q: { es: '¿Cuánto cuesta implementar IA?', en: 'How much does AI cost to implement?', pt: 'Quanto custa implementar IA?', zh: '实施 AI 需要多少钱？' },
+    a: { es: 'Depende del caso. Cada proyecto se cotiza a medida según alcance, integraciones y volumen. En el diagnóstico inicial te pasamos un presupuesto honesto y sin compromiso.', en: 'It depends on each project. Every engagement is quoted based on scope, integrations and volume. We give you an honest, no-strings estimate after the discovery phase.', pt: 'Depende do caso. Cada projeto é orçado sob medida segundo escopo, integrações e volume. No diagnóstico inicial entregamos um orçamento honesto.', zh: '视项目而定。每个项目根据范围、集成与规模进行定制报价。在初步诊断阶段我们会给出诚实、无承诺的预算。' },
+  },
+  {
+    q: { es: '¿Necesito mucha data para empezar?', en: 'Do I need lots of data to start?', pt: 'Preciso de muitos dados?', zh: '需要大量数据吗？' },
+    a: { es: 'No siempre. Para agentes y automatización con LLMs (estilo ChatGPT) basta con tu documentación, manuales o catálogo. Para predicciones sí: idealmente 12-18 meses de histórico. En el diagnóstico te decimos qué tenés y qué falta.', en: 'Not always. For LLM-based agents and automation your manuals, docs and catalog are enough. For predictions yes — ideally 12-18 months of history.', pt: 'Nem sempre. Para agentes basta documentação. Para predições, 12-18 meses ideal.', zh: '并非总是。LLM 智能体可用文档与目录起步；预测需 12-18 个月历史。' },
+  },
+  {
+    q: { es: '¿Qué pasa con la privacidad de mis datos?', en: 'What about data privacy?', pt: 'E a privacidade dos dados?', zh: '数据隐私如何处理？' },
+    a: { es: 'Tres opciones: 1) Cloud público (OpenAI/Anthropic) con DPA y data sin retención; 2) Cloud privado (AWS Bedrock, Azure OpenAI) con tus datos en tu tenant; 3) On-premise con modelos open (Llama, Mistral) corriendo en tu infra. Vos elegís el nivel de control.', en: 'Three options: 1) Public cloud (OpenAI/Anthropic) with DPA and no data retention; 2) Private cloud (AWS Bedrock, Azure OpenAI) on your tenant; 3) On-prem with open models (Llama, Mistral). You pick the control level.', pt: 'Três opções: cloud público com DPA, cloud privado, ou on-prem.', zh: '三种选择：公有云（带 DPA）、私有云、或本地部署。' },
+  },
+  {
+    q: { es: '¿En cuánto tiempo veo resultados?', en: 'When do I see results?', pt: 'Em quanto tempo vejo resultados?', zh: '多久能看到效果？' },
+    a: { es: 'MVP utilizable en 10-30 días para la mayoría de los casos. Resultados de negocio medibles típicamente entre el mes 2 y el 4. Contratos as-a-service incluyen métrica mensual y revisión trimestral.', en: 'Usable MVP in 10-30 days for most cases. Measurable business outcomes typically months 2-4. As-a-service contracts include monthly KPIs and quarterly reviews.', pt: 'MVP em 10-30 dias. Resultados mensuráveis no mês 2-4.', zh: '多数情况下 10-30 天交付可用 MVP，2-4 个月可见业务结果。' },
+  },
+  {
+    q: { es: '¿La IA reemplaza a mi equipo?', en: 'Does AI replace my team?', pt: 'A IA substitui minha equipe?', zh: 'AI 会取代我的团队吗？' },
+    a: { es: 'No. La IA bien implementada saca de encima trabajo repetitivo y deja que tu equipo se enfoque en lo que importa: estrategia, decisiones complejas y relación con clientes. La instalamos COMO herramienta del equipo, no en lugar del equipo.', en: 'No. AI done right removes drudge work so your team focuses on strategy, complex decisions and customer relationships. It is a team tool, not a replacement.', pt: 'Não. A IA tira o trabalho repetitivo e libera a equipe para o que importa.', zh: '不会。AI 解放重复工作，让团队专注于战略、复杂决策与客户关系。' },
+  },
+  {
+    q: { es: '¿Trabajan con empresas chicas o solo grandes?', en: 'Do you work with SMEs or only large companies?', pt: 'Vocês atendem PMEs?', zh: '是否服务中小企业？' },
+    a: { es: 'Trabajamos con consultorías puntuales, implementaciones a medida y proyectos corporativos a gran escala. Lo que importa es que tengas un caso real y data mínima — el tamaño no es excluyente. Cada propuesta se cotiza a medida.', en: 'We handle one-off consulting, custom implementations and large corporate projects. What matters is having a real use case and minimum data — size is not an issue. Every engagement is quoted to scope.', pt: 'Trabalhamos com consultorias pontuais, implementações sob medida e projetos corporativos. Cada proposta é orçada sob medida.', zh: '我们承接一次性咨询、定制实施与企业级项目。规模不是问题——拥有真实用例与最少数据即可。每个项目均为定制报价。' },
+  },
+];
+
+function pick<K extends string>(o: Record<K, string>): string {
+  return (o as Record<string, string>)[lang] ?? (o as Record<string, string>).es;
+}
+---
+
+{/* ===== HERO with neural network canvas + foto IA ===== */}
+<section class="cw-ia-hero relative overflow-hidden">
+  <div class="absolute inset-0 -z-40">
+    <img src="/img/ai/hero-ia.webp"
+         srcset="/img/ai/hero-ia-960.webp 960w, /img/ai/hero-ia-1920.webp 1920w"
+         sizes="100vw"
+         alt={lang === 'en' ? 'Executive using Comway AI analytics dashboards'
+            : lang === 'pt' ? 'Executivo usando painéis de IA da Comway'
+            : lang === 'zh' ? '使用 Comway AI 分析面板的高管'
+            : 'Ejecutivo usando paneles de inteligencia artificial de Comway'}
+         loading="eager" fetchpriority="high" decoding="async"
+         class="h-full w-full object-cover" />
+    <div class="absolute inset-0" style="background: linear-gradient(135deg, rgba(0,8,26,0.86) 0%, rgba(0,16,37,0.78) 50%, rgba(0,31,63,0.72) 100%);"></div>
+  </div>
+  <div class="absolute inset-0 -z-30" aria-hidden="true"
+       style="background:
+         radial-gradient(ellipse at 50% 0%, rgba(0,255,255,0.20), transparent 55%),
+         radial-gradient(ellipse at 80% 80%, rgba(30,144,255,0.18), transparent 55%);"></div>
+  <canvas id="cw-ia-net" class="absolute inset-0 -z-20 h-full w-full opacity-50" aria-hidden="true"></canvas>
+  <div class="absolute inset-0 -z-10 cw-grid-bg opacity-20" aria-hidden="true"></div>
+
+  <div class="relative mx-auto max-w-7xl px-4 py-24 sm:px-6 sm:py-32 lg:px-8 lg:py-40">
+    <span class="cw-chip cw-reveal">
+      <span class="inline-block h-1.5 w-1.5 rounded-full" style="background:#00FFFF;box-shadow:0 0 8px #00FFFF;"></span>
+      {h.chip}
+    </span>
+    <h1 class="cw-ia-h1 cw-reveal mt-6 max-w-4xl" style="--reveal-delay: 80ms;">{h.h1}</h1>
+    <p class="cw-reveal mt-6 max-w-3xl text-lg leading-relaxed sm:text-xl cw-muted" style="--reveal-delay:160ms;text-wrap:pretty;">{h.sub}</p>
+    <div class="cw-reveal mt-10 flex flex-wrap gap-4" style="--reveal-delay:240ms;">
+      <a href={contactPath} class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-primary">
+        {h.cta1}
+        <svg class="ml-2 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </a>
+      <a href="#casos-uso" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-secondary">{h.cta2}</a>
+    </div>
+  </div>
+</section>
+
+{/* ===== CAPABILITIES ===== */}
+<section class="relative py-20 sm:py-24">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl cw-reveal">
+      <h2 class="cw-section-h2">
+        {lang === 'en' ? 'What AI can actually do for your business' : lang === 'pt' ? 'O que IA pode fazer pela sua empresa' : lang === 'zh' ? 'AI 能为您的企业做什么' : '¿Para qué sirve la IA en tu empresa?'}
+      </h2>
+      <p class="mt-4 text-lg cw-muted" style="text-wrap: pretty;">
+        {lang === 'en' ? 'Concrete use cases — not slides, not hype.' : lang === 'pt' ? 'Casos concretos — sem slides nem hype.' : lang === 'zh' ? '具体案例 — 没有套话。' : 'Casos concretos. Sin slides. Sin hype.'}
+      </p>
+    </div>
+    <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {CAPS.map((c) => (
+        <article class="cw-card cw-reveal overflow-hidden p-0 flex flex-col">
+          {c.img && (
+            <div class="relative aspect-[16/10] overflow-hidden border-b" style="border-color: rgba(0,255,255,0.15);">
+              <img src={c.img} alt={pick(c.title)} loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+                   srcset={`${c.img.replace('.webp','-960.webp')} 960w, ${c.img.replace('.webp','-1920.webp')} 1920w`} sizes="(max-width: 1024px) 50vw, 25vw" />
+              <div class="absolute left-3 top-3 inline-flex h-10 w-10 items-center justify-center rounded-lg" style="background: rgba(0,8,26,0.7); border: 1px solid rgba(0,255,255,0.35); backdrop-filter: blur(6px);">
+                <svg class="h-5 w-5 cw-icon-glow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d={c.icon}/></svg>
+              </div>
+            </div>
+          )}
+          <div class="p-6 flex-1 flex flex-col">
+            {!c.img && (
+              <div class="inline-flex h-12 w-12 items-center justify-center rounded-xl" style="background: rgba(0,255,255,0.10); border: 1px solid rgba(0,255,255,0.30);">
+                <svg class="h-6 w-6 cw-icon-glow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d={c.icon}/></svg>
+              </div>
+            )}
+            <h3 class={`${c.img ? '' : 'mt-5'} text-lg font-semibold`}>{pick(c.title)}</h3>
+            <p class="mt-2 text-sm leading-relaxed cw-muted">{pick(c.desc)}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+{/* ===== APPROACH ===== */}
+<section class="relative py-20 sm:py-24" style="background: linear-gradient(180deg, #001F3F 0%, #00081A 100%);">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl cw-reveal">
+      <span class="cw-chip">
+        {lang === 'en' ? 'Our approach' : lang === 'pt' ? 'Nosso método' : lang === 'zh' ? '我们的方法' : 'Nuestro enfoque'}
+      </span>
+      <h2 class="cw-section-h2 mt-4">
+        {lang === 'en' ? 'How we deliver real AI' : lang === 'pt' ? 'Como entregamos IA real' : lang === 'zh' ? '我们如何交付真实 AI' : 'Cómo entregamos IA real'}
+      </h2>
+    </div>
+    <div class="mt-12 grid gap-6 lg:grid-cols-3">
+      {APPROACH.map((a) => (
+        <article class="cw-step cw-reveal overflow-hidden flex flex-col">
+          <div class="cw-step-img">
+            <img src={a.img}
+                 srcset={`${a.img.replace('.webp','-960.webp')} 960w, ${a.img.replace('.webp','-1920.webp')} 1920w`}
+                 sizes="(max-width: 1024px) 100vw, 33vw"
+                 alt={pick(a.t)}
+                 loading="lazy" decoding="async"
+                 width="1280" height="720" />
+            <span class="cw-step-num-overlay">{a.n}</span>
+          </div>
+          <div class="p-6 flex-1">
+            <h3 class="text-xl font-semibold">{pick(a.t)}</h3>
+            <p class="mt-3 text-sm leading-relaxed cw-muted">{pick(a.d)}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+{/* ===== TECH STACK ===== */}
+<section class="relative py-20 sm:py-24">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl cw-reveal">
+      <h2 class="cw-section-h2">
+        {lang === 'en' ? 'Tech we use' : lang === 'pt' ? 'Tecnologias que usamos' : lang === 'zh' ? '我们使用的技术' : 'Tecnologías que usamos'}
+      </h2>
+      <p class="mt-4 text-lg cw-muted" style="text-wrap: pretty;">
+        {lang === 'en' ? 'We work with the world-leading frameworks. Vendor-neutral, choose what fits each problem.' : lang === 'pt' ? 'Trabalhamos com os frameworks líderes. Neutros em vendor.' : lang === 'zh' ? '我们与全球领先框架合作，厂商中立。' : 'Trabajamos con los frameworks líderes mundiales. Stack neutral — elegimos lo que mejor se adapta a cada problema.'}
+      </p>
+    </div>
+    <div class="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      {TECHS.map((tech) => (
+        <div class="cw-tech-pill cw-reveal">{tech}</div>
+      ))}
+    </div>
+  </div>
+</section>
+
+{/* ===== CASES ===== */}
+<section id="casos-uso" class="relative py-20 sm:py-24" style="background: linear-gradient(180deg, #00081A 0%, #001F3F 100%);">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl cw-reveal">
+      <span class="cw-chip">
+        {lang === 'en' ? 'Use cases' : lang === 'pt' ? 'Casos de uso' : lang === 'zh' ? '案例' : 'Casos de uso reales'}
+      </span>
+      <h2 class="cw-section-h2 mt-4">
+        {lang === 'en' ? 'Where AI moved the needle' : lang === 'pt' ? 'Onde IA fez diferença' : lang === 'zh' ? 'AI 如何改变格局' : 'Dónde la IA movió la aguja'}
+      </h2>
+    </div>
+    <div class="mt-12 grid gap-6 lg:grid-cols-3">
+      {CASES.map((c) => (
+        <article class="cw-card cw-reveal p-6">
+          <span class="cw-chip" style="font-size:0.65rem;">{pick(c.sector)}</span>
+          <h3 class="mt-4 text-lg font-semibold leading-snug">{pick(c.title)}</h3>
+          <p class="mt-3 text-sm leading-relaxed cw-muted"><strong style="color: var(--color-text-primary);">{lang === 'en' ? 'Context' : lang === 'pt' ? 'Contexto' : lang === 'zh' ? '背景' : 'Contexto'}:</strong> {pick(c.ctx)}</p>
+          <p class="mt-2 text-sm leading-relaxed cw-muted"><strong style="color: var(--color-text-primary);">{lang === 'en' ? 'Solution' : lang === 'pt' ? 'Solução' : lang === 'zh' ? '方案' : 'Solución'}:</strong> {pick(c.sol)}</p>
+          <div class="mt-5 inline-flex items-center gap-2 rounded-full px-3 py-1" style="background: rgba(0,255,255,0.10); border: 1px solid rgba(0,255,255,0.30); color: var(--color-accent-cyan);">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8"/></svg>
+            <span class="text-sm font-semibold cw-num">{c.metric}</span>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+{/* ===== SIGNATURE — Pedile algo a Comway (interactive) ===== */}
+<section class="relative py-20 sm:py-24">
+  <div class="absolute inset-0 -z-10" aria-hidden="true"
+       style="background:
+         radial-gradient(circle at 50% 0%, rgba(0,255,255,0.16), transparent 55%),
+         linear-gradient(135deg, #001F3F 0%, #001025 100%);"></div>
+
+  <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl cw-reveal">
+      <span class="cw-chip">
+        {lang === 'en' ? 'Try it' : lang === 'pt' ? 'Experimente' : lang === 'zh' ? '试一试' : 'Probalo'}
+      </span>
+      <h2 class="cw-section-h2 mt-4">
+        {lang === 'en' ? 'Ask Comway something' : lang === 'pt' ? 'Pergunte algo à Comway' : lang === 'zh' ? '问 Comway 一件事' : 'Pedile algo a Comway'}
+      </h2>
+      <p class="mt-3 text-lg cw-muted" style="text-wrap: pretty;">
+        {lang === 'en' ? 'Pick a chip — IA, internet, security, smart home, telco or general FAQs. See the kind of plan we would draft for you.' : lang === 'pt' ? 'Escolha uma sugestão — IA, internet, segurança, domótica, telco ou FAQs. Veja o tipo de plano que entregaríamos.' : lang === 'zh' ? '点击下方任一标签 — AI、互联网、安防、智能家居、电信或常见问题，查看我们会为您准备的方案样例。' : 'Tocá un chip — IA, internet, seguridad, domótica, telco o FAQs. Mirá la pinta del plan que te entregaríamos.'}
+      </p>
+    </div>
+
+    <div class="cw-reveal mt-10">
+      <div class="cw-demo">
+        <div class="cw-demo-input" role="textbox" aria-label="Demo prompt">
+          <span class="cw-demo-prompt-label">&gt;</span>
+          <span class="cw-demo-prompt" data-demo-q>—</span>
+          <span class="cw-demo-cursor" aria-hidden="true"></span>
+        </div>
+        <div class="mt-4 flex flex-wrap gap-2" data-demo-chips>
+          {DEMO.map((d, i) => (
+            <button type="button" class="cw-demo-chip" data-demo-idx={i}>{pick(d.q)}</button>
+          ))}
+        </div>
+        <div class="mt-6 cw-demo-answer" data-demo-a>
+          <p class="cw-muted" style="text-wrap: pretty;">
+            {lang === 'en' ? 'Pick a chip above to see a sample reply. (Pre-rendered — your real plan would be tailored.)' : lang === 'pt' ? 'Escolha uma sugestão acima.' : lang === 'zh' ? '请选择上方的建议。' : 'Elegí una sugerencia arriba para ver una respuesta de ejemplo. (Pre-renderizada — tu plan real va a medida.)'}
+          </p>
+        </div>
+        <p class="mt-4 text-xs" style="color: var(--color-text-dim);">
+          {lang === 'en' ? 'Demo only. Real responses come from a discovery session.' : lang === 'pt' ? 'Apenas demo. Respostas reais vêm de uma sessão de descoberta.' : lang === 'zh' ? '仅为演示。真实回复来自诊断会议。' : 'Solo demo. Las respuestas reales salen de una sesión de diagnóstico.'}
+        </p>
+      </div>
+    </div>
+
+    <script id="cw-demo-data" type="application/json" set:html={JSON.stringify(DEMO.map(d => ({ q: pick(d.q), a: pick(d.a) })))}></script>
+  </div>
+</section>
+
+{/* ===== FORMACIÓN ===== */}
+<section class="relative py-20 sm:py-24" style="background: linear-gradient(180deg, #001025 0%, #00081A 100%);">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="grid gap-10 lg:grid-cols-2 lg:items-center">
+      <div class="cw-reveal">
+        <span class="cw-chip">
+          {lang === 'en' ? 'Continuous training' : lang === 'pt' ? 'Formação contínua' : lang === 'zh' ? '持续培训' : 'Formación continua'}
+        </span>
+        <h2 class="cw-section-h2 mt-4">
+          {lang === 'en' ? 'Our team trains in international AI programs' : lang === 'pt' ? 'Nossa equipe se forma em programas internacionais de IA' : lang === 'zh' ? '我们的团队在国际 AI 项目中持续学习' : 'Nuestro equipo se forma en programas internacionales de IA'}
+        </h2>
+        <p class="mt-4 text-lg cw-muted" style="text-wrap: pretty;">
+          {lang === 'en' ? 'We invest in continuous training in agentic AI, machine learning and deep learning. The frameworks change every quarter — our practice keeps up.' : lang === 'pt' ? 'Investimos em formação contínua em IA agêntica, ML e deep learning.' : lang === 'zh' ? '我们持续投资 agentic AI、机器学习与深度学习培训。' : 'Invertimos en formación continua en programas de referencia internacional sobre IA agéntica, machine learning y deep learning. Los frameworks cambian cada trimestre — nuestra práctica los acompaña.'}
+        </p>
+      </div>
+      <div class="cw-reveal grid gap-4 sm:grid-cols-3">
+        <div class="cw-edu-card">
+          <div class="cw-edu-icon">🎓</div>
+          <h3 class="mt-3 text-base font-semibold">{lang === 'en' ? 'Supervised Learning' : lang === 'pt' ? 'Aprendizado Supervisionado' : lang === 'zh' ? '监督学习' : 'Aprendizaje Supervisado'}</h3>
+        </div>
+        <div class="cw-edu-card is-mid">
+          <div class="cw-edu-icon">🤖</div>
+          <h3 class="mt-3 text-base font-semibold">{lang === 'en' ? 'Agentic AI' : lang === 'pt' ? 'IA Agêntica' : lang === 'zh' ? '代理式 AI' : 'IA Agéntica'}</h3>
+        </div>
+        <div class="cw-edu-card">
+          <div class="cw-edu-icon">🧠</div>
+          <h3 class="mt-3 text-base font-semibold">{lang === 'en' ? 'Deep Learning' : lang === 'pt' ? 'Deep Learning' : lang === 'zh' ? '深度学习' : 'Deep Learning'}</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{/* ===== FAQ ===== */}
+<section class="relative py-20 sm:py-24" style="background: linear-gradient(180deg, #00081A 0%, #001F3F 100%);">
+  <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl cw-reveal">
+      <span class="cw-chip">FAQ</span>
+      <h2 class="cw-section-h2 mt-4">
+        {lang === 'en' ? 'Frequently asked questions' : lang === 'pt' ? 'Perguntas frequentes' : lang === 'zh' ? '常见问题' : 'Preguntas frecuentes'}
+      </h2>
+    </div>
+    <div class="mt-10 space-y-3">
+      {FAQ.map((f) => (
+        <details class="cw-faq cw-reveal">
+          <summary>
+            <span>{pick(f.q)}</span>
+            <svg class="cw-faq-icon h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
+          </summary>
+          <p class="mt-3 text-sm leading-relaxed cw-muted" style="text-wrap: pretty;">{pick(f.a)}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+{/* ===== FINAL CTA ===== */}
+<section class="relative py-20 sm:py-24">
+  <div class="absolute inset-0 -z-10" aria-hidden="true"
+       style="background:
+         radial-gradient(circle at 50% 30%, rgba(0,255,255,0.20), transparent 55%),
+         linear-gradient(135deg, #001F3F 0%, #00152B 100%);"></div>
+  <div class="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+    <h2 class="cw-reveal text-3xl font-bold leading-tight sm:text-4xl">
+      {lang === 'en' ? 'Schedule a 30-minute demo' : lang === 'pt' ? 'Agende uma demo de 30 minutos' : lang === 'zh' ? '安排一次 30 分钟演示' : 'Agendá una demo de 30 minutos'}
+    </h2>
+    <p class="cw-reveal mt-4 text-lg cw-muted" style="--reveal-delay: 80ms;">
+      {lang === 'en' ? 'You bring the use case. We bring the architecture.' : lang === 'pt' ? 'Você traz o caso. Nós trazemos a arquitetura.' : lang === 'zh' ? '您带来用例，我们带来架构。' : 'Vos traés el caso. Nosotros traemos la arquitectura.'}
+    </p>
+    <div class="cw-reveal mt-8 flex flex-wrap justify-center gap-4" style="--reveal-delay: 160ms;">
+      <a href={contactPath} class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-primary">{h.cta1}</a>
+      <a href={`https://wa.me/${company.salesWhatsapp}`} target="_blank" rel="noopener" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-secondary">WhatsApp</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cw-ia-hero { min-height: 75vh; display: flex; align-items: center; }
+  .cw-ia-h1 {
+    font-size: clamp(2.5rem, 5.5vw, 4.5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    background: linear-gradient(135deg, #FFFFFF 0%, #00FFFF 60%, #1E90FF 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .cw-section-h2 {
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  /* Tech pill */
+  .cw-tech-pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    border-radius: 12px;
+    border: 1px solid rgba(0,255,255,0.18);
+    background: linear-gradient(135deg, rgba(0,42,85,0.45), rgba(0,21,43,0.45));
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    transition: border-color 0.2s, color 0.2s, transform 0.2s;
+  }
+  .cw-tech-pill:hover {
+    border-color: var(--color-accent-cyan);
+    color: var(--color-accent-cyan);
+    transform: translateY(-2px);
+  }
+
+  /* Steps (approach) */
+  .cw-step {
+    border-radius: 16px;
+    border: 1px solid rgba(0,255,255,0.18);
+    background: linear-gradient(135deg, rgba(0,42,85,0.45), rgba(0,21,43,0.45));
+    backdrop-filter: blur(6px);
+  }
+  .cw-step-img {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-bottom: 1px solid rgba(0,255,255,0.18);
+  }
+  .cw-step-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.5s ease;
+  }
+  .cw-step:hover .cw-step-img img {
+    transform: scale(1.04);
+  }
+  .cw-step-num-overlay {
+    position: absolute;
+    top: 12px; left: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 48px; height: 48px;
+    padding: 0 12px;
+    border-radius: 12px;
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.25rem;
+    background: linear-gradient(135deg, #1E90FF 0%, #00FFFF 100%);
+    color: #001F3F;
+    box-shadow: 0 0 24px -4px rgba(0,255,255,0.5);
+  }
+  .cw-step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px; height: 56px;
+    border-radius: 14px;
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.5rem;
+    background: linear-gradient(135deg, #1E90FF 0%, #00FFFF 100%);
+    color: #001F3F;
+    box-shadow: 0 0 24px -4px rgba(0,255,255,0.5);
+  }
+
+  /* Tier (pricing) */
+  .cw-tier {
+    position: relative;
+    padding: 1.75rem;
+    border-radius: 18px;
+    border: 1px solid rgba(0,255,255,0.18);
+    background: linear-gradient(180deg, rgba(0,42,85,0.55), rgba(0,21,43,0.55));
+    backdrop-filter: blur(6px);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+  }
+  .cw-tier:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-accent-cyan);
+    box-shadow: 0 0 32px -8px rgba(0,255,255,0.45);
+  }
+  .cw-tier.is-highlight {
+    border-color: var(--color-accent-cyan);
+    box-shadow: 0 0 0 1px rgba(0,255,255,0.35), 0 0 36px -8px rgba(0,255,255,0.5);
+    transform: translateY(-4px);
+  }
+  .cw-tier-badge {
+    position: absolute;
+    top: -0.85rem;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0.3rem 0.85rem;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #1E90FF 0%, #00FFFF 100%);
+    color: #001F3F;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    box-shadow: 0 0 24px -4px rgba(0,255,255,0.6);
+  }
+
+  /* Demo widget */
+  .cw-demo {
+    border-radius: 18px;
+    border: 1px solid rgba(0,255,255,0.30);
+    background: linear-gradient(180deg, rgba(0,42,85,0.6), rgba(0,21,43,0.6));
+    box-shadow: 0 0 36px -8px rgba(0,255,255,0.25);
+    padding: 1.75rem;
+  }
+  .cw-demo-input {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.15rem;
+    border-radius: 12px;
+    background: rgba(0,8,26,0.7);
+    border: 1px solid rgba(0,255,255,0.25);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 1.05rem;
+    line-height: 1.5;
+    min-height: 3.5rem;
+  }
+  .cw-demo-prompt-label { color: var(--color-accent-cyan); font-weight: 700; }
+  .cw-demo-prompt { color: var(--color-text-primary); }
+  .cw-demo-cursor {
+    display: inline-block;
+    width: 0.55rem;
+    height: 1.05rem;
+    background: var(--color-accent-cyan);
+    animation: cw-blink 1s steps(2) infinite;
+  }
+  @keyframes cw-blink { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .cw-demo-cursor { animation: none; }
+  }
+  /* Chip container scrolls vertically when there are many prompts (mobile-friendly) */
+  [data-demo-chips] {
+    max-height: 22rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0,255,255,0.4) transparent;
+    padding-right: 0.25rem;
+  }
+  [data-demo-chips]::-webkit-scrollbar { width: 6px; }
+  [data-demo-chips]::-webkit-scrollbar-thumb {
+    background: rgba(0,255,255,0.4);
+    border-radius: 3px;
+  }
+  @media (min-width: 1024px) {
+    [data-demo-chips] { max-height: 26rem; }
+  }
+  .cw-demo-chip {
+    border-radius: 9999px;
+    padding: 0.5rem 0.95rem;
+    background: rgba(0,255,255,0.06);
+    border: 1px solid rgba(0,255,255,0.25);
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+    white-space: nowrap;
+  }
+  .cw-demo-chip:hover, .cw-demo-chip[aria-pressed="true"] {
+    background: rgba(0,255,255,0.16);
+    border-color: var(--color-accent-cyan);
+    color: var(--color-accent-cyan);
+  }
+  .cw-demo-answer {
+    border-left: 3px solid var(--color-accent-cyan);
+    padding: 0.75rem 1rem;
+    background: rgba(0,255,255,0.04);
+    border-radius: 0 8px 8px 0;
+    min-height: 4rem;
+  }
+
+  /* Edu cards */
+  .cw-edu-card {
+    text-align: center;
+    padding: 1.5rem 1rem;
+    border-radius: 14px;
+    border: 1px solid rgba(0,255,255,0.18);
+    background: linear-gradient(135deg, rgba(0,42,85,0.45), rgba(0,21,43,0.45));
+  }
+  .cw-edu-card.is-mid {
+    border-color: rgba(0,255,255,0.4);
+    box-shadow: 0 0 24px -8px rgba(0,255,255,0.4);
+  }
+  .cw-edu-icon { font-size: 2rem; }
+
+  /* FAQ */
+  .cw-faq {
+    border-radius: 14px;
+    border: 1px solid rgba(0,255,255,0.18);
+    background: linear-gradient(135deg, rgba(0,42,85,0.45), rgba(0,21,43,0.45));
+    backdrop-filter: blur(6px);
+    overflow: hidden;
+  }
+  .cw-faq summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.15rem 1.5rem;
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+  .cw-faq summary::-webkit-details-marker { display: none; }
+  .cw-faq[open] summary { color: var(--color-accent-cyan); }
+  .cw-faq-icon { transition: transform 0.2s ease; flex-shrink: 0; color: var(--color-accent-cyan); }
+  .cw-faq[open] .cw-faq-icon { transform: rotate(180deg); }
+  .cw-faq p {
+    padding: 0 1.5rem 1.25rem 1.5rem;
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const init = () => {
+      // Neural network canvas
+      const canvas = document.getElementById('cw-ia-net');
+      if (canvas && canvas.getContext) {
+        const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const ctx = canvas.getContext('2d');
+        let w = 0, h = 0, parts = [];
+        const resize = () => {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          w = canvas.clientWidth; h = canvas.clientHeight;
+          canvas.width = w * dpr; canvas.height = h * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+        resize();
+        window.addEventListener('resize', resize);
+        // Neural-network-ish: 3 layers, more density than hero
+        const N = Math.min(70, Math.floor(w * h / 22000));
+        for (let i = 0; i < N; i++) {
+          parts.push({
+            x: Math.random() * w, y: Math.random() * h,
+            vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3,
+            r: 0.8 + Math.random() * 1.7,
+          });
+        }
+        let raf = 0;
+        const draw = () => {
+          ctx.clearRect(0, 0, w, h);
+          for (let i = 0; i < parts.length; i++) {
+            for (let j = i + 1; j < parts.length; j++) {
+              const a = parts[i], b = parts[j];
+              const dx = a.x - b.x, dy = a.y - b.y;
+              const d2 = dx * dx + dy * dy;
+              if (d2 < 18000) {
+                const o = (1 - d2 / 18000) * 0.22;
+                ctx.strokeStyle = `rgba(0,255,255,${o})`;
+                ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+              }
+            }
+          }
+          for (const p of parts) {
+            p.x += p.vx; p.y += p.vy;
+            if (p.x < 0 || p.x > w) p.vx *= -1;
+            if (p.y < 0 || p.y > h) p.vy *= -1;
+            ctx.fillStyle = 'rgba(0,255,255,0.6)';
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+          }
+          if (!reduceMotion) raf = requestAnimationFrame(draw);
+        };
+        draw();
+        document.addEventListener('astro:before-swap', () => cancelAnimationFrame(raf), { once: true });
+      }
+
+      // Demo widget
+      const dataEl = document.getElementById('cw-demo-data');
+      if (!dataEl) return;
+      let demos = [];
+      try { demos = JSON.parse(dataEl.textContent || '[]'); } catch (e) { demos = []; }
+      const qEl = document.querySelector('[data-demo-q]');
+      const aEl = document.querySelector('[data-demo-a]');
+      const chips = document.querySelectorAll('[data-demo-idx]');
+      let typingTimer = 0;
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const typewrite = (el, text) => {
+        if (!el) return;
+        clearTimeout(typingTimer);
+        if (reduceMotion) {
+          el.innerHTML = `<p class="cw-muted" style="text-wrap:pretty;">${text}</p>`;
+          return;
+        }
+        el.innerHTML = `<p class="cw-muted" style="text-wrap:pretty;"><span data-typed></span></p>`;
+        const span = el.querySelector('[data-typed]');
+        let i = 0;
+        const tick = () => {
+          if (!span) return;
+          span.textContent = text.slice(0, i);
+          i++;
+          if (i <= text.length) typingTimer = window.setTimeout(tick, 12);
+        };
+        tick();
+      };
+      chips.forEach((c) => {
+        c.addEventListener('click', () => {
+          chips.forEach((x) => x.setAttribute('aria-pressed', 'false'));
+          c.setAttribute('aria-pressed', 'true');
+          const idx = parseInt(c.getAttribute('data-demo-idx') || '0', 10);
+          const d = demos[idx];
+          if (!d) return;
+          if (qEl) qEl.textContent = d.q;
+          typewrite(aEl, d.a);
+        });
+      });
+    };
+    init();
+    document.addEventListener('astro:page-load', init);
+  })();
+</script>

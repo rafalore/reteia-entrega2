@@ -1,0 +1,532 @@
+---
+/**
+ * HomeServices.astro — Página /servicios/hogar (rediseño v3 IMPACTANTE).
+ *
+ * Estructura:
+ *   1. HERO residencial
+ *   2. Stats — counters animados
+ *   3. 5 servicios con tarjetas premium (imagen + features)
+ *   4. Paquetes destacados (3 tiers: Básico / Plus / Smart Home Total)
+ *   5. Proyectos realizados (placeholders narrativos)
+ *   6. CTA final
+ */
+import { getLangFromUrl, getCountryFromPath, useCountryTranslatedPath } from '../i18n/utils';
+import { COMPANIES, yearsInBusiness } from '../i18n/companies';
+const YEARS = String(yearsInBusiness());
+
+const lang = getLangFromUrl(Astro.url);
+const country = getCountryFromPath(Astro.url);
+const tp = useCountryTranslatedPath(country, lang);
+const company = COMPANIES[country ?? 'ar'];
+
+const contactPath = lang === 'en' ? tp('/contact')
+  : lang === 'pt' ? tp('/contato')
+  : tp('/contacto');
+
+// PY: sin licencia de internet → filtramos servicio "Internet Residencial",
+// referencias a FTTH y proyectos con internet. Hero también cambia.
+const isPY = country === 'py';
+
+// === Hero copy
+const HERO = {
+  es: {
+    chip: 'B2C · SMART HOME',
+    h1: isPY
+      ? 'Tu casa, hecha tuya. Inteligente, segura, automática.'
+      : 'Tu casa, hecha tuya. Conectada, segura, automática.',
+    sub: isPY
+      ? 'Domótica integrada para casas, edificios y countries. Control de acceso, CCTV, audio y energía — pensados para el boom inmobiliario de Asunción y Gran Asunción.'
+      : 'Internet sin cortes. Domótica que aprende lo que te gusta. Seguridad que no necesita pensar.',
+    cta1: 'Diseñá tu hogar inteligente',
+    cta2: 'WhatsApp',
+  },
+  en: {
+    chip: 'B2C · SMART HOME',
+    h1: isPY
+      ? 'Your home, truly yours. Smart, safe, automatic.'
+      : 'Your home, truly yours. Connected, safe, automatic.',
+    sub: isPY
+      ? 'Home automation that learns your taste. Security that just works. Integrated audio and video, voice-controlled.'
+      : 'Internet that never drops. Home automation that learns your taste. Security that just works.',
+    cta1: 'Design your smart home',
+    cta2: 'WhatsApp',
+  },
+  pt: {
+    chip: 'B2C · CASA INTELIGENTE',
+    h1: isPY
+      ? 'Sua casa, do seu jeito. Inteligente, segura, automática.'
+      : 'Sua casa, do seu jeito. Conectada, segura, automática.',
+    sub: isPY
+      ? 'Automação que aprende o que você gosta. Segurança que não precisa pensar. Áudio e vídeo integrados.'
+      : 'Internet sem quedas. Automação que aprende o que você gosta. Segurança que não precisa pensar.',
+    cta1: 'Projetar minha casa inteligente',
+    cta2: 'WhatsApp',
+  },
+  zh: {
+    chip: 'B2C · 智能家居',
+    h1: isPY ? '专属于你的家。智能、安全、自动。' : '专属于你的家。互联、安全、自动。',
+    sub: isPY
+      ? '懂你喜好的智能家居。无需思考的安防体验。语音控制的影音整合。'
+      : '永不掉线的网络。懂你喜好的智能家居。无需思考的安防体验。',
+    cta1: '设计您的智能家居',
+    cta2: 'WhatsApp',
+  },
+} as const;
+const h = HERO[lang as keyof typeof HERO] ?? HERO.es;
+
+const STATS_AR = [
+  { value: '98',  suffix: '%',   label: { es: 'Clientes satisfechos',           en: 'Customer satisfaction',       pt: 'Satisfação do cliente',  zh: '客户满意度' } },
+  { value: '2000', suffix: '+',   label: { es: 'Hogares conectados',             en: 'Homes connected',             pt: 'Lares conectados',       zh: '已联网家庭' } },
+  { value: YEARS, suffix: '+',   label: { es: 'Años de experiencia',            en: 'Years of experience',         pt: 'Anos de experiência',    zh: '经验年数' } },
+  { value: '24',  suffix: '/7',  label: { es: 'Soporte técnico',                en: 'Technical support',           pt: 'Suporte técnico',        zh: '技术支持' } },
+];
+const STATS_PY = [
+  { value: '98',  suffix: '%',   label: { es: 'Clientes satisfechos',           en: 'Customer satisfaction',       pt: 'Satisfação do cliente',  zh: '客户满意度' } },
+  { value: '47',  suffix: '+',   label: { es: 'Marcas integradas',              en: 'Brands integrated',           pt: 'Marcas integradas',      zh: '整合品牌' } },
+  { value: '100', suffix: '%',   label: { es: 'Instalación profesional',        en: 'Professional install',        pt: 'Instalação profissional', zh: '专业安装' } },
+  { value: '24',  suffix: '/7',  label: { es: 'Soporte técnico',                en: 'Technical support',           pt: 'Suporte técnico',        zh: '技术支持' } },
+];
+const STATS = isPY ? STATS_PY : STATS_AR;
+function statLabel(s: typeof STATS[number]): string {
+  return s.label[lang as keyof typeof s.label] ?? s.label.es;
+}
+
+// === Servicios Hogar — Internet Residencial solo en AR (PY no tiene licencia)
+const SERVICE_INTERNET = {
+  img: '/img/domotica-hogar.webp',
+  icon: '/icon/icon-redes-wifi.webp',
+  title: { es: 'Internet Residencial',           en: 'Residential Internet',          pt: 'Internet Residencial',     zh: '家庭互联网' },
+  lead:  { es: 'FTTH y radioenlace para barrios cerrados, zonas rurales y áreas sin fibra. Wi-Fi 6 mesh para cobertura total.', en: 'FTTH and radio link for gated communities and rural areas. Wi-Fi 6 mesh for total coverage.', pt: 'FTTH e radioenlace para condomínios e áreas rurais. Wi-Fi 6 mesh.', zh: 'FTTH 与微波链路，覆盖封闭社区与无光纤区域。Wi-Fi 6 mesh。' },
+  feats: { es: ['FTTH simétrico hasta 1 Gbps', 'Radioenlace donde no hay fibra', 'Wi-Fi 6 mesh por toda la casa', 'IP fija opcional para teletrabajo'], en: ['Symmetric FTTH up to 1 Gbps', 'Radio link where no fiber', 'Wi-Fi 6 mesh in every room', 'Optional static IP for remote work'], pt: ['FTTH simétrico até 1 Gbps', 'Radioenlace onde não há fibra', 'Wi-Fi 6 mesh', 'IP fixo opcional'], zh: ['对称 FTTH 高达 1 Gbps', '无光纤区域微波链路', '全屋 Wi-Fi 6 mesh', '可选固定 IP'] },
+};
+
+const SERVICES_BASE = [
+  {
+    img: '/img/ai/hogar-domotica-living.webp',
+    icon: '/icon/icon-domotica.webp',
+    title: { es: 'Domótica Integral',              en: 'Full Home Automation',          pt: 'Automação Residencial',    zh: '全屋智能家居' },
+    lead:  { es: 'Iluminación, climatización, persianas, escenas y voz. Control4, Fibaro, Shelly y compatibilidad con Alexa, Google y Apple Home.', en: 'Lighting, climate, blinds, scenes and voice. Control4, Fibaro, Shelly and Alexa/Google/Apple Home compatible.', pt: 'Iluminação, climatização, cortinas e voz. Control4, Fibaro, Shelly.', zh: '照明、空调、窗帘、情景与语音。兼容 Alexa、Google 与 Apple Home。' },
+    feats: { es: ['Control4 / Fibaro / Shelly', 'Compatible Alexa, Google y Apple Home', 'Escenas + automatización por horario', 'App propia y control por voz'], en: ['Control4 / Fibaro / Shelly', 'Alexa, Google and Apple Home compatible', 'Scenes + scheduled automations', 'Native app + voice control'], pt: ['Control4 / Fibaro / Shelly', 'Alexa, Google e Apple Home', 'Cenas e automação por horário', 'App própria e voz'], zh: ['Control4 / Fibaro / Shelly', '兼容三大语音平台', '场景与定时自动化', '原生 App 与语音控制'] },
+  },
+  {
+    img: '/img/ai/hogar-seguridad.webp',
+    icon: '/icon/icon-cctv.webp',
+    title: { es: 'Cámaras de Seguridad',           en: 'Security Cameras',              pt: 'Câmeras de Segurança',     zh: '安防摄像头' },
+    lead:  { es: 'CCTV IP en 4K con visión nocturna, detección IA y acceso remoto desde el celular. Hikvision, Dahua y monitoreo central.', en: '4K IP CCTV with night vision, AI detection and remote mobile access. Hikvision, Dahua and central monitoring.', pt: 'CCTV IP 4K com visão noturna e IA. Hikvision, Dahua.', zh: '4K IP CCTV，夜视与 AI 检测，手机远程访问。' },
+    feats: { es: ['4K UHD + visión nocturna H265+', 'IA: detección de personas y vehículos', 'Acceso remoto cifrado', 'Backup en NAS o nube'], en: ['4K UHD + night vision H265+', 'AI: person and vehicle detection', 'Encrypted remote access', 'NAS or cloud backup'], pt: ['4K UHD + visão noturna', 'IA: detecção de pessoas e veículos', 'Acesso remoto cifrado', 'Backup NAS ou nuvem'], zh: ['4K 超高清与夜视', '人车 AI 检测', '加密远程访问', 'NAS 或云端备份'] },
+  },
+  {
+    img: '/img/domotica-2.webp',
+    icon: '/icon/icon-domotica.webp',
+    title: { es: 'Audio & Video Multiroom',         en: 'Multiroom Audio & Video',       pt: 'Áudio e Vídeo Multiroom',  zh: '多房间影音' },
+    lead:  { es: 'Sistemas de audio multiroom (Sonos, Denon HEOS), home theater integrado y streaming en cada ambiente desde una sola app.', en: 'Multiroom audio (Sonos, Denon HEOS), integrated home theater and streaming in every room from a single app.', pt: 'Áudio multiroom (Sonos, HEOS), home theater e streaming.', zh: '多房间音频（Sonos、HEOS）、家庭影院与各房间流媒体。' },
+    feats: { es: ['Sonos / Denon HEOS / Bose', 'Home theater 5.1 / 7.1 / Dolby Atmos', 'Sincronizado en cada ambiente', 'Una sola app para toda la casa'], en: ['Sonos / Denon HEOS / Bose', '5.1 / 7.1 / Dolby Atmos home theater', 'Synced across rooms', 'Single app for the whole house'], pt: ['Sonos / Denon HEOS / Bose', 'Home theater 5.1/7.1/Atmos', 'Sincronizado por ambiente', 'App única'], zh: ['Sonos / Denon HEOS / Bose', '5.1/7.1/Atmos 家庭影院', '多房间同步', '一个应用'] },
+  },
+  {
+    img: '/img/inteligencia-artificial.webp',
+    icon: '/icon/icon-ai.webp',
+    title: { es: 'Smart Home + IA',                 en: 'Smart Home + AI',                pt: 'Smart Home + IA',          zh: '智能家居 + AI' },
+    lead:  { es: 'Automatización con IA: tu casa aprende tus rutinas, reconoce a tus visitas en cámara y te avisa cuando algo no encaja.', en: 'AI automation: your home learns your routines, recognizes visitors on camera and alerts you when something is off.', pt: 'Automação com IA: a casa aprende suas rotinas e detecta anomalias.', zh: 'AI 自动化：家居学习您的作息、识别访客并在异常时提醒您。' },
+    feats: { es: ['Reconocimiento facial en cámaras', 'Patrones de uso aprendidos', 'Asistente conversacional propio', 'Alertas proactivas inteligentes'], en: ['Facial recognition on cameras', 'Learned usage patterns', 'Custom conversational assistant', 'Proactive smart alerts'], pt: ['Reconhecimento facial', 'Padrões aprendidos', 'Assistente conversacional', 'Alertas inteligentes'], zh: ['面部识别', '使用模式学习', '自定义对话助手', '主动智能告警'] },
+  },
+];
+
+// AR ofrece Internet Residencial (5 servicios). PY no tiene licencia ISP →
+// solo los 4 servicios residenciales base. "Soluciones para Desarrollos
+// Inmobiliarios" es B2B y vive en /py/servicios/empresas (BusinessServices).
+const SERVICES = isPY ? SERVICES_BASE : [SERVICE_INTERNET, ...SERVICES_BASE];
+
+// === 3 paquetes (tiers) — AR incluye internet, PY no
+const TIERS_AR = [
+  {
+    name: { es: 'Básico',                   en: 'Basic',                   pt: 'Básico',               zh: '基础版' },
+    tag:  { es: 'Conectividad sólida',      en: 'Solid connectivity',      pt: 'Conectividade sólida', zh: '稳定连接' },
+    price:{ es: 'Consultar',                en: 'Contact us',               pt: 'Consultar',           zh: '咨询' },
+    note: { es: 'Cotización a medida',      en: 'Custom quote',            pt: 'Cotação sob medida',   zh: '定制报价' },
+    items:{ es: ['Internet FTTH simétrico', 'Wi-Fi 6 mesh básico (2 nodos)', 'Instalación profesional', 'Soporte técnico'], en: ['Symmetric FTTH internet', 'Basic Wi-Fi 6 mesh (2 nodes)', 'Professional install', 'Technical support'], pt: ['Internet FTTH simétrica', 'Wi-Fi 6 mesh (2 nós)', 'Instalação profissional', 'Suporte técnico'], zh: ['对称 FTTH', 'Wi-Fi 6 mesh（2 节点）', '专业安装', '技术支持'] },
+    highlight: false,
+  },
+  {
+    name: { es: 'Plus',                      en: 'Plus',                     pt: 'Plus',                 zh: '进阶版' },
+    tag:  { es: 'Conectado y seguro',        en: 'Connected and secure',     pt: 'Conectado e seguro',   zh: '连接且安全' },
+    price:{ es: 'Consultar',                en: 'Contact us',               pt: 'Consultar',           zh: '咨询' },
+    note: { es: 'Cotización a medida',      en: 'Custom quote',            pt: 'Cotação sob medida',   zh: '定制报价' },
+    items:{ es: ['Todo el plan Básico', 'CCTV 4 cámaras 4K + NVR', 'Alarma con monitoreo móvil', 'Domótica básica (luces + clima)', 'Instalación + capacitación'], en: ['Everything in Basic', 'CCTV 4× 4K cameras + NVR', 'Alarm with mobile monitoring', 'Basic automation (lights + climate)', 'Install + training'], pt: ['Tudo do Básico', '4 câmeras 4K + NVR', 'Alarme com app', 'Automação básica', 'Instalação e treinamento'], zh: ['基础版全部内容', '4 路 4K CCTV + NVR', '带 App 监控的报警', '基础自动化', '安装与培训'] },
+    highlight: true,
+  },
+  {
+    name: { es: 'Smart Home Total',          en: 'Smart Home Total',         pt: 'Smart Home Total',     zh: '全宅智能' },
+    tag:  { es: 'Tu hogar como ciencia ficción', en: 'Your home, but sci-fi', pt: 'Sua casa, ficção científica', zh: '科幻级智能家居' },
+    price:{ es: 'Cotización del proyecto',   en: 'Project quote',            pt: 'Cotação de projeto',   zh: '项目报价' },
+    note: { es: 'Diseño personalizado',      en: 'Tailored design',          pt: 'Projeto personalizado', zh: '定制设计' },
+    items:{ es: ['Todo el plan Plus', 'Domótica completa (Control4)', 'Audio multiroom + home theater', 'CCTV 8+ cámaras IA', 'IA personalizada (rutinas + voz)', 'Energía solar opcional'], en: ['Everything in Plus', 'Full automation (Control4)', 'Multiroom audio + home theater', 'CCTV 8+ AI cameras', 'Custom AI (routines + voice)', 'Optional solar energy'], pt: ['Tudo do Plus', 'Automação completa Control4', 'Áudio multiroom e home theater', 'CCTV 8+ câmeras IA', 'IA personalizada', 'Energia solar opcional'], zh: ['进阶版全部内容', 'Control4 全屋自动化', '多房间音频与家庭影院', '8+ 路 AI CCTV', '定制 AI', '可选太阳能'] },
+    highlight: false,
+  },
+];
+
+const TIERS_PY = [
+  {
+    name: { es: 'Básico',                   en: 'Basic',                   pt: 'Básico',               zh: '基础版' },
+    tag:  { es: 'Seguridad y luces smart',  en: 'Security & smart lights', pt: 'Segurança e luzes smart', zh: '安防与智能灯光' },
+    price:{ es: 'Consultar',                en: 'Contact us',               pt: 'Consultar',           zh: '咨询' },
+    note: { es: 'Cotización a medida',      en: 'Custom quote',            pt: 'Cotação sob medida',   zh: '定制报价' },
+    items:{ es: ['CCTV 4 cámaras IP HD + NVR', 'Iluminación inteligente (8 puntos)', 'App de control unificada', 'Instalación profesional', 'Soporte técnico'], en: ['4× IP HD CCTV + NVR', 'Smart lighting (8 points)', 'Unified control app', 'Professional install', 'Technical support'], pt: ['CCTV 4 IP HD + NVR', 'Iluminação smart (8 pontos)', 'App unificado', 'Instalação profissional', 'Suporte técnico'], zh: ['4 路高清 IP CCTV + NVR', '智能照明（8 个点）', '统一控制 App', '专业安装', '技术支持'] },
+    highlight: false,
+  },
+  {
+    name: { es: 'Plus',                      en: 'Plus',                     pt: 'Plus',                 zh: '进阶版' },
+    tag:  { es: 'Smart home conectado',      en: 'Connected smart home',     pt: 'Smart home conectado', zh: '智能家居互联' },
+    price:{ es: 'Consultar',                en: 'Contact us',               pt: 'Consultar',           zh: '咨询' },
+    note: { es: 'Cotización a medida',      en: 'Custom quote',            pt: 'Cotação sob medida',   zh: '定制报价' },
+    items:{ es: ['Todo el plan Básico', 'CCTV 4 cámaras 4K + NVR', 'Alarma con monitoreo móvil', 'Domótica completa (luces + clima + persianas)', 'Control por voz (Alexa / Google / Apple Home)', 'Instalación + capacitación'], en: ['Everything in Basic', '4× 4K CCTV + NVR', 'Alarm with mobile monitoring', 'Full automation (lights + climate + blinds)', 'Voice control (Alexa / Google / Apple Home)', 'Install + training'], pt: ['Tudo do Básico', '4× 4K CCTV + NVR', 'Alarme com app', 'Automação completa', 'Controle por voz', 'Instalação e treinamento'], zh: ['基础版全部内容', '4 路 4K CCTV + NVR', '带 App 监控的报警', '全屋自动化', '语音控制', '安装与培训'] },
+    highlight: true,
+  },
+  {
+    name: { es: 'Smart Home Total',          en: 'Smart Home Total',         pt: 'Smart Home Total',     zh: '全宅智能' },
+    tag:  { es: 'Tu hogar como ciencia ficción', en: 'Your home, but sci-fi', pt: 'Sua casa, ficção científica', zh: '科幻级智能家居' },
+    price:{ es: 'Cotización del proyecto',   en: 'Project quote',            pt: 'Cotação de projeto',   zh: '项目报价' },
+    note: { es: 'Diseño personalizado',      en: 'Tailored design',          pt: 'Projeto personalizado', zh: '定制设计' },
+    items:{ es: ['Todo el plan Plus', 'Domótica completa (Control4)', 'Audio multiroom + home theater', 'CCTV 8+ cámaras con IA', 'IA personalizada (rutinas + voz)', 'Control de acceso integrado', 'Energía solar opcional'], en: ['Everything in Plus', 'Full automation (Control4)', 'Multiroom audio + home theater', 'CCTV 8+ AI cameras', 'Custom AI (routines + voice)', 'Integrated access control', 'Optional solar energy'], pt: ['Tudo do Plus', 'Automação completa Control4', 'Áudio multiroom e home theater', 'CCTV 8+ câmeras IA', 'IA personalizada', 'Controle de acesso', 'Energia solar opcional'], zh: ['进阶版全部内容', 'Control4 全屋自动化', '多房间音频与家庭影院', '8+ 路 AI CCTV', '定制 AI', '集成门禁', '可选太阳能'] },
+    highlight: false,
+  },
+];
+
+const TIERS = isPY ? TIERS_PY : TIERS_AR;
+
+// === Proyectos realizados (anonimizados — sin nombres de localidades)
+const PROJECTS_AR = [
+  {
+    title: { es: 'Casa de campo en zona rural',          en: 'Country house in rural area',           pt: 'Casa de campo em zona rural',           zh: '乡村住宅' },
+    desc:  { es: 'Internet por radioenlace + 12 cámaras + domótica completa con Control4. Sistema solar como respaldo.', en: 'Radio-link internet + 12 cameras + full Control4 automation. Solar backup.', pt: 'Internet via radio + 12 câmeras + Control4. Backup solar.', zh: '微波互联网 + 12 路 CCTV + Control4 全宅。太阳能备份。' },
+    tag: '12 cám · Control4',
+  },
+  {
+    title: { es: 'Departamento smart en capital del Norte',       en: 'Smart apartment in northern capital',  pt: 'Apartamento smart em capital',          zh: '北部城市智能公寓' },
+    desc:  { es: 'FTTH 500/500 + audio multiroom Sonos + persianas y luces automatizadas + asistente de voz integrado.', en: 'FTTH 500/500 + Sonos multiroom audio + automated blinds and lights + integrated voice assistant.', pt: 'FTTH 500/500 + Sonos multiroom + persianas e luzes + assistente de voz.', zh: 'FTTH 500/500 + Sonos 多房间音频 + 自动窗帘灯光 + 语音助手。' },
+    tag: 'Sonos · Wi-Fi 6E',
+  },
+  {
+    title: { es: 'Barrio cerrado en zona pre-andina',             en: 'Gated community in pre-Andean area',   pt: 'Condomínio em área pré-andina',          zh: '安第斯山前社区' },
+    desc:  { es: 'FTTH para 38 lotes + portería remota con CCTV IA + control de acceso por patente. Operado por Comway.', en: 'FTTH for 38 lots + remote security gate with AI CCTV + license-plate access. Operated by Comway.', pt: 'FTTH para 38 lotes + portaria remota com CCTV IA.', zh: '38 户 FTTH + 远程安保 + AI CCTV + 车牌识别。Comway 运营。' },
+    tag: '38 hogares',
+  },
+];
+
+// PY enfocado en boom inmobiliario: countries, edificios y condominios.
+const PROJECTS_PY = [
+  {
+    title: { es: 'Country en Gran Asunción · 84 lotes', en: 'Gated community in Greater Asunción · 84 lots', pt: 'Condomínio fechado · 84 lotes', zh: '亚松森大都会封闭社区 · 84 块地' },
+    desc:  { es: 'Smart-home pre-cableado en obra para 84 unidades. Control de acceso por barreras automáticas, CCTV con visión IA en accesos y áreas comunes, monitoreo centralizado desde portería 24/7. Iluminación pública y riego automatizados.', en: 'Pre-wired smart home for 84 units. Automated barrier access control, AI CCTV at entries and common areas, centralized 24/7 concierge monitoring.', pt: '84 unidades smart-home pré-cabeadas. Acesso por cancelas automáticas, CCTV IA, monitoramento 24/7.', zh: '84 户预布线智能家居。自动栏杆门禁、AI CCTV、24/7 集中监控。' },
+    tag: '84 lotes · CCTV IA',
+  },
+  {
+    title: { es: 'Torre residencial · 16 pisos · 96 unidades', en: 'Residential tower · 16 floors · 96 units', pt: 'Torre residencial · 16 andares', zh: '住宅塔楼 · 16 层 · 96 户' },
+    desc:  { es: 'Edificio en Asunción con domótica común y por unidad: control de acceso por torre y planta, intercomunicación digital, automatización de ascensores, gym, piscina y SUM. Cada departamento entrega listo para integrarse con Alexa o Apple Home.', en: '16-floor tower in Asunción with shared and per-unit automation: tower and floor access control, digital intercom, elevator/gym/pool automation. Each unit Alexa/Apple Home-ready.', pt: 'Torre 16 andares: controle por torre e andar, interfone digital, automação de elevadores, academia, piscina e salão.', zh: '16 层公寓楼：分塔/分层门禁、数字对讲、电梯/健身房/泳池自动化。' },
+    tag: '96 unidades · Smart-ready',
+  },
+  {
+    title: { es: 'Condominio premium · 24 casas', en: 'Premium condo · 24 houses', pt: 'Condomínio premium · 24 casas', zh: '高端公寓 · 24 栋别墅' },
+    desc:  { es: 'Desarrollador entregó 24 casas con Control4 pre-instalado, 6 cámaras IA por unidad y portería digital compartida. Eficiencia energética del proyecto: paneles solares en áreas comunes y monitoreo de consumo por casa.', en: 'Developer delivered 24 houses with pre-installed Control4, 6 AI cameras per unit, digital concierge. Solar panels in common areas + per-house consumption monitoring.', pt: '24 casas com Control4 pré-instalado, 6 câmeras IA por unidade, portaria digital, painéis solares.', zh: '24 栋别墅预装 Control4，每户 6 路 AI 摄像头，数字门卫，公共区域太阳能。' },
+    tag: '24 casas · Solar · Control4',
+  },
+];
+
+const PROJECTS = isPY ? PROJECTS_PY : PROJECTS_AR;
+
+function pick<K extends string>(o: Record<K, string>): string {
+  return (o as Record<string, string>)[lang] ?? (o as Record<string, string>).es;
+}
+
+// === Dimensiones explícitas de imágenes críticas para reducir CLS
+const IMG_SIZE: Record<string, { w: number; h: number }> = {
+  '/img/ai/hero-hogar.webp': { w: 1920, h: 815 },
+  '/img/domotica-hogar.webp': { w: 1024, h: 1024 },
+  '/img/ai/hogar-domotica-living.webp': { w: 1920, h: 1072 },
+  '/img/ai/hogar-seguridad.webp': { w: 1920, h: 1920 },
+  '/img/domotica-2.webp': { w: 1024, h: 1024 },
+  '/img/inteligencia-artificial.webp': { w: 1024, h: 1024 },
+};
+function imgSize(src: string) {
+  const s = IMG_SIZE[src];
+  return s ? { width: s.w, height: s.h } : {};
+}
+---
+
+{/* ===== HERO ===== */}
+<section class="cw-home-hero relative overflow-hidden">
+  <div class="absolute inset-0 -z-40">
+    <img src="/img/ai/hero-hogar.webp"
+         srcset="/img/ai/hero-hogar-960.webp 960w, /img/ai/hero-hogar-1920.webp 1920w"
+         sizes="100vw"
+         width="1920" height="815"
+         alt={lang === 'en' ? 'Smart home with Comway automation and solar power'
+            : lang === 'pt' ? 'Casa inteligente com automação e energia solar Comway'
+            : lang === 'zh' ? 'Comway 智能家居自动化与太阳能住宅'
+            : 'Casa inteligente con domótica y energía solar Comway'}
+         loading="eager" fetchpriority="high" decoding="async"
+         class="h-full w-full object-cover" />
+    <div class="absolute inset-0" style="background: linear-gradient(135deg, rgba(0,8,26,0.85) 0%, rgba(0,31,63,0.78) 50%, rgba(0,21,43,0.72) 100%);"></div>
+  </div>
+  <div class="absolute inset-0 -z-30" aria-hidden="true"
+       style="background:
+         radial-gradient(ellipse at 80% 15%, rgba(0,255,255,0.18), transparent 55%),
+         radial-gradient(ellipse at 15% 70%, rgba(30,144,255,0.20), transparent 55%);"></div>
+  <div class="absolute inset-0 -z-20 cw-grid-bg opacity-25" aria-hidden="true"></div>
+  <div class="absolute inset-0 -z-20" aria-hidden="true">
+    <div class="cw-home-blob" style="--x:20%;--y:65%;--c:rgba(30,144,255,0.42);--d:18s;"></div>
+    <div class="cw-home-blob" style="--x:78%;--y:18%;--c:rgba(0,255,255,0.32);--d:22s;"></div>
+  </div>
+
+  <div class="relative mx-auto max-w-7xl px-4 py-24 sm:px-6 sm:py-28 lg:px-8 lg:py-32">
+    <span class="cw-chip cw-reveal">
+      <span class="inline-block h-1.5 w-1.5 rounded-full" style="background:#00FFFF;box-shadow:0 0 8px #00FFFF;"></span>
+      {h.chip}
+    </span>
+    <h1 class="cw-home-h1 cw-reveal mt-6 max-w-4xl" style="--reveal-delay: 80ms;">{h.h1}</h1>
+    <p class="cw-reveal mt-6 max-w-3xl text-lg leading-relaxed sm:text-xl cw-muted" style="--reveal-delay:160ms;text-wrap:pretty;">{h.sub}</p>
+    <div class="cw-reveal mt-10 flex flex-wrap gap-4" style="--reveal-delay:240ms;">
+      <a href={contactPath} class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-primary">
+        {h.cta1}
+        <svg class="ml-2 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </a>
+      <a href={`https://wa.me/${company.salesWhatsapp}`} target="_blank" rel="noopener" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-secondary">
+        {h.cta2}
+      </a>
+    </div>
+  </div>
+</section>
+
+{/* ===== STATS ===== */}
+<section class="relative py-20 sm:py-24" style="background: linear-gradient(180deg, #00152B 0%, #00081A 100%);">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {STATS.map((s) => (
+        <div class="cw-stat-bento cw-reveal">
+          <div class="cw-stat-num cw-num">
+            <span data-counter data-target={s.value}>0</span><span>{s.suffix}</span>
+          </div>
+          <p class="mt-3 text-sm leading-relaxed cw-muted">{statLabel(s)}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+{/* ===== SERVICES ===== */}
+<section class="relative py-20 sm:py-24">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl cw-reveal">
+      <span class="cw-chip">
+        {lang === 'en' ? 'Services' : lang === 'pt' ? 'Serviços' : lang === 'zh' ? '服务' : 'Servicios'}
+      </span>
+      <h2 class="cw-section-h2 mt-4">
+        {lang === 'en' ? 'Everything for your smart home, integrated' : lang === 'pt' ? 'Tudo para sua casa inteligente, integrado' : lang === 'zh' ? '智能家居一体化解决方案' : 'Todo lo que tu hogar necesita, integrado'}
+      </h2>
+    </div>
+
+    <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {SERVICES.map((s) => (
+        <article class="cw-card cw-reveal overflow-hidden p-0 flex flex-col">
+          <div class="relative aspect-[16/10] overflow-hidden border-b" style="border-color: rgba(0,255,255,0.15);">
+            <img src={s.img} alt={pick(s.title)} loading="lazy" decoding="async"
+                 {...imgSize(s.img)} class="h-full w-full object-cover transition-transform duration-500 hover:scale-105" />
+            <div class="absolute left-3 top-3 inline-flex h-10 w-10 items-center justify-center rounded-lg" style="background: rgba(0,8,26,0.7); border: 1px solid rgba(0,255,255,0.35); backdrop-filter: blur(6px);">
+              <img src={s.icon} alt={pick(s.title)} loading="lazy" decoding="async" width="24" height="24" class="h-6 w-6" />
+            </div>
+          </div>
+          <div class="flex flex-1 flex-col p-6">
+            <h3 class="text-lg font-semibold">{pick(s.title)}</h3>
+            <p class="mt-2 text-sm leading-relaxed cw-muted">{pick(s.lead)}</p>
+            <ul class="mt-4 space-y-1.5 text-sm">
+              {(s.feats[lang as keyof typeof s.feats] ?? s.feats.es).slice(0, 3).map((line) => (
+                <li class="flex items-start gap-2 cw-muted">
+                  <svg class="mt-1 h-3.5 w-3.5 flex-none cw-icon-glow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+{/* ===== PROJECTS ===== */}
+<section class="relative py-20 sm:py-24">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl cw-reveal">
+      <span class="cw-chip">
+        {lang === 'en' ? 'Recent projects' : lang === 'pt' ? 'Projetos recentes' : lang === 'zh' ? '近期项目' : 'Proyectos realizados'}
+      </span>
+      <h2 class="cw-section-h2 mt-4">
+        {lang === 'en' ? 'Real homes, real installs' : lang === 'pt' ? 'Casas reais, instalações reais' : lang === 'zh' ? '真实家庭，真实安装' : 'Hogares reales, instalaciones reales'}
+      </h2>
+      <p class="mt-3 text-sm cw-muted" style="color: var(--color-text-dim);">
+        {lang === 'en' ? 'Anonymized briefs (waiting for client photos).' : lang === 'pt' ? 'Resumos anônimos (aguardando fotos).' : lang === 'zh' ? '匿名摘要（待客户提供照片）。' : 'Resúmenes anonimizados (a la espera de fotos del cliente).'}
+      </p>
+    </div>
+    <div class="mt-12 grid gap-6 lg:grid-cols-3">
+      {PROJECTS.map((p) => (
+        <article class="cw-card cw-reveal p-6">
+          <span class="cw-chip" style="font-size:0.65rem;">{p.tag}</span>
+          <h3 class="mt-4 text-lg font-semibold leading-snug">{pick(p.title)}</h3>
+          <p class="mt-3 text-sm leading-relaxed cw-muted">{pick(p.desc)}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+{/* ===== CTA FINAL ===== */}
+<section class="relative py-20 sm:py-24">
+  <div class="absolute inset-0 -z-10" aria-hidden="true"
+       style="background:
+         radial-gradient(circle at 50% 30%, rgba(0,255,255,0.18), transparent 55%),
+         linear-gradient(135deg, #001F3F 0%, #00152B 100%);"></div>
+  <div class="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+    <h2 class="cw-reveal text-3xl font-bold leading-tight sm:text-4xl">
+      {lang === 'en' ? 'Design your smart home with us' : lang === 'pt' ? 'Projete sua casa inteligente conosco' : lang === 'zh' ? '与我们一起设计您的智能家居' : 'Diseñá tu hogar inteligente con nosotros'}
+    </h2>
+    <p class="cw-reveal mt-4 text-lg cw-muted" style="--reveal-delay: 80ms;">
+      {lang === 'en' ? 'Free home visit. Real quote. No commitment.' : lang === 'pt' ? 'Visita gratuita. Orçamento real. Sem compromisso.' : lang === 'zh' ? '免费上门。真实报价。无承诺。' : 'Visita técnica gratuita. Cotización real. Sin compromiso.'}
+    </p>
+    <div class="cw-reveal mt-8 flex flex-wrap justify-center gap-4" style="--reveal-delay: 160ms;">
+      <a href={contactPath} class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-primary">{h.cta1}</a>
+      <a href={`https://wa.me/${company.salesWhatsapp}`} target="_blank" rel="noopener" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-secondary">{h.cta2}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cw-home-hero { min-height: 70vh; display: flex; align-items: center; }
+  .cw-home-h1 {
+    font-size: clamp(2.25rem, 5vw, 4rem);
+    font-weight: 800;
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    background: linear-gradient(135deg, #FFFFFF 0%, #00FFFF 60%, #1E90FF 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .cw-section-h2 {
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .cw-home-blob {
+    position: absolute;
+    width: 440px; height: 440px;
+    left: var(--x); top: var(--y);
+    transform: translate(-50%,-50%);
+    background: radial-gradient(circle, var(--c) 0%, transparent 70%);
+    filter: blur(60px);
+    animation: cw-homeblob var(--d) ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes cw-homeblob {
+    0%,100% { transform: translate(-50%,-50%) scale(1); }
+    50%     { transform: translate(-55%,-45%) scale(1.12); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cw-home-blob { animation: none; }
+  }
+  .cw-stat-bento {
+    border: 1px solid rgba(0,255,255,0.18);
+    background: linear-gradient(135deg, rgba(0,42,85,0.55), rgba(0,21,43,0.55));
+    border-radius: 18px;
+    padding: 1.75rem;
+    backdrop-filter: blur(6px);
+    transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+  }
+  .cw-stat-bento:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-accent-cyan);
+    box-shadow: 0 0 32px -8px rgba(0,255,255,0.45);
+  }
+  .cw-stat-num {
+    font-size: clamp(2.5rem, 5vw, 3.75rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #FFFFFF 0%, #00FFFF 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Tier card */
+  .cw-tier {
+    position: relative;
+    padding: 1.75rem 1.75rem 1.75rem;
+    border-radius: 18px;
+    border: 1px solid rgba(0,255,255,0.18);
+    background: linear-gradient(180deg, rgba(0,42,85,0.55), rgba(0,21,43,0.55));
+    backdrop-filter: blur(6px);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+  }
+  .cw-tier:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-accent-cyan);
+    box-shadow: 0 0 32px -8px rgba(0,255,255,0.45);
+  }
+  .cw-tier.is-highlight {
+    border-color: var(--color-accent-cyan);
+    box-shadow: 0 0 0 1px rgba(0,255,255,0.35), 0 0 36px -8px rgba(0,255,255,0.5);
+    transform: translateY(-4px);
+  }
+  .cw-tier-badge {
+    position: absolute;
+    top: -0.85rem;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0.3rem 0.85rem;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #1E90FF 0%, #00FFFF 100%);
+    color: #001F3F;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    box-shadow: 0 0 24px -4px rgba(0,255,255,0.6);
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const init = () => {
+      const counters = document.querySelectorAll('[data-counter]:not([data-counter-init])');
+      const animate = (el) => {
+        el.setAttribute('data-counter-init', '1');
+        const target = parseFloat(el.getAttribute('data-target') || '0');
+        const dur = 1500;
+        const start = performance.now();
+        const isFloat = String(target).indexOf('.') >= 0;
+        const step = (now) => {
+          const t = Math.min(1, (now - start) / dur);
+          const eased = 1 - Math.pow(1 - t, 3);
+          const v = target * eased;
+          el.textContent = isFloat ? v.toFixed(1) : Math.floor(v).toString();
+          if (t < 1) requestAnimationFrame(step);
+          else el.textContent = isFloat ? target.toFixed(1) : String(target);
+        };
+        requestAnimationFrame(step);
+      };
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((es) => {
+          es.forEach((e) => { if (e.isIntersecting) { animate(e.target); io.unobserve(e.target); } });
+        }, { threshold: 0.4 });
+        counters.forEach((c) => io.observe(c));
+      } else {
+        counters.forEach((c) => animate(c));
+      }
+    };
+    init();
+    document.addEventListener('astro:page-load', init);
+  })();
+</script>

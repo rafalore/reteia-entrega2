@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reteia — One-Pager</title>
+  <style>
+    :root {
+      --blue: #2563EB;
+      --violet: #7C3AED;
+      --dark: #0F172A;
+      --gray: #475569;
+      --light: #F8FAFC;
+      --white: #FFFFFF;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--dark);
+      background: var(--light);
+      line-height: 1.5;
+    }
+    .page {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 48px 40px;
+      background: var(--white);
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--blue), var(--violet));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+    .logo img {
+      height: 42px;
+      width: auto;
+    }
+    .tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--violet);
+      border: 1px solid var(--violet);
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .print-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: white;
+      background: linear-gradient(135deg, var(--blue), var(--violet));
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .print-btn svg {
+      width: 14px;
+      height: 14px;
+      fill: currentColor;
+    }
+    .hero {
+      text-align: center;
+      padding: 32px 0 40px;
+    }
+    .hero h1 {
+      font-size: 38px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 16px;
+      letter-spacing: -1px;
+    }
+    .hero p {
+      font-size: 18px;
+      color: var(--gray);
+      max-width: 620px;
+      margin: 0 auto;
+    }
+    .section { margin-top: 36px; }
+    .section h2 {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--blue);
+      margin-bottom: 12px;
+    }
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+    .box {
+      background: var(--light);
+      border-radius: 12px;
+      padding: 24px;
+    }
+    .box h3 {
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+    .box p {
+      font-size: 14px;
+      color: var(--gray);
+    }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .step {
+      text-align: center;
+      padding: 18px 12px;
+      background: var(--light);
+      border-radius: 10px;
+    }
+    .step .num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--violet));
+      color: white;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .step h4 { font-size: 14px; margin-bottom: 6px; }
+    .step p { font-size: 12px; color: var(--gray); }
+    .features {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .feature {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+    }
+    .feature::before {
+      content: "✓";
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      background: linear-gradient(135deg, var(--blue), var(--violet));
+      color: white;
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .networks {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .network {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--dark);
+      background: white;
+      border: 1px solid #E2E8F0;
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+    .network-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .li { background: #0A66C2; }
+    .xt { background: #000000; }
+    .ig { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
+    .tt { background: #000000; }
+    .fb { background: #1877F2; }
+    .yt { background: #FF0000; }
+    .bs { background: #0085FF; }
+    .pi { background: #BD081C; }
+    .th { background: #000000; }
+    .ma { background: #6364FF; }
+    .gb { background: #4285F4; }
+    .bl { background: #64748B; }
+    .hero-graphic {
+      display: flex;
+      justify-content: center;
+      margin: 20px 0 8px;
+    }
+    .hero-graphic svg {
+      width: 220px;
+      height: auto;
+      opacity: 0.9;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      text-align: center;
+      margin-top: 28px;
+    }
+    .metric h3 {
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--blue), var(--violet));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .metric p {
+      font-size: 12px;
+      color: var(--gray);
+      margin-top: 4px;
+    }
+    .cta {
+      text-align: center;
+      margin-top: 40px;
+      padding: 32px;
+      background: linear-gradient(135deg, var(--blue), var(--violet));
+      border-radius: 14px;
+      color: white;
+    }
+    .cta h2 {
+      color: white;
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+    .cta p { font-size: 14px; opacity: 0.95; }
+    footer {
+      text-align: center;
+      margin-top: 32px;
+      font-size: 13px;
+      color: var(--gray);
+    }
+    @media (max-width: 720px) {
+      .split, .steps, .features, .metrics { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 28px; }
+      .page { padding: 28px 20px; }
+    }
+    @media print {
+      body { background: white; }
+      .page { box-shadow: none; max-width: 100%; }
+      .print-btn { display: none; }
+      .cta { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .step .num, .feature::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="logo"><img src="https://comway.com.ar/reteia.png" alt="Reteia">Reteia</div>
+      <div class="tag">MarTech · SaaS · AI</div>
+    </header>
+
+    <div style="text-align: center;">
+      <button class="print-btn" onclick="window.print()">
+        <svg viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+        Print / Save as PDF
+      </button>
+    </div>
+
+    <section class="hero">
+      <h1>One AI platform to create, schedule and analyze social content.</h1>
+      <p>Reteia unifies content creation, multi-network publishing, account management and analytics into a single, brand-safe workspace for agencies, teams and creators.</p>
+      <div class="hero-graphic">
+        <svg viewBox="0 0 420 140" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#2563EB;stop-opacity:1" />
+              <stop offset="100%" style="stop-color:#7C3AED;stop-opacity:1" />
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="70" r="10" fill="url(#g1)" />
+          <circle cx="150" cy="40" r="8" fill="#2563EB" />
+          <circle cx="210" cy="100" r="9" fill="#7C3AED" />
+          <circle cx="290" cy="50" r="8" fill="#2563EB" />
+          <circle cx="360" cy="80" r="10" fill="url(#g1)" />
+          <circle cx="120" cy="110" r="6" fill="#CBD5E1" />
+          <circle cx="320" cy="30" r="6" fill="#CBD5E1" />
+          <line x1="60" y1="70" x2="150" y2="40" stroke="#CBD5E1" stroke-width="2" />
+          <line x1="150" y1="40" x2="210" y2="100" stroke="#CBD5E1" stroke-width="2" />
+          <line x1="210" y1="100" x2="290" y2="50" stroke="#CBD5E1" stroke-width="2" />
+          <line x1="290" y1="50" x2="360" y2="80" stroke="#CBD5E1" stroke-width="2" />
+          <line x1="60" y1="70" x2="210" y2="100" stroke="#CBD5E1" stroke-width="2" />
+          <line x1="150" y1="40" x2="290" y2="50" stroke="#CBD5E1" stroke-width="2" />
+          <line x1="120" y1="110" x2="210" y2="100" stroke="#CBD5E1" stroke-width="2" />
+          <line x1="320" y1="30" x2="290" y2="50" stroke="#CBD5E1" stroke-width="2" />
+        </svg>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Problem & Solution</h2>
+      <div class="split">
+        <div class="box">
+          <h3>The Problem</h3>
+          <p>Teams juggle 5+ disconnected tools for social media. AI writes generic posts that dilute brand voice. Agencies lack scalable approval workflows and account management.</p>
+        </div>
+        <div class="box">
+          <h3>The Solution</h3>
+          <p>Reteia is a social media command center: generate text, images, video and audio with brand-aware AI, publish across 12+ networks, and measure everything from one panel.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Vertical & Technology</h2>
+      <div class="split">
+        <div class="box">
+          <h3>Market Vertical</h3>
+          <p><strong>MarTech — Marketing Technology.</strong> Specifically Social Media Management and AI-powered Content Creation. Reteia serves agencies, SMBs, creators and personal brands worldwide.</p>
+        </div>
+        <div class="box">
+          <h3>Technology</h3>
+          <p><strong>SaaS / Cloud Web Application powered by AI/ML.</strong> Multi-tenant cloud platform with brand-aware LLM orchestration, multi-network APIs and unified analytics.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>How It Works</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="num">1</div>
+          <h4>Connect</h4>
+          <p>Link all social accounts and blogs</p>
+        </div>
+        <div class="step">
+          <div class="num">2</div>
+          <h4>Create</h4>
+          <p>Generate on-brand content with AI</p>
+        </div>
+        <div class="step">
+          <div class="num">3</div>
+          <h4>Approve</h4>
+          <p>Review, schedule and publish</p>
+        </div>
+        <div class="step">
+          <div class="num">4</div>
+          <h4>Measure</h4>
+          <p>Unified KPIs and AI insights</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Key Features</h2>
+      <div class="features">
+        <div class="feature">Multi-network publishing from one panel</div>
+        <div class="feature">AI text, image, video & audio generation</div>
+        <div class="feature">Brand master prompts & quality guardrails</div>
+        <div class="feature">ABM account management for agencies</div>
+        <div class="feature">Role-based access & team workflows</div>
+        <div class="feature">Wizard-driven configuration</div>
+        <div class="feature">OpenAI, OpenRouter, Ollama, Groq, Cerebras, DeepSeek, Qwen</div>
+        <div class="feature">Real-time analytics & AI recommendations</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Works With 12+ Networks</h2>
+      <div class="networks">
+        <div class="network"><span class="network-icon li">in</span>LinkedIn</div>
+        <div class="network"><span class="network-icon xt">X</span>X</div>
+        <div class="network"><span class="network-icon ig">IG</span>Instagram</div>
+        <div class="network"><span class="network-icon tt">TT</span>TikTok</div>
+        <div class="network"><span class="network-icon fb">f</span>Facebook</div>
+        <div class="network"><span class="network-icon yt">▶</span>YouTube</div>
+        <div class="network"><span class="network-icon bs">B</span>Bluesky</div>
+        <div class="network"><span class="network-icon pi">P</span>Pinterest</div>
+        <div class="network"><span class="network-icon th">@</span>Threads</div>
+        <div class="network"><span class="network-icon ma">M</span>Mastodon</div>
+        <div class="network"><span class="network-icon gb">G</span>Google Business</div>
+        <div class="network"><span class="network-icon bl">B</span>Blog</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Market & Traction</h2>
+      <p style="color: var(--gray); font-size: 14px; margin-bottom: 8px;">Reteia serves both B2B customers—agencies, SMBs and marketing teams—and B2C users such as freelancers, creators, influencers and personal brands.</p>
+      <div class="metrics">
+        <div class="metric">
+          <h3>12+</h3>
+          <p>Networks integrated</p>
+        </div>
+        <div class="metric">
+          <h3>Beta</h3>
+          <p>Product live</p>
+        </div>
+        <div class="metric">
+          <h3>B2B & B2C</h3>
+          <p>Target segments</p>
+        </div>
+        <div class="metric">
+          <h3>Global</h3>
+          <p>Addressable market</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Business Model</h2>
+      <p style="color: var(--gray); font-size: 14px; margin-bottom: 12px;"><strong>Tiered SaaS subscription + BYOK.</strong> Customers pay a recurring monthly fee for platform access; they bring their own AI provider API keys so LLM costs remain transparent and under their control.</p>
+      <div class="features">
+        <div class="feature">Starter: freelancers & creators</div>
+        <div class="feature">Professional: small agencies & teams</div>
+        <div class="feature">Business: multi-client & advanced analytics</div>
+        <div class="feature">Enterprise: white-label & custom integrations</div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <h2>Raising €500K to accelerate product, integrations and growth.</h2>
+      <p>Join us in turning fragmented social workflows into one intelligent workspace.</p>
+    </section>
+
+    <footer>
+      <strong>Reteia</strong> — a product by Comway · https://comway.com.ar/reteia · info@comway.com.ar
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,1140 @@
+---
+/**
+ * TelcoServices.astro — Página /servicios/telco (B2B operadores · ISPs · integradores).
+ *
+ * Pensado para responder a un brief específico de servicios mayoristas para
+ * empresas del sector telecomunicaciones. El catálogo está reescrito con voz
+ * propia (no copia literal de competidores) y excluye explícitamente:
+ *   - Calidad móvil / drive test móvil
+ *   - Testing de laboratorio / certificación de equipos
+ *
+ * Estructura:
+ *   1. Hero con AnimatedBackground tint=cyan
+ *   2. Audiencia (4 chips/cards)
+ *   3. Catálogo de servicios (15 cards con icon + bullets + CTA)
+ *   4. Alcance geográfico (operación directa + partners)
+ *   5. Casos de uso (3 anonimizados)
+ *   6. CTA final
+ *
+ * Mantiene paleta dark + cw-card / cw-cta-primary y AnimatedBackground.
+ */
+import { getLangFromUrl, getCountryFromPath, useTranslations, useCountryTranslatedPath } from '../i18n/utils';
+import { COMPANIES } from '../i18n/companies';
+import AnimatedBackground from './AnimatedBackground.astro';
+import type { Lang } from '../i18n/ui';
+
+const lang = getLangFromUrl(Astro.url);
+const country = getCountryFromPath(Astro.url);
+const t = useTranslations(lang);
+const tp = useCountryTranslatedPath(country, lang);
+const company = COMPANIES[country ?? 'ar'];
+
+const contactPath = lang === 'en' ? tp('/contact')
+  : lang === 'pt' ? tp('/contato')
+  : tp('/contacto');
+
+type ML = Partial<Record<Lang, string>> & { es: string };
+type MLArr = Partial<Record<Lang, readonly string[]>> & { es: readonly string[] };
+
+function pick(o: ML): string {
+  return o[lang] ?? o.es;
+}
+function pickArr(o: MLArr): readonly string[] {
+  return o[lang] ?? o.es;
+}
+
+// === Catálogo de 15 servicios — reescritos con voz Comway. NO incluye
+// "calidad móvil" ni "laboratorio" (excluidos por brief de cliente).
+type Service = {
+  id: string;
+  iconPath: string;
+  title: ML;
+  desc: ML;
+  bullets: MLArr;
+  audience: ML;
+};
+
+const SERVICES: Service[] = [
+  {
+    id: 'planning',
+    iconPath: 'M3 12h4l3-9 4 18 3-9h4',
+    title: {
+      es: 'Diseño y planning de red',
+      en: 'Network design and planning',
+      pt: 'Projeto e planejamento de rede',
+      zh: '网络设计与规划',
+    },
+    desc: {
+      es: 'Ingeniería completa de capa 1 a 3: dimensionamiento de transporte, planificación RF, diseño IP/MPLS y BoQ listo para licitación. Trabajamos con tus indicadores y proyección de demanda real.',
+      en: 'End-to-end engineering across L1–L3: transport sizing, RF planning, IP/MPLS design and tender-ready BoQ. We use your KPIs and real demand projections.',
+      pt: 'Engenharia completa de camada 1 a 3: dimensionamento de transporte, planejamento RF, projeto IP/MPLS e BoQ pronto para licitação.',
+      zh: '从 L1 到 L3 的端到端工程：传输容量规划、RF 规划、IP/MPLS 设计与可投标 BoQ。',
+    },
+    bullets: {
+      es: [
+        'Dimensionamiento de capacidad por nodo y backbone',
+        'Diseño RF para redes fijas inalámbricas (no incluye drive test móvil)',
+        'Plan de direccionamiento IPv4/IPv6 y políticas de routing',
+        'Documento maestro de bajo nivel + BoQ multi-vendor',
+      ],
+      en: [
+        'Capacity sizing per node and backbone',
+        'RF design for fixed-wireless networks (no mobile drive test)',
+        'IPv4/IPv6 addressing plan and routing policy',
+        'Low-level design master doc + multi-vendor BoQ',
+      ],
+      pt: [
+        'Dimensionamento de capacidade por nó e backbone',
+        'Projeto RF para redes fixas sem fio (sem drive test móvel)',
+        'Plano de endereçamento IPv4/IPv6 e políticas de roteamento',
+        'Documento mestre de baixo nível + BoQ multi-vendor',
+      ],
+      zh: [
+        '按节点与骨干的容量规划',
+        '固定无线网络 RF 设计（不含移动 drive test）',
+        'IPv4/IPv6 地址规划与路由策略',
+        '低层设计主文档 + 多厂商 BoQ',
+      ],
+    },
+    audience: {
+      es: 'Operadores móviles, ISPs FTTH y WISP, integradores en proceso de licitación.',
+      en: 'Mobile operators, FTTH and WISP ISPs, integrators in tender phase.',
+      pt: 'Operadoras móveis, ISPs FTTH e WISP, integradores em licitação.',
+      zh: '移动运营商、FTTH 与 WISP 运营商、投标阶段的集成商。',
+    },
+  },
+  {
+    id: 'audit',
+    iconPath: 'M21 21l-4.35-4.35M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0z',
+    title: {
+      es: 'Auditoría y optimización de redes existentes',
+      en: 'Audit and optimization of existing networks',
+      pt: 'Auditoria e otimização de redes existentes',
+      zh: '现网审计与优化',
+    },
+    desc: {
+      es: 'Foto técnica honesta de la red que ya tenés andando: inventario, cuellos de botella, configuración subóptima y deuda técnica. Salimos con un plan priorizado por impacto y costo.',
+      en: 'An honest technical snapshot of the network you already run: inventory, bottlenecks, suboptimal configs and technical debt. We deliver a plan prioritized by impact and cost.',
+      pt: 'Foto técnica honesta da rede em produção: inventário, gargalos, configurações subótimas e dívida técnica. Plano priorizado por impacto e custo.',
+      zh: '对现网的客观技术评估：资产清单、瓶颈、低效配置与技术债。按影响与成本排序的优化方案。',
+    },
+    bullets: {
+      es: [
+        'Levantamiento de equipamiento, firmwares y topología real',
+        'Análisis de logs, alarmas y patrones de tráfico',
+        'Roadmap de mejoras (quick wins + estructurales)',
+        'Documentación entregable usable por tu equipo interno',
+      ],
+      en: [
+        'Inventory of equipment, firmware and real topology',
+        'Log, alarm and traffic-pattern analysis',
+        'Improvement roadmap (quick wins + structural)',
+        'Deliverable documentation usable by your team',
+      ],
+      pt: [
+        'Levantamento de equipamentos, firmwares e topologia real',
+        'Análise de logs, alarmes e padrões de tráfego',
+        'Roadmap de melhorias (quick wins + estruturais)',
+        'Documentação entregável usável pela sua equipe',
+      ],
+      zh: [
+        '设备、固件与真实拓扑盘点',
+        '日志、告警与流量模式分析',
+        '改进路线图（速赢 + 结构性）',
+        '可被您团队直接使用的交付文档',
+      ],
+    },
+    audience: {
+      es: 'ISPs en crecimiento, operadores que heredaron una red, equipos pre-due-diligence.',
+      en: 'Growing ISPs, operators who inherited a network, pre-DD teams.',
+      pt: 'ISPs em crescimento, operadoras que herdaram a rede, equipes pré-DD.',
+      zh: '成长期 ISP、接手网络的运营商、并购前尽调团队。',
+    },
+  },
+  {
+    id: 'ip-qos',
+    iconPath: 'M2 12h3M19 12h3M12 2v3M12 19v3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2M9 12a3 3 0 1 1 6 0 3 3 0 0 1-6 0z',
+    title: {
+      es: 'Mediciones IP y QoS',
+      en: 'IP measurements and QoS',
+      pt: 'Medições IP e QoS',
+      zh: 'IP 测量与 QoS',
+    },
+    desc: {
+      es: 'Probes pasivas y activas sobre tu red para entender qué le pasa al tráfico real. Pérdida, jitter, latencia, microbursting, asimetría de ruta. Reportes accionables, no solo gráficos.',
+      en: 'Active and passive probes across your network to understand what happens to real traffic. Loss, jitter, latency, microbursts, path asymmetry. Actionable reports, not just charts.',
+      pt: 'Probes ativas e passivas para entender o tráfego real: perda, jitter, latência, microbursts e assimetria de rota. Relatórios acionáveis.',
+      zh: '主动与被动探针监测真实流量：丢包、抖动、时延、微突发与路径不对称。可执行的报告。',
+    },
+    bullets: {
+      es: [
+        'Mediciones extremo a extremo y por segmento',
+        'Validación de SLA contra carriers upstream',
+        'Análisis de QoS, marking y policers en producción',
+        'Reportes para áreas técnicas y comerciales',
+      ],
+      en: [
+        'End-to-end and per-segment measurements',
+        'SLA validation against upstream carriers',
+        'QoS, marking and policer analysis in production',
+        'Reports for both technical and commercial teams',
+      ],
+      pt: [
+        'Medições ponta a ponta e por segmento',
+        'Validação de SLA contra carriers upstream',
+        'Análise de QoS, marcação e policers em produção',
+        'Relatórios para áreas técnicas e comerciais',
+      ],
+      zh: [
+        '端到端与分段测量',
+        '对上游运营商的 SLA 校验',
+        '生产中的 QoS、标记与 policer 分析',
+        '面向技术与商务团队的报告',
+      ],
+    },
+    audience: {
+      es: 'ISPs B2B, operadores de tránsito, áreas de NOC y postventa.',
+      en: 'B2B ISPs, transit operators, NOC and post-sale teams.',
+      pt: 'ISPs B2B, operadoras de trânsito, NOC e pós-venda.',
+      zh: 'B2B ISP、转运运营商、NOC 与售后团队。',
+    },
+  },
+  {
+    id: 'noc-naas',
+    iconPath: 'M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+    title: {
+      es: 'NOC 24/7 como servicio (NaaS)',
+      en: '24/7 NOC as a service (NaaS)',
+      pt: 'NOC 24/7 como serviço (NaaS)',
+      zh: '7×24 NOC 即服务 (NaaS)',
+    },
+    desc: {
+      es: 'Tercerizá tu monitoreo y first-response sin perder calidad. Operadores capacitados, runbooks compartidos con tu equipo y escalado claro. Activá el servicio 24/7 o solo turnos críticos.',
+      en: 'Outsource monitoring and first-response without losing quality. Trained operators, shared runbooks and clear escalation. Run it 24/7 or only on critical shifts.',
+      pt: 'Terceirize monitoramento e first-response sem perder qualidade. Operadores treinados, runbooks compartilhados e escalonamento claro.',
+      zh: '将监控与一线响应外包给我们，不牺牲质量。经培训的工程师、共享 runbook 与清晰的升级路径。',
+    },
+    bullets: {
+      es: [
+        'Cobertura 24/7, 12/7 o turnos puntuales',
+        'Integración con tu NMS (Zabbix, LibreNMS, PRTG, propios)',
+        'Tickets en tu herramienta o en la nuestra',
+        'KPIs mensuales y revisión trimestral con tu CTO',
+      ],
+      en: [
+        '24/7, 12/7 or on-demand shifts',
+        'Integration with your NMS (Zabbix, LibreNMS, PRTG, in-house)',
+        'Tickets on your tool or ours',
+        'Monthly KPIs and quarterly CTO review',
+      ],
+      pt: [
+        'Cobertura 24/7, 12/7 ou turnos pontuais',
+        'Integração com seu NMS (Zabbix, LibreNMS, PRTG, próprio)',
+        'Tickets na sua ferramenta ou na nossa',
+        'KPIs mensais e revisão trimestral com seu CTO',
+      ],
+      zh: [
+        '7×24、12×7 或按需值班',
+        '与您的 NMS 集成（Zabbix、LibreNMS、PRTG 或自研）',
+        '工单可在您或我们的系统中处理',
+        '月度 KPI 与季度 CTO 复盘',
+      ],
+    },
+    audience: {
+      es: 'ISPs medianos sin guardia propia, operadores en expansión, gobiernos.',
+      en: 'Mid-size ISPs without in-house on-call, growing operators, government.',
+      pt: 'ISPs médios sem plantão próprio, operadoras em expansão, governo.',
+      zh: '无自有值班的中型 ISP、扩张中的运营商、政府客户。',
+    },
+  },
+  {
+    id: 'fo-tendido',
+    iconPath: 'M4 6h16M4 12h16M4 18h16M8 3v18M16 3v18',
+    title: {
+      es: 'Tendido e instalación de fibra óptica',
+      en: 'Fiber optic deployment and installation',
+      pt: 'Lançamento e instalação de fibra óptica',
+      zh: '光纤敷设与安装',
+    },
+    desc: {
+      es: 'Obra civil, tendido aéreo y subterráneo, fusiones y certificación OTDR. Equipos propios con vehículos, herramienta y stock — pasamos del relevamiento al servicio en producción.',
+      en: 'Civil works, aerial and underground deployment, splicing and OTDR certification. In-house crews with vehicles, tooling and stock — from survey to production.',
+      pt: 'Obra civil, lançamento aéreo e subterrâneo, fusões e certificação OTDR. Equipes próprias com veículos, ferramentas e estoque.',
+      zh: '土建、架空与地下敷设、熔接与 OTDR 认证。自有团队、车辆、工具与库存。',
+    },
+    bullets: {
+      es: [
+        'Tendido aéreo, ductado y direccional sin zanja',
+        'Fusiones por OTDR + certificación de pérdida',
+        'Cajas de empalme, ODFs y patcheras',
+        'Permisos municipales y coordinación con distribuidoras',
+      ],
+      en: [
+        'Aerial, ducted and trenchless directional drilling',
+        'OTDR splicing + loss certification',
+        'Splice closures, ODFs and patch panels',
+        'City permits and utility coordination',
+      ],
+      pt: [
+        'Lançamento aéreo, ductado e direcional sem vala',
+        'Fusões OTDR + certificação de perda',
+        'Caixas de emenda, ODFs e patch panels',
+        'Permissões municipais e coordenação com distribuidoras',
+      ],
+      zh: [
+        '架空、管道与定向钻进敷设',
+        'OTDR 熔接与损耗认证',
+        '接续盒、ODF 与配线架',
+        '市政许可与配电协调',
+      ],
+    },
+    audience: {
+      es: 'Operadores fijos, ISPs FTTH, integradores en proyectos llave en mano.',
+      en: 'Fixed-line operators, FTTH ISPs, integrators on turnkey projects.',
+      pt: 'Operadoras fixas, ISPs FTTH, integradores em projetos turnkey.',
+      zh: '固网运营商、FTTH 运营商、交钥匙项目集成商。',
+    },
+  },
+  {
+    id: 'ftth',
+    iconPath: 'M3 12c0-5 4-9 9-9s9 4 9 9-4 9-9 9-9-4-9-9zM12 7v5l3 3',
+    title: {
+      es: 'Implementación FTTH (OLT/ONT/ONU)',
+      en: 'FTTH rollout (OLT/ONT/ONU)',
+      pt: 'Implantação FTTH (OLT/ONT/ONU)',
+      zh: 'FTTH 部署 (OLT/ONT/ONU)',
+    },
+    desc: {
+      es: 'Despliegue completo GPON / XGS-PON: instalación de OLT en central, splitters en planta externa, activación masiva de ONUs y migración desde redes legacy. Multi-vendor.',
+      en: 'Full GPON / XGS-PON rollout: OLT install at central office, outside-plant splitters, mass ONU activation and migration from legacy networks. Multi-vendor.',
+      pt: 'Implantação completa GPON / XGS-PON: OLT em central, splitters em planta externa, ativação massiva de ONUs e migração de legacy.',
+      zh: 'GPON/XGS-PON 全流程部署：中心局 OLT 安装、外线分光器、ONU 批量激活与从 Legacy 迁移。多厂商。',
+    },
+    bullets: {
+      es: [
+        'Diseño de planta externa con splitters 1:8 / 1:16 / 1:32',
+        'Provisioning automatizado de ONUs por OSS',
+        'Integración BNG / RADIUS / ACS (TR-069)',
+        'Plan de cutover con ventana de mantenimiento',
+      ],
+      en: [
+        'OSP design with 1:8 / 1:16 / 1:32 splitters',
+        'Automated ONU provisioning via OSS',
+        'BNG / RADIUS / ACS (TR-069) integration',
+        'Cutover plan with maintenance window',
+      ],
+      pt: [
+        'Projeto OSP com splitters 1:8 / 1:16 / 1:32',
+        'Provisionamento automatizado de ONUs via OSS',
+        'Integração BNG / RADIUS / ACS (TR-069)',
+        'Plano de cutover com janela de manutenção',
+      ],
+      zh: [
+        '含 1:8/1:16/1:32 分光的 OSP 设计',
+        '通过 OSS 实现 ONU 自动化开通',
+        'BNG / RADIUS / ACS (TR-069) 对接',
+        '含维护窗的割接方案',
+      ],
+    },
+    audience: {
+      es: 'ISPs FTTH, operadores wholesale, gobiernos con proyectos de conectividad.',
+      en: 'FTTH ISPs, wholesale operators, governments with connectivity projects.',
+      pt: 'ISPs FTTH, operadoras wholesale, governos com projetos de conectividade.',
+      zh: 'FTTH 运营商、批发运营商、推进互联互通项目的政府。',
+    },
+  },
+  {
+    id: 'radioenlaces',
+    iconPath: 'M5 12a7 7 0 0 1 14 0M2 12a10 10 0 0 1 20 0M8 16a4 4 0 0 1 8 0M12 20h.01',
+    title: {
+      es: 'Radioenlaces (microondas, 4G/5G fijo)',
+      en: 'Radio links (microwave, 4G/5G fixed)',
+      pt: 'Radioenlaces (micro-ondas, 4G/5G fixo)',
+      zh: '微波链路 (微波、固定 4G/5G)',
+    },
+    desc: {
+      es: 'Enlaces PTP y PMP licenciados y no licenciados, planificación de frecuencias, line-of-sight y tramitación ENACOM. Backhaul para sitios remotos donde la fibra no llega.',
+      en: 'Licensed and unlicensed PTP/PMP links, frequency planning, line-of-sight and ENACOM filings. Backhaul for remote sites where fiber doesn’t reach.',
+      pt: 'Enlaces PTP e PMP licenciados e não licenciados, planejamento de frequências, line-of-sight e ENACOM.',
+      zh: '许可与免许可 PTP/PMP 链路、频率规划、视距勘察与 ENACOM 申报。光纤不达远端站点的回传。',
+    },
+    bullets: {
+      es: [
+        'Path profile y cálculo de presupuesto de enlace',
+        'Instalación, alineación y certificación',
+        'Bandas E, V, 5/6/11/15/18/23 GHz y 4G/5G FWA',
+        'Mantenimiento preventivo de torres y obras civiles',
+      ],
+      en: [
+        'Path profile and link budget calculation',
+        'Installation, alignment and certification',
+        'E, V bands, 5/6/11/15/18/23 GHz and 4G/5G FWA',
+        'Preventive tower maintenance and civil works',
+      ],
+      pt: [
+        'Path profile e orçamento de enlace',
+        'Instalação, alinhamento e certificação',
+        'Bandas E, V, 5/6/11/15/18/23 GHz e 4G/5G FWA',
+        'Manutenção preventiva de torres e obra civil',
+      ],
+      zh: [
+        '路径剖面与链路预算',
+        '安装、对准与认证',
+        'E/V 频段、5/6/11/15/18/23 GHz 与 4G/5G FWA',
+        '塔基预防性维护与土建',
+      ],
+    },
+    audience: {
+      es: 'WISP, operadores móviles para backhaul, gobierno provincial.',
+      en: 'WISPs, mobile operators for backhaul, provincial government.',
+      pt: 'WISP, operadoras móveis para backhaul, governo provincial.',
+      zh: 'WISP、用于回传的移动运营商、省级政府。',
+    },
+  },
+  {
+    id: 'wifi-enterprise',
+    iconPath: 'M5 12.5a10 10 0 0 1 14 0M2 9a14 14 0 0 1 20 0M8 16a4 4 0 0 1 8 0M12 20h.01',
+    title: {
+      es: 'Wi-Fi enterprise y hospitality',
+      en: 'Enterprise and hospitality Wi-Fi',
+      pt: 'Wi-Fi enterprise e hospitality',
+      zh: '企业级与酒店 Wi-Fi',
+    },
+    desc: {
+      es: 'Redes Wi-Fi de alta densidad para hoteles, campus, eventos y WISPs municipales. Site survey con AirMagnet o Ekahau, RF planning y captive portal con monetización.',
+      en: 'High-density Wi-Fi for hotels, campuses, events and municipal WISPs. AirMagnet or Ekahau site surveys, RF planning and monetizable captive portal.',
+      pt: 'Wi-Fi de alta densidade para hotéis, campus, eventos e WISPs municipais. Site survey com AirMagnet ou Ekahau, RF planning e captive portal.',
+      zh: '面向酒店、园区、活动与市政 WISP 的高密度 Wi-Fi。基于 AirMagnet/Ekahau 的勘察、RF 规划与可商业化 captive portal。',
+    },
+    bullets: {
+      es: [
+        'Wi-Fi 6 / 6E / 7 multi-vendor',
+        'Heatmap predictivo y validación post-instalación',
+        'Captive portal con auth SMS / email / RRSS',
+        'Roaming 802.11r/k/v y VLAN guest segura',
+      ],
+      en: [
+        'Wi-Fi 6 / 6E / 7 multi-vendor',
+        'Predictive heatmap and post-install validation',
+        'Captive portal with SMS / email / social auth',
+        '802.11r/k/v roaming and secure guest VLAN',
+      ],
+      pt: [
+        'Wi-Fi 6 / 6E / 7 multi-vendor',
+        'Heatmap preditivo e validação pós-instalação',
+        'Captive portal com auth SMS / e-mail / redes',
+        'Roaming 802.11r/k/v e VLAN guest segura',
+      ],
+      zh: [
+        '多厂商 Wi-Fi 6 / 6E / 7',
+        '预测性热图与施工后验证',
+        '支持短信/邮件/社交账号的 Captive Portal',
+        '802.11r/k/v 漫游与安全访客 VLAN',
+      ],
+    },
+    audience: {
+      es: 'Hoteles y resorts, municipios, integradores hospitality, WISPs.',
+      en: 'Hotels and resorts, municipalities, hospitality integrators, WISPs.',
+      pt: 'Hotéis e resorts, municípios, integradores hospitality, WISPs.',
+      zh: '酒店与度假村、市政、酒店集成商、WISP。',
+    },
+  },
+  {
+    id: 'enacom',
+    iconPath: 'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9',
+    title: {
+      es: 'Consultoría regulatoria ENACOM',
+      en: 'ENACOM regulatory consulting',
+      pt: 'Consultoria regulatória ENACOM',
+      zh: 'ENACOM 监管咨询',
+    },
+    desc: {
+      es: 'Te acompañamos en licencias, autorizaciones de banda, presentaciones técnicas y renovaciones. Conocemos la dinámica del organismo y los tiempos reales de aprobación.',
+      en: 'We support you on licenses, band authorizations, technical filings and renewals. We know how ENACOM moves and the real approval timelines.',
+      pt: 'Apoio em licenças, autorizações de banda, apresentações técnicas e renovações. Conhecemos a dinâmica do órgão e prazos reais.',
+      zh: '协助您处理许可证、频段授权、技术文件与续期。熟悉机构运作与真实审批周期。',
+    },
+    bullets: {
+      es: [
+        'Licencia ICT (Servicios TIC) y RAP',
+        'Habilitación de estaciones y autorización ENACOM',
+        'Memoria descriptiva, planos y planillas técnicas',
+        'Seguimiento del expediente hasta la resolución',
+      ],
+      en: [
+        'ICT license (TIC services) and RAP',
+        'Station registration and ENACOM authorization',
+        'Descriptive memo, blueprints and technical sheets',
+        'File tracking until resolution',
+      ],
+      pt: [
+        'Licença ICT (serviços TIC) e RAP',
+        'Habilitação de estações e autorização ENACOM',
+        'Memorial descritivo, plantas e planilhas técnicas',
+        'Acompanhamento do processo até a resolução',
+      ],
+      zh: [
+        'ICT (TIC) 许可证与 RAP',
+        '基站登记与 ENACOM 批准',
+        '说明书、图纸与技术表格',
+        '跟踪审批直至最终决议',
+      ],
+    },
+    audience: {
+      es: 'WISPs en formalización, ISPs nuevos, operadores con bandas licenciadas.',
+      en: 'WISPs going formal, new ISPs, operators with licensed bands.',
+      pt: 'WISPs em formalização, ISPs novos, operadoras com bandas licenciadas.',
+      zh: '正在合规化的 WISP、新 ISP、持牌频段运营商。',
+    },
+  },
+  {
+    id: 'docs',
+    iconPath: 'M9 12h6M9 16h6M9 8h6M5 21h14a2 2 0 0 0 2-2V7l-5-5H5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2z',
+    title: {
+      es: 'Documentación técnica y as-built',
+      en: 'Technical documentation and as-built',
+      pt: 'Documentação técnica e as-built',
+      zh: '技术文档与竣工图',
+    },
+    desc: {
+      es: 'Memorias descriptivas, diagramas unifilares, planos as-built y procedimientos operativos. Documentación que tu equipo y un auditor externo van a poder leer sin pedirte una reunión.',
+      en: 'Descriptive memos, single-line diagrams, as-built blueprints and operational procedures. Docs your team and an external auditor can read without booking a meeting.',
+      pt: 'Memoriais descritivos, diagramas unifilares, plantas as-built e procedimentos operacionais.',
+      zh: '说明书、单线图、竣工图与作业指导书。您团队与外部审计无需开会即可读懂的文档。',
+    },
+    bullets: {
+      es: [
+        'Diagramas L1/L2/L3 en formato editable',
+        'Inventario y etiquetado físico de equipamiento',
+        'Procedimientos de operación y rollback',
+        'Versión cliente + versión interna técnica',
+      ],
+      en: [
+        'L1/L2/L3 diagrams in editable format',
+        'Inventory and physical labeling of equipment',
+        'Operational and rollback procedures',
+        'Client version + internal technical version',
+      ],
+      pt: [
+        'Diagramas L1/L2/L3 em formato editável',
+        'Inventário e rotulagem física de equipamentos',
+        'Procedimentos operacionais e rollback',
+        'Versão cliente + versão técnica interna',
+      ],
+      zh: [
+        '可编辑的 L1/L2/L3 图纸',
+        '设备资产盘点与物理标签',
+        '操作与回退程序',
+        '客户版本 + 内部技术版本',
+      ],
+    },
+    audience: {
+      es: 'Operadores con auditorías, integradores entregando proyecto, áreas de compliance.',
+      en: 'Operators under audit, integrators delivering projects, compliance teams.',
+      pt: 'Operadoras em auditoria, integradores entregando projeto, áreas de compliance.',
+      zh: '受审计的运营商、交付项目的集成商、合规团队。',
+    },
+  },
+  {
+    id: 'pmo',
+    iconPath: 'M3 4h18M3 12h18M3 20h18M7 4v16M17 4v16',
+    title: {
+      es: 'Project management de infraestructura crítica',
+      en: 'Project management for critical infrastructure',
+      pt: 'Project management de infra crítica',
+      zh: '关键基础设施项目管理',
+    },
+    desc: {
+      es: 'PM con foco telco: cronograma realista, gestión de proveedores, control de obra civil y seguimiento de hitos contra penalidades. Reportes ejecutivos sin maquillaje.',
+      en: 'Telco-focused PM: realistic schedule, vendor management, civil-works control and milestone tracking against penalties. Honest executive reports.',
+      pt: 'PM com foco telco: cronograma realista, gestão de fornecedores, controle de obra civil e marcos contra penalidades.',
+      zh: '聚焦电信的项目管理：合理工期、供应商治理、土建管控与对照违约金的里程碑跟踪。',
+    },
+    bullets: {
+      es: [
+        'PMO embebida en tu equipo o externalizada',
+        'Control financiero, BoQ y órdenes de cambio',
+        'Gestión de riesgos y plan de contingencia',
+        'Reuniones de status semanales con tu sponsor',
+      ],
+      en: [
+        'Embedded or outsourced PMO',
+        'Financial control, BoQ and change orders',
+        'Risk management and contingency planning',
+        'Weekly status meetings with your sponsor',
+      ],
+      pt: [
+        'PMO embutida ou terceirizada',
+        'Controle financeiro, BoQ e change orders',
+        'Gestão de riscos e plano de contingência',
+        'Status semanal com seu sponsor',
+      ],
+      zh: [
+        '内嵌或外包 PMO',
+        '财务控制、BoQ 与变更单',
+        '风险管理与应急预案',
+        '与项目发起人的周状态会议',
+      ],
+    },
+    audience: {
+      es: 'Operadores en proyectos plurianuales, gobiernos con licitación nacional.',
+      en: 'Operators on multi-year projects, governments on national tenders.',
+      pt: 'Operadoras em projetos plurianuais, governos em licitação nacional.',
+      zh: '多年期项目的运营商、参与全国招标的政府。',
+    },
+  },
+  {
+    id: 'rfx',
+    iconPath: 'M5 13l4 4L19 7M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0z',
+    title: {
+      es: 'Asistencia técnica especializada (RFx, due diligence, peritajes)',
+      en: 'Specialist technical advisory (RFx, due diligence, expert opinions)',
+      pt: 'Assessoria técnica especializada (RFx, due diligence, perícias)',
+      zh: '专业技术顾问 (RFx、尽调、鉴定)',
+    },
+    desc: {
+      es: 'Equipo independiente para asistir en RFI/RFP/RFQ, due diligence técnica de redes en M&A y peritajes en disputas comerciales o regulatorias. Foco en evidencia técnica defendible.',
+      en: 'Independent team to assist in RFI/RFP/RFQ, M&A technical due diligence and expert opinions in commercial or regulatory disputes. Focus on defensible evidence.',
+      pt: 'Equipe independente para RFI/RFP/RFQ, due diligence em M&A e perícias em disputas comerciais ou regulatórias.',
+      zh: '独立团队，协助 RFI/RFP/RFQ、并购技术尽调以及商业/监管争议中的专家鉴定。',
+    },
+    bullets: {
+      es: [
+        'Análisis de pliegos y armado de respuesta técnica',
+        'DD de red (CapEx oculto, deuda técnica, riesgos)',
+        'Peritaje técnico con informe firmado',
+        'Acuerdo de confidencialidad e independencia formal',
+      ],
+      en: [
+        'Tender analysis and technical proposal drafting',
+        'Network DD (hidden CapEx, tech debt, risks)',
+        'Signed expert opinion / forensic report',
+        'NDA and formal independence agreement',
+      ],
+      pt: [
+        'Análise de pliegos e proposta técnica',
+        'DD de rede (CapEx oculto, dívida técnica, riscos)',
+        'Perícia técnica com laudo assinado',
+        'NDA e independência formal',
+      ],
+      zh: [
+        '招标文件分析与技术响应',
+        '网络尽调（隐性 CapEx、技术债、风险）',
+        '签署的专家鉴定报告',
+        'NDA 与正式独立性协议',
+      ],
+    },
+    audience: {
+      es: 'Fondos de inversión, integradores, áreas legales de operadores.',
+      en: 'Investment funds, integrators, operators’ legal teams.',
+      pt: 'Fundos de investimento, integradores, áreas jurídicas de operadoras.',
+      zh: '投资基金、集成商、运营商法务团队。',
+    },
+  },
+  {
+    id: 'naas-network',
+    iconPath: 'M4 7h16M4 12h16M4 17h16M8 4v3M16 4v3M8 17v3M16 17v3',
+    title: {
+      es: 'Network operations as-a-service',
+      en: 'Network operations as a service',
+      pt: 'Operações de rede como serviço',
+      zh: '网络运营即服务',
+    },
+    desc: {
+      es: 'Operás la red sin tener que mantener el equipo full-time. Engineers de guardia, escalado a especialistas L3 y revisión periódica de la salud de la red. Pago por capacidad usada.',
+      en: 'Run the network without keeping a full-time team. On-call engineers, L3 escalation and periodic network-health review. Pay per capacity used.',
+      pt: 'Opere a rede sem manter equipe full-time. Engenheiros de plantão, escalonamento L3 e revisão periódica de saúde.',
+      zh: '无需常备团队也能运营网络：值班工程师、L3 升级与定期健康检查，按用量付费。',
+    },
+    bullets: {
+      es: [
+        'Operación L1/L2/L3 según contrato',
+        'Cambios planificados y ventanas controladas',
+        'Mejora continua basada en KPIs reales',
+        'Transferencia ordenada al cliente cuando lo decidas',
+      ],
+      en: [
+        'L1/L2/L3 operation per contract',
+        'Planned changes and controlled windows',
+        'Continuous improvement based on real KPIs',
+        'Smooth handover to client when you choose',
+      ],
+      pt: [
+        'Operação L1/L2/L3 conforme contrato',
+        'Mudanças planejadas e janelas controladas',
+        'Melhoria contínua com KPIs reais',
+        'Transferência ordenada ao cliente quando decidir',
+      ],
+      zh: [
+        '按合同提供 L1/L2/L3 运营',
+        '计划性变更与受控窗口',
+        '基于真实 KPI 的持续改进',
+        '随时可平滑移交客户',
+      ],
+    },
+    audience: {
+      es: 'ISPs en escalado, vendors con redes propias, gobiernos con redes troncales.',
+      en: 'Scaling ISPs, vendors with own networks, governments with backbone.',
+      pt: 'ISPs em escala, vendors com redes próprias, governos com backbone.',
+      zh: '快速扩张的 ISP、自有网络的厂商、拥有骨干网的政府。',
+    },
+  },
+  {
+    id: 'cyber',
+    iconPath: 'M12 2L4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6l-8-4zM9 12l2 2 4-4',
+    title: {
+      es: 'Cybersecurity para operadores',
+      en: 'Cybersecurity for operators',
+      pt: 'Cibersegurança para operadoras',
+      zh: '运营商网络安全',
+    },
+    desc: {
+      es: 'Consultoría en seguridad para infraestructura crítica de telco: hardening de equipamiento, segmentación de plano de gestión, MITRE ATT&CK aplicado a red y respuesta ante incidentes.',
+      en: 'Security consulting for telco critical infrastructure: equipment hardening, management-plane segmentation, MITRE ATT&CK applied to networks and incident response.',
+      pt: 'Consultoria de segurança para infra crítica telco: hardening, segmentação de plano de gerência, MITRE ATT&CK e resposta a incidentes.',
+      zh: '面向电信关键基础设施的安全咨询：设备加固、管理面隔离、面向网络的 MITRE ATT&CK 与事件响应。',
+    },
+    bullets: {
+      es: [
+        'Hardening de routers, switches, OLTs y firewalls',
+        'Segmentación de plano de gestión vs. plano de datos',
+        'Detección de DDoS y mitigaciones upstream',
+        'Plan de continuidad y simulacros',
+      ],
+      en: [
+        'Router, switch, OLT and firewall hardening',
+        'Management-plane vs. data-plane segmentation',
+        'DDoS detection and upstream mitigation',
+        'Continuity plan and tabletop drills',
+      ],
+      pt: [
+        'Hardening de routers, switches, OLTs e firewalls',
+        'Segmentação plano de gerência vs. plano de dados',
+        'Detecção DDoS e mitigação upstream',
+        'Plano de continuidade e simulados',
+      ],
+      zh: [
+        '路由器/交换机/OLT/防火墙加固',
+        '管理面与数据面分离',
+        'DDoS 检测与上游缓解',
+        '业务连续性方案与桌面演练',
+      ],
+    },
+    audience: {
+      es: 'Operadores con infra crítica, ISPs medianos, organismos de gobierno.',
+      en: 'Operators with critical infra, mid-size ISPs, government bodies.',
+      pt: 'Operadoras com infra crítica, ISPs médios, órgãos de governo.',
+      zh: '关键基础设施运营商、中型 ISP、政府机构。',
+    },
+  },
+  {
+    id: 'ai-telco',
+    iconPath: 'M12 3a3 3 0 0 0-3 3v1a3 3 0 0 0-3 3v1a3 3 0 0 0 3 3v1a3 3 0 0 0 3 3 3 3 0 0 0 3-3v-1a3 3 0 0 0 3-3v-1a3 3 0 0 0-3-3V6a3 3 0 0 0-3-3z',
+    title: {
+      es: 'Consultoría IA aplicada a telco',
+      en: 'AI consulting applied to telco',
+      pt: 'Consultoria IA aplicada a telco',
+      zh: '面向电信的 AI 咨询',
+    },
+    desc: {
+      es: 'Casos de uso reales: predicción de churn, mantenimiento predictivo de planta externa, detección de anomalías en tráfico y agentes para soporte de primer nivel. Empezamos por el dato que ya tenés.',
+      en: 'Real use cases: churn prediction, predictive maintenance for outside plant, traffic anomaly detection and agents for tier-1 support. We start from data you already have.',
+      pt: 'Casos reais: predição de churn, manutenção preditiva de planta externa, detecção de anomalias e agentes de suporte tier-1.',
+      zh: '真实场景：流失预测、外线预测性维护、流量异常检测与一线支持智能体。从您已有的数据起步。',
+    },
+    bullets: {
+      es: [
+        'Discovery de casos de uso con tu equipo de operaciones',
+        'POC reproducible sobre tu data real',
+        'Pasaje a producción con MLOps simple',
+        'Tablero ejecutivo con métricas de negocio',
+      ],
+      en: [
+        'Use-case discovery with your operations team',
+        'Reproducible POC on your real data',
+        'Move to production with simple MLOps',
+        'Executive dashboard with business metrics',
+      ],
+      pt: [
+        'Discovery de casos com sua equipe de operações',
+        'POC reproduzível sobre seus dados reais',
+        'Produção com MLOps simples',
+        'Dashboard executivo com métricas de negócio',
+      ],
+      zh: [
+        '与运营团队共同识别用例',
+        '在真实数据上的可复现 POC',
+        '通过简化 MLOps 上线',
+        '面向业务的高管仪表盘',
+      ],
+    },
+    audience: {
+      es: 'Operadores con BSS/OSS maduros, ISPs FTTH con churn relevante.',
+      en: 'Operators with mature BSS/OSS, FTTH ISPs with relevant churn.',
+      pt: 'Operadoras com BSS/OSS maduros, ISPs FTTH com churn relevante.',
+      zh: 'BSS/OSS 成熟的运营商、有显著流失率的 FTTH 运营商。',
+    },
+  },
+];
+
+// === Audiencia
+const AUDIENCE_KEYS = [
+  'services_telco.audience.1',
+  'services_telco.audience.2',
+  'services_telco.audience.3',
+  'services_telco.audience.4',
+] as const;
+
+const AUDIENCE_ICONS = [
+  'M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  'M3 12c0-5 4-9 9-9s9 4 9 9-4 9-9 9-9-4-9-9zM12 7v5l3 3',
+  'M3 4h18M3 12h18M3 20h18M7 4v16M17 4v16',
+  'M12 2L4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6l-8-4zM9 12l2 2 4-4',
+];
+
+// === Casos de uso (3 anonimizados)
+type Case = { sector: ML; title: ML; desc: ML; metric: string };
+const CASES: Case[] = [
+  {
+    sector: { es: 'ISP WISP regional', en: 'Regional WISP', pt: 'WISP regional', zh: '区域 WISP' },
+    title: {
+      es: 'Rediseño de red core con −40% en tiempo de respuesta',
+      en: 'Core network redesign with −40% response time',
+      pt: 'Redesenho de rede core com −40% tempo de resposta',
+      zh: '核心网重构：响应时间下降 40%',
+    },
+    desc: {
+      es: 'WISP regional con 6 PoPs creció más rápido que su core. Auditamos topología, reescribimos el plan IP, agregamos un layer MPLS y migramos en 4 ventanas nocturnas. Resultado: tickets de lentitud bajaron a la mitad y el churn técnico se redujo notoriamente.',
+      en: 'A WISP with 6 PoPs in northern Argentina outgrew its core. We audited topology, rewrote the IP plan, added an MPLS layer and migrated in 4 night windows. Result: slow-link tickets halved and technical churn dropped significantly.',
+      pt: 'WISP com 6 PoPs cresceu mais rápido que seu core. Auditoria, novo plano IP, camada MPLS e migração em 4 janelas. Resultado: tickets caíram pela metade.',
+      zh: '某 WISP 拥有 6 个 PoP，核心网增长滞后。我们审计拓扑、重写 IP 规划、新增 MPLS 层并分 4 个夜间窗口割接。慢速工单减半，技术性流失显著下降。',
+    },
+    metric: '−40% TTR',
+  },
+  {
+    sector: { es: 'ISP FTTH', en: 'FTTH ISP', pt: 'ISP FTTH', zh: 'FTTH 运营商' },
+    title: {
+      es: 'NOC 24/7 outsourceado para 8.000 hogares activos',
+      en: 'Outsourced 24/7 NOC for 8,000 active households',
+      pt: 'NOC 24/7 terceirizado para 8.000 lares ativos',
+      zh: '为 8,000 户活跃家庭提供 7×24 NOC',
+    },
+    desc: {
+      es: 'ISP FTTH joven sin guardia propia. Tomamos el monitoreo, integramos con su Zabbix y armamos runbooks compartidos. En 90 días bajamos las llamadas escaladas al CTO de 3 por semana a 0,3 promedio.',
+      en: 'A young FTTH ISP without on-call coverage. We took over monitoring, integrated with their Zabbix and built shared runbooks. In 90 days we cut CTO escalations from 3 per week to 0.3 on average.',
+      pt: 'ISP FTTH jovem sem plantão. Assumimos monitoramento, integramos Zabbix e runbooks compartilhados. Escalonamentos ao CTO caíram de 3/sem para 0,3.',
+      zh: '一家年轻的 FTTH 运营商无值班团队。我们接管监控、对接其 Zabbix 并建立共享 runbook。90 天内，CTO 升级量从每周 3 次降至 0.3 次。',
+    },
+    metric: '−90% escalados',
+  },
+  {
+    sector: { es: 'Provincia argentina', en: 'Argentine province', pt: 'Província argentina', zh: '阿根廷省份' },
+    title: {
+      es: 'Planning de red gubernamental con presentación ENACOM aprobada',
+      en: 'Government network planning with approved ENACOM filing',
+      pt: 'Planejamento de rede governamental com ENACOM aprovado',
+      zh: '政府网络规划：ENACOM 批准',
+    },
+    desc: {
+      es: 'Acompañamos al área de tecnología provincial en el diseño de su red troncal y en la documentación regulatoria. Memoria descriptiva, planos y planillas técnicas presentadas en tiempo. Aprobación obtenida sin observaciones técnicas.',
+      en: 'We worked alongside a province IT office on backbone design and regulatory paperwork. Memo, blueprints and technical sheets filed on time. Approval received with zero technical objections.',
+      pt: 'Acompanhamos a área de TI provincial no projeto de backbone e na documentação regulatória. Aprovação sem observações técnicas.',
+      zh: '与省级 IT 部门合作完成骨干网设计与监管文件。说明书、图纸与技术表格按期提交，零技术异议获批。',
+    },
+    metric: '0 observaciones',
+  },
+];
+
+// Audience labels (con bandera de idioma)
+function audienceText(): string {
+  return t('services_telco.audience.intro' as any);
+}
+---
+
+{/* ===== HERO ===== */}
+<section class="cw-telco-hero relative overflow-hidden">
+  <AnimatedBackground variant="hero" tint="cyan" />
+  <div class="absolute inset-0 -z-30">
+    <img
+      src="/img/ai/como-implementacion.webp"
+      srcset="/img/ai/como-implementacion-960.webp 960w, /img/ai/como-implementacion-1920.webp 1920w"
+      sizes="100vw"
+      alt={lang === 'en' ? 'Comway technician cabling equipment in a datacenter'
+        : lang === 'pt' ? 'Técnico da Comway instalando cabos em datacenter'
+        : lang === 'zh' ? 'Comway 技术员在数据中心布线'
+        : 'Técnico de Comway cableando equipos en un datacenter'}
+      loading="eager"
+      fetchpriority="high"
+      decoding="async"
+      class="h-full w-full object-cover opacity-30"
+    />
+    <div
+      class="absolute inset-0"
+      style="background: linear-gradient(135deg, rgba(0,16,37,0.85) 0%, rgba(0,31,63,0.78) 50%, rgba(0,8,26,0.78) 100%);"
+    ></div>
+  </div>
+
+  <div class="relative mx-auto max-w-7xl px-4 py-24 sm:px-6 sm:py-28 lg:px-8 lg:py-32">
+    <span class="cw-chip cw-reveal">
+      <span class="inline-block h-1.5 w-1.5 rounded-full" style="background:#00FFFF;box-shadow:0 0 8px #00FFFF;"></span>
+      {t('services_telco.hero.chip' as any)}
+    </span>
+    <h1 class="cw-telco-h1 cw-reveal mt-6 max-w-4xl" style="--reveal-delay: 80ms;">
+      {t('services_telco.hero.h1' as any)}
+    </h1>
+    <p
+      class="cw-reveal mt-6 max-w-3xl text-lg leading-relaxed sm:text-xl cw-muted"
+      style="--reveal-delay:160ms;text-wrap:pretty;"
+    >
+      {t('services_telco.hero.sub' as any)}
+    </p>
+    <div class="cw-reveal mt-10 flex flex-wrap gap-4" style="--reveal-delay:240ms;">
+      <a href={contactPath} class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-primary">
+        {t('services_telco.hero.cta1' as any)}
+        <svg class="ml-2 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7" />
+        </svg>
+      </a>
+      <a href="#telco-cases" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-secondary">
+        {t('services_telco.hero.cta2' as any)}
+      </a>
+    </div>
+  </div>
+</section>
+
+{/* ===== AUDIENCIA ===== */}
+<section class="relative py-20 sm:py-24" style="background: linear-gradient(180deg, #00081A 0%, #001025 100%);">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl cw-reveal">
+      <h2 class="cw-section-h2">{t('services_telco.audience.heading' as any)}</h2>
+      <p class="mt-4 text-lg cw-muted" style="text-wrap: pretty;">{audienceText()}</p>
+    </div>
+    <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {AUDIENCE_KEYS.map((k, i) => (
+        <article class="cw-card cw-reveal p-6" data-spotlight>
+          <div class="cw-pillar-glow" aria-hidden="true"></div>
+          <div class="cw-icon-glow relative">
+            <svg class="h-10 w-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d={AUDIENCE_ICONS[i]} />
+            </svg>
+          </div>
+          <h3 class="mt-5 text-base font-semibold leading-snug">{t(k as any)}</h3>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+{/* ===== CATÁLOGO ===== */}
+<section class="relative py-20 sm:py-24">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl cw-reveal">
+      <span class="cw-chip">{t('services_telco.catalog.chip' as any)}</span>
+      <h2 class="cw-section-h2 mt-4">{t('services_telco.catalog.heading' as any)}</h2>
+      <p class="mt-4 text-lg cw-muted" style="text-wrap: pretty;">{t('services_telco.catalog.intro' as any)}</p>
+    </div>
+
+    <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 items-stretch">
+      {SERVICES.map((s) => (
+        <article class="cw-svc-card cw-card cw-reveal p-6 flex flex-col h-full" data-spotlight data-tilt>
+          <div class="cw-pillar-glow" aria-hidden="true"></div>
+          <div class="cw-icon-glow relative">
+            <svg class="h-11 w-11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d={s.iconPath} />
+            </svg>
+          </div>
+          <h3 class="mt-5 text-lg font-semibold leading-snug min-h-[3rem]">{pick(s.title)}</h3>
+          <p class="mt-3 text-sm leading-relaxed cw-muted" style="text-wrap: pretty;">{pick(s.desc)}</p>
+          <ul class="mt-5 space-y-2 flex-grow">
+            {pickArr(s.bullets).map((line) => (
+              <li class="flex items-start gap-2.5 text-xs leading-relaxed cw-muted sm:text-sm">
+                <svg class="mt-0.5 h-3.5 w-3.5 flex-none cw-icon-glow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>{line}</span>
+              </li>
+            ))}
+          </ul>
+          <p class="mt-5 pt-4 text-xs uppercase tracking-wider border-t" style="color: var(--color-text-dim); border-color: rgba(0,255,255,0.10);">
+            {lang === 'en' ? 'For: ' : lang === 'pt' ? 'Para: ' : lang === 'zh' ? '面向：' : 'Para: '}
+            <span class="normal-case tracking-normal cw-muted">{pick(s.audience)}</span>
+          </p>
+          <a href={contactPath} class="mt-4 inline-flex items-center gap-1.5 text-sm font-medium self-start" style="color: var(--color-accent-cyan);">
+            {t('services_telco.catalog.cta' as any)}
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7" />
+            </svg>
+          </a>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+{/* ===== ALCANCE GEOGRÁFICO ===== */}
+<section class="relative py-20 sm:py-24" style="background: linear-gradient(180deg, #001F3F 0%, #00081A 100%);">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl cw-reveal">
+      <h2 class="cw-section-h2">{t('services_telco.geo.heading' as any)}</h2>
+      <p class="mt-4 text-lg cw-muted" style="text-wrap: pretty;">{t('services_telco.geo.intro' as any)}</p>
+    </div>
+    <div class="mt-12 grid gap-6 lg:grid-cols-2">
+      <article class="cw-card cw-reveal p-6" data-spotlight>
+        <div class="cw-pillar-glow" aria-hidden="true"></div>
+        <div class="cw-icon-glow relative">
+          <svg class="h-10 w-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2C8 6 7 10 7 13a5 5 0 0 0 10 0c0-3-1-7-5-11zM10 21h4" />
+          </svg>
+        </div>
+        <h3 class="mt-5 text-lg font-semibold">{t('services_telco.geo.direct.title' as any)}</h3>
+        <p class="mt-3 text-sm leading-relaxed cw-muted">{t('services_telco.geo.direct.body' as any)}</p>
+      </article>
+      <article class="cw-card cw-reveal p-6" data-spotlight>
+        <div class="cw-pillar-glow" aria-hidden="true"></div>
+        <div class="cw-icon-glow relative">
+          <svg class="h-10 w-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+          </svg>
+        </div>
+        <h3 class="mt-5 text-lg font-semibold">{t('services_telco.geo.partners.title' as any)}</h3>
+        <p class="mt-3 text-sm leading-relaxed cw-muted">{t('services_telco.geo.partners.body' as any)}</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+{/* ===== CASOS DE USO ===== */}
+<section id="telco-cases" class="relative py-20 sm:py-24">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl cw-reveal">
+      <span class="cw-chip">{t('services_telco.cases.chip' as any)}</span>
+      <h2 class="cw-section-h2 mt-4">{t('services_telco.cases.heading' as any)}</h2>
+      <p class="mt-3 text-sm cw-muted" style="color: var(--color-text-dim);">
+        {t('services_telco.cases.intro' as any)}
+      </p>
+    </div>
+    <div class="mt-12 grid gap-6 lg:grid-cols-3">
+      {CASES.map((c) => (
+        <article class="cw-card cw-reveal p-6" data-spotlight>
+          <div class="cw-pillar-glow" aria-hidden="true"></div>
+          <span class="cw-chip" style="font-size:0.65rem;">{pick(c.sector)}</span>
+          <h3 class="mt-4 text-lg font-semibold leading-snug">{pick(c.title)}</h3>
+          <p class="mt-3 text-sm leading-relaxed cw-muted">{pick(c.desc)}</p>
+          <div
+            class="mt-5 inline-flex items-center gap-2 rounded-full px-3 py-1"
+            style="background: rgba(0,255,255,0.10); border: 1px solid rgba(0,255,255,0.30); color: var(--color-accent-cyan);"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8" />
+            </svg>
+            <span class="text-sm font-semibold cw-num">{c.metric}</span>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+{/* ===== CTA FINAL ===== */}
+<section class="relative py-20 sm:py-24">
+  <div
+    class="absolute inset-0 -z-10"
+    aria-hidden="true"
+    style="background: radial-gradient(circle at 50% 20%, rgba(0,255,255,0.18), transparent 55%), linear-gradient(135deg, #001F3F 0%, #00152B 100%);"
+  ></div>
+  <div class="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+    <h2 class="cw-reveal text-3xl font-bold leading-tight sm:text-4xl">{t('services_telco.cta.title' as any)}</h2>
+    <p class="cw-reveal mt-4 text-lg cw-muted" style="--reveal-delay: 80ms;">{t('services_telco.cta.sub' as any)}</p>
+    <div class="cw-reveal mt-8 flex flex-wrap justify-center gap-4" style="--reveal-delay: 160ms;">
+      <a href={contactPath} class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-primary">
+        {t('services_telco.hero.cta1' as any)}
+      </a>
+      <a
+        href={`https://wa.me/${company.salesWhatsapp}?text=Hola%20Comway%2C%20tengo%20un%20proyecto%20telco`}
+        target="_blank"
+        rel="noopener"
+        class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-secondary"
+      >
+        {t('hero.cta.secondary' as any)}
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cw-telco-hero { min-height: 70vh; display: flex; align-items: center; }
+  .cw-telco-h1 {
+    font-size: clamp(1.75rem, 5vw, 4rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    background: linear-gradient(135deg, #FFFFFF 0%, #00FFFF 60%, #1E90FF 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .cw-section-h2 {
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .cw-svc-card {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s cubic-bezier(.2,.8,.2,1), border-color 0.25s, box-shadow 0.25s;
+    transform-style: preserve-3d;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .cw-svc-card > a:last-child { margin-top: auto; }
+  .cw-pillar-glow {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle 220px at var(--mx, -100px) var(--my, -100px), rgba(0,255,255,0.16), transparent 65%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .cw-card:hover .cw-pillar-glow,
+  .cw-svc-card:hover .cw-pillar-glow { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .cw-svc-card { transition: none; }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const init = () => {
+      // Spotlight cursor effect
+      document.querySelectorAll('[data-spotlight]:not([data-spotlight-init])').forEach((el) => {
+        el.setAttribute('data-spotlight-init', '1');
+        el.addEventListener('mousemove', (e) => {
+          const r = el.getBoundingClientRect();
+          el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+          el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+        });
+      });
+      // 3D tilt
+      document.querySelectorAll('[data-tilt]:not([data-tilt-init])').forEach((el) => {
+        el.setAttribute('data-tilt-init', '1');
+        const max = 5;
+        el.addEventListener('mousemove', (e) => {
+          const r = el.getBoundingClientRect();
+          const cx = r.left + r.width / 2;
+          const cy = r.top + r.height / 2;
+          const rx = ((e.clientY - cy) / (r.height / 2)) * -max;
+          const ry = ((e.clientX - cx) / (r.width / 2)) * max;
+          el.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`;
+        });
+        el.addEventListener('mouseleave', () => { el.style.transform = ''; });
+      });
+    };
+    init();
+    document.addEventListener('astro:page-load', init);
+  })();
+</script>

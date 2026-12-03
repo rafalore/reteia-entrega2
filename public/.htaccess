@@ -1,0 +1,117 @@
+# ----------------------------------------
+# COMWAY - Producción GoDaddy (Multidominio AR/PY)
+# ----------------------------------------
+
+# 1. Forzar HTTPS y limpiar www (Genérico para AR y PY)
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # A. Forzar HTTPS (Funciona para .ar y .py manteniendo el dominio)
+  # Si la conexión no es segura, redirige a la misma URL pero con https
+  RewriteCond %{HTTPS} !=on
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # B. Quitar www de .AR (Mantiene .ar)
+  RewriteCond %{HTTP_HOST} ^www\.comway\.com\.ar [NC]
+  RewriteRule ^(.*)$ https://comway.com.ar/$1 [L,R=301]
+
+  # C. Quitar www de .PY (Mantiene .py)
+  RewriteCond %{HTTP_HOST} ^www\.comway\.com\.py [NC]
+  RewriteRule ^(.*)$ https://comway.com.py/$1 [L,R=301]
+
+  # D. URLs canónicas (migración desde /ar/ y /py/ que ya NO existen):
+  #    /ar/foo  →  /foo                       (en comway.com.ar)
+  #    /py/foo  →  https://comway.com.py/foo  (cross-domain)
+  RewriteCond %{HTTP_HOST} ^comway\.com\.ar$ [NC]
+  RewriteRule ^ar/?$ / [L,R=301]
+  RewriteCond %{HTTP_HOST} ^comway\.com\.ar$ [NC]
+  RewriteRule ^ar/(.*)$ /$1 [L,R=301]
+  RewriteCond %{HTTP_HOST} ^comway\.com\.ar$ [NC]
+  RewriteRule ^py/?$ https://comway.com.py/ [L,R=301]
+  RewriteCond %{HTTP_HOST} ^comway\.com\.ar$ [NC]
+  RewriteRule ^py/(.*)$ https://comway.com.py/$1 [L,R=301]
+</IfModule>
+
+# 1.b Página de error 404 personalizada
+ErrorDocument 404 /404.html
+
+# 1.c Redirects 301 permanentes (renombres de landings)
+Redirect 301 /automatizacion-tucuman /automatizacion-salta
+Redirect 301 /automatizacion-tucuman/ /automatizacion-salta/
+
+# 2. Compresión Gzip
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css
+  AddOutputFilterByType DEFLATE text/javascript application/javascript application/x-javascript
+  AddOutputFilterByType DEFLATE application/json
+  AddOutputFilterByType DEFLATE image/svg+xml
+  AddOutputFilterByType DEFLATE application/xml application/xhtml+xml
+  AddOutputFilterByType DEFLATE application/rss+xml
+</IfModule>
+
+# 3. Cache de recursos estáticos
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/png  "access plus 1 year"
+  ExpiresByType image/gif  "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType font/woff  "access plus 1 year"
+  ExpiresByType application/font-woff "access plus 1 year"
+  ExpiresByType text/css "access plus 1 month"
+  ExpiresByType application/javascript "access plus 1 month"
+  ExpiresByType text/javascript "access plus 1 month"
+  ExpiresByType text/html "access plus 600 seconds"
+</IfModule>
+
+# 4. Cache-Control
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|css|png|jpg|jpeg|gif|webp|svg|woff2?)$">
+    Header set Cache-Control "max-age=31536000, public"
+  </FilesMatch>
+  <FilesMatch "\.(html|htm)$">
+    Header set Cache-Control "max-age=600, public"
+  </FilesMatch>
+</IfModule>
+
+# 5. Seguridad — Headers endurecidos (idempotente: usar `always set` sobreescribe)
+<IfModule mod_headers.c>
+  # HSTS con preload (apto para hstspreload.org). 2 años.
+  Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+
+  # Content Security Policy estricta. Permite Turnstile y Web Analytics (Cloudflare).
+  # Nota: 'unsafe-inline' en script-src se mantiene porque Astro emite scripts inline.
+  # Para endurecer en el futuro: migrar a nonces con un helper Astro y quitar 'unsafe-inline'.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com https://www.googletagmanager.com 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: https://www.google-analytics.com https://region1.google-analytics.com; font-src 'self' data:; connect-src 'self' https://assistant.comway.com.ar:27443 https://challenges.cloudflare.com https://cloudflareinsights.com https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com; frame-src https://challenges.cloudflare.com https://maps.google.com https://www.google.com; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
+
+  # Anti MIME-sniffing
+  Header always set X-Content-Type-Options "nosniff"
+
+  # Anti clickjacking (legacy + complemento de CSP frame-ancestors implícito)
+  Header always set X-Frame-Options "SAMEORIGIN"
+
+  # Referrer minimal cross-origin
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+  # Permissions-Policy: deshabilita capacidades sensibles que no usamos
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+
+  # Aislamiento de origen
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Cross-Origin-Resource-Policy "same-site"
+
+  # Quitar header legacy: X-XSS-Protection ya no se recomienda (puede crear XS-leaks)
+  Header always unset X-XSS-Protection
+</IfModule>
+
+# 6. Evitar indexación de /l1nk_qr
+<IfModule mod_headers.c>
+  <FilesMatch "^l1nk_qr">
+    Header set X-Robots-Tag "noindex, nofollow, noarchive"
+  </FilesMatch>
+</IfModule>
+
+# 7. Desactivar listado de directorios
+Options -Indexes

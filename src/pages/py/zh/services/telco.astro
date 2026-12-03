@@ -1,0 +1,15 @@
+---
+import CountryLayout from '../../../../layouts/CountryLayout.astro';
+import TelcoServices from '../../../../components/TelcoServices.astro';
+import BrandsMarquee from '../../../../components/BrandsMarquee.astro';
+import { useTranslations } from '../../../../i18n/utils';
+const t = useTranslations('zh');
+---
+<CountryLayout
+  country="py"
+  title={`${t('services_telco.meta_title')} — Comway Paraguay SA`}
+  description="Comway 电信工程服务：为移动运营商、ISP、系统集成商及政府机构提供现场工程、网络设计、IP 测量、7×24 NOC 监控与监管咨询服务。依托巴拉圭本土交付团队与多年项目经验，按您的项目节奏提供可靠的技术力量与运维支撑，是值得长期信赖的工程合作伙伴，欢迎随时与我们联系洽谈合作。"
+>
+  <TelcoServices />
+  <BrandsMarquee />
+</CountryLayout>

@@ -1,0 +1,184 @@
+{
+  "generatedAt": "2026-09-05T20:38:09.671Z",
+  "baseUrl": "http://127.0.0.1:4322",
+  "routes": [
+    {
+      "route": "/admin/login",
+      "name": "Login",
+      "theme": "dark",
+      "violations": 0,
+      "incomplete": 1,
+      "details": []
+    },
+    {
+      "route": "/admin/login",
+      "name": "Login",
+      "theme": "light",
+      "violations": 0,
+      "incomplete": 1,
+      "details": []
+    },
+    {
+      "route": "/admin",
+      "name": "Dashboard",
+      "theme": "dark",
+      "violations": 0,
+      "incomplete": 0,
+      "details": [],
+      "error": "goto: net::ERR_FAILED at http://127.0.0.1:4322/admin\nCall log:\n  - navigating to \"http://127.0.0.1:4322/admin\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "route": "/admin",
+      "name": "Dashboard",
+      "theme": "light",
+      "violations": 0,
+      "incomplete": 0,
+      "details": [],
+      "error": "goto: net::ERR_FAILED at http://127.0.0.1:4322/admin\nCall log:\n  - navigating to \"http://127.0.0.1:4322/admin\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "route": "/admin/help",
+      "name": "Help center",
+      "theme": "dark",
+      "violations": 0,
+      "incomplete": 0,
+      "details": [],
+      "error": "goto: Navigation to \"http://127.0.0.1:4322/admin/help\" is interrupted by another navigation to \"chrome-error://chromewebdata/\"\nCall log:\n  - navigating to \"http://127.0.0.1:4322/admin/help\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "route": "/admin/help",
+      "name": "Help center",
+      "theme": "light",
+      "violations": 0,
+      "incomplete": 0,
+      "details": [],
+      "error": "goto: Navigation to \"http://127.0.0.1:4322/admin/help\" is interrupted by another navigation to \"http://127.0.0.1:4322/admin/license?message=La%20licencia%20expir%C3%B3.&error=1\"\nCall log:\n  - navigating to \"http://127.0.0.1:4322/admin/help\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "route": "/admin/settings-panel",
+      "name": "Settings panel",
+      "theme": "dark",
+      "violations": 0,
+      "incomplete": 0,
+      "details": [],
+      "error": "goto: Navigation to \"http://127.0.0.1:4322/admin/settings-panel\" is interrupted by another navigation to \"http://127.0.0.1:4322/admin/license?message=La%20licencia%20expir%C3%B3.&error=1\"\nCall log:\n  - navigating to \"http://127.0.0.1:4322/admin/settings-panel\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "route": "/admin/settings-panel",
+      "name": "Settings panel",
+      "theme": "light",
+      "violations": 0,
+      "incomplete": 0,
+      "details": [],
+      "error": "goto: Navigation to \"http://127.0.0.1:4322/admin/settings-panel\" is interrupted by another navigation to \"http://127.0.0.1:4322/admin/license?message=La%20licencia%20expir%C3%B3.&error=1\"\nCall log:\n  - navigating to \"http://127.0.0.1:4322/admin/settings-panel\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "route": "/admin/settings",
+      "name": "LLM settings",
+      "theme": "dark",
+      "violations": 0,
+      "incomplete": 0,
+      "details": [],
+      "error": "goto: Navigation to \"http://127.0.0.1:4322/admin/settings\" is interrupted by another navigation to \"http://127.0.0.1:4322/admin/license?message=La%20licencia%20expir%C3%B3.&error=1\"\nCall log:\n  - navigating to \"http://127.0.0.1:4322/admin/settings\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "route": "/admin/settings",
+      "name": "LLM settings",
+      "theme": "light",
+      "violations": 0,
+      "incomplete": 0,
+      "details": [],
+      "error": "goto: Navigation to \"http://127.0.0.1:4322/admin/settings\" is interrupted by another navigation to \"http://127.0.0.1:4322/admin/license?message=La%20licencia%20expir%C3%B3.&error=1\"\nCall log:\n  - navigating to \"http://127.0.0.1:4322/admin/settings\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "route": "/admin/webhooks",
+      "name": "Webhooks",
+      "theme": "dark",
+      "violations": 0,
+      "incomplete": 0,
+      "details": [],
+      "error": "goto: Navigation to \"http://127.0.0.1:4322/admin/webhooks\" is interrupted by another navigation to \"http://127.0.0.1:4322/admin/license?message=La%20licencia%20expir%C3%B3.&error=1\"\nCall log:\n  - navigating to \"http://127.0.0.1:4322/admin/webhooks\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "route": "/admin/webhooks",
+      "name": "Webhooks",
+      "theme": "light",
+      "violations": 0,
+      "incomplete": 0,
+      "details": [],
+      "error": "goto: Navigation to \"http://127.0.0.1:4322/admin/webhooks\" is interrupted by another navigation to \"http://127.0.0.1:4322/admin/license?message=La%20licencia%20expir%C3%B3.&error=1\"\nCall log:\n  - navigating to \"http://127.0.0.1:4322/admin/webhooks\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "route": "/admin/generate",
+      "name": "Content composer",
+      "theme": "dark",
+      "violations": 0,
+      "incomplete": 0,
+      "details": [],
+      "error": "goto: Navigation to \"http://127.0.0.1:4322/admin/generate\" is interrupted by another navigation to \"http://127.0.0.1:4322/admin/license?message=La%20licencia%20expir%C3%B3.&error=1\"\nCall log:\n  - navigating to \"http://127.0.0.1:4322/admin/generate\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "route": "/admin/generate",
+      "name": "Content composer",
+      "theme": "light",
+      "violations": 0,
+      "incomplete": 0,
+      "details": [],
+      "error": "goto: Navigation to \"http://127.0.0.1:4322/admin/generate\" is interrupted by another navigation to \"http://127.0.0.1:4322/admin/license?message=La%20licencia%20expir%C3%B3.&error=1\"\nCall log:\n  - navigating to \"http://127.0.0.1:4322/admin/generate\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "route": "/admin/review",
+      "name": "Draft review",
+      "theme": "dark",
+      "violations": 0,
+      "incomplete": 1,
+      "details": []
+    },
+    {
+      "route": "/admin/review",
+      "name": "Draft review",
+      "theme": "light",
+      "violations": 0,
+      "incomplete": 1,
+      "details": []
+    },
+    {
+      "route": "/admin/social/calendar",
+      "name": "Editorial calendar",
+      "theme": "dark",
+      "violations": 0,
+      "incomplete": 1,
+      "details": []
+    },
+    {
+      "route": "/admin/social/calendar",
+      "name": "Editorial calendar",
+      "theme": "light",
+      "violations": 0,
+      "incomplete": 1,
+      "details": []
+    },
+    {
+      "route": "/admin/community",
+      "name": "Networks & connections",
+      "theme": "dark",
+      "violations": 0,
+      "incomplete": 1,
+      "details": []
+    },
+    {
+      "route": "/admin/community",
+      "name": "Networks & connections",
+      "theme": "light",
+      "violations": 0,
+      "incomplete": 1,
+      "details": []
+    }
+  ],
+  "summary": {
+    "totalRoutes": 20,
+    "totalViolations": 0,
+    "scanErrors": 12,
+    "pass": false
+  }
+}

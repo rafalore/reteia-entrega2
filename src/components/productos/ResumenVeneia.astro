@@ -1,0 +1,153 @@
+---
+/**
+ * Resumen comercial embebido de Veneia dentro de comway.com.ar (/productos/veneia).
+ * No es el landing completo: es un resumen visual con CTA al sitio del producto.
+ * Idiomas: es (default) / en. Copy validado con Veneia (CT 2010) vía mailbox.
+ */
+import { getCountryFromUrl } from '../../i18n/companies';
+interface Props { lang?: 'es' | 'en' }
+const { lang = 'es' } = Astro.props;
+const en = lang === 'en';
+// Cross-sell links must stay in the same country as the current page.
+const countryCode = getCountryFromUrl(Astro.url) ?? 'ar';
+
+const copy = {
+  badge:      en ? 'Comway product' : 'Producto Comway',
+  titleA:     en ? 'Your AI assistant' : 'Tu asistente de IA',
+  titleB:     en ? 'on every channel' : 'en todos tus canales',
+  lead:       en
+    ? 'Veneia answers your customers on your website, WhatsApp, Telegram and more — one assistant, trained on your business, that qualifies leads and loads them into your CRM. No code: you turn each capability on from the panel.'
+    : 'Veneia atiende a tus clientes en tu sitio web, WhatsApp, Telegram y más — un solo asistente, entrenado con tu negocio, que califica leads y los carga en tu CRM. Sin código: cada capacidad se activa desde el panel.',
+  ctaPrimary: en ? 'Explore the full platform →' : 'Conocé la plataforma completa →',
+  ctaDemo:    en ? 'Request a demo' : 'Pedir una demo',
+  channelsTitle: en ? 'Omnichannel, for real' : 'Omnicanal, de verdad',
+  channelsNote: en
+    ? 'Web and WhatsApp from day one; turn the rest on whenever you need them.'
+    : 'Web y WhatsApp desde el primer día; el resto se activa cuando lo necesites.',
+  channels: ['Web', 'WhatsApp', 'Telegram', 'SMS', 'Messenger', 'Instagram', 'Microsoft Teams', 'API'],
+  featTitle:  en ? 'What Veneia does for you' : 'Qué hace Veneia por tu empresa',
+  features: [
+    {
+      icon: 'agent',
+      t: en ? 'One assistant, everywhere' : 'Un solo asistente, en todos lados',
+      d: en ? 'Your customers get the same accurate answers on every channel, with the context of your business.' : 'Tus clientes reciben las mismas respuestas exactas en cada canal, con el contexto de tu negocio.',
+    },
+    {
+      icon: 'toggle',
+      t: en ? 'No code, just switches' : 'Sin código, solo interruptores',
+      d: en ? 'Channels, AI models, integrations and permissions: everything turns on from the panel, at your pace.' : 'Canales, modelos de IA, integraciones y permisos: todo se enciende desde el panel, a tu ritmo.',
+    },
+    {
+      icon: 'crm',
+      t: en ? 'Leads straight to your CRM' : 'Leads directo a tu CRM',
+      d: en ? 'Every qualified conversation becomes a lead in your CRM — no copy-paste, no leads lost in the chat.' : 'Cada conversación calificada se convierte en un lead en tu CRM — sin copiar y pegar, sin leads perdidos en el chat.',
+    },
+    {
+      icon: 'shield',
+      t: en ? 'Permissions and guardrails' : 'Permisos y guardrails',
+      d: en ? 'The assistant only does what you allow. Sensitive actions wait for a human OK.' : 'El asistente solo hace lo que permitís. Las acciones sensibles esperan la aprobación de una persona.',
+    },
+    {
+      icon: 'key',
+      t: en ? 'Your AI keys, your cost' : 'Tus claves de IA, tu costo',
+      d: en ? 'Plug in OpenAI, OpenRouter or your own Ollama — local first, cloud fallback. You control the spend.' : 'Conectá OpenAI, OpenRouter o tu propio Ollama — local primero, respaldo en la nube. Vos controlás el gasto.',
+    },
+    {
+      icon: 'plug',
+      t: en ? 'Connects to your systems' : 'Se conecta con tus sistemas',
+      d: en ? 'CRM, ERP, knowledge base: through open protocols (MCP), the assistant can use your business tools.' : 'CRM, ERP, base de conocimiento: mediante protocolos abiertos (MCP), el asistente puede usar las herramientas de tu negocio.',
+    },
+  ],
+  crossTitle: en ? 'Publish on social media with Reteia' : 'Publicá en redes sociales con Reteia',
+  crossBody:  en
+    ? 'The perfect pair: Reteia plans and publishes your content on social networks, and your Veneia assistant answers every comment and message — turning them into customers.'
+    : 'El par perfecto: Reteia planifica y publica tu contenido en las redes, y tu asistente de Veneia responde cada comentario y mensaje — convirtiéndolos en clientes.',
+  crossCta:   en ? 'Meet Reteia →' : 'Conocé Reteia →',
+  techNote:   en
+    ? 'Universal MCP host · AG-UI · A2A · bring-your-own-key · strict data isolation between companies'
+    : 'Host MCP universal · AG-UI · A2A · bring-your-own-key · aislamiento estricto de datos entre empresas',
+  moreTitle:  en ? 'Want to know more?' : '¿Querés saber más?',
+  moreBody:   en
+    ? 'Visit the Veneia site for the full platform: channels, plans and sign-up.'
+    : 'Visitá el sitio de Veneia para ver la plataforma completa: canales, planes y registro.',
+  moreCta:    en ? 'Visit the Veneia site →' : 'Visitá el sitio de Veneia →',
+};
+
+const ICONS: Record<string, string> = {
+  agent:  '<path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8m-8 4h5m7-2a9 9 0 01-13.2 7.9L3 21l1.1-4.4A9 9 0 1120 12z"/>',
+  toggle: '<path stroke-linecap="round" stroke-linejoin="round" d="M8 7h8a5 5 0 010 10H8A5 5 0 018 7zm8 3.5a1.5 1.5 0 100 3 1.5 1.5 0 000-3z"/>',
+  crm:    '<path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 10-4-4 4 4 0 004 4z"/>',
+  shield: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/>',
+  key:    '<path stroke-linecap="round" stroke-linejoin="round" d="M15 7a4 4 0 10-3.8 5.2L3 20.4V21h1l1-1v-2h2v-2h2l1.8-1.8A4 4 0 1015 7z"/>',
+  plug:   '<path stroke-linecap="round" stroke-linejoin="round" d="M9 7V3m6 4V3M7 7h10v4a5 5 0 01-10 0V7zm5 9v5"/>',
+};
+---
+
+<article class="mx-auto max-w-7xl px-4 pb-20 pt-10 sm:px-6 lg:px-8">
+  {/* ── Hero ─────────────────────────────────────────── */}
+  <header class="relative overflow-hidden rounded-3xl border border-white/10 bg-white/5 px-6 py-12 sm:px-12 sm:py-16">
+    <div class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-25 blur-3xl" style="background: radial-gradient(circle, #7B3DB9, transparent 70%);" aria-hidden="true"></div>
+    <div class="relative flex flex-col items-start gap-6 lg:flex-row lg:items-center lg:gap-10">
+      <img src="/veneia/logo-white.png" alt="Veneia" width="220" height="64" class="h-14 w-auto lg:h-16" loading="eager" decoding="async" />
+      <div class="max-w-2xl">
+        <span class="inline-block rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-wider" style="border-color: rgba(123,61,185,.45); color: #c4a7ee;">{copy.badge}</span>
+        <h1 class="mt-4 text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-5xl">
+          {copy.titleA} <span style="background: linear-gradient(90deg,#5B8DEF,#B47DEB); -webkit-background-clip: text; background-clip: text; color: transparent;">{copy.titleB}</span>
+        </h1>
+        <p class="mt-4 text-base leading-relaxed text-slate-300 sm:text-lg">{copy.lead}</p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="/veneia" class="rounded-xl px-6 py-3 text-sm font-bold text-white transition hover:brightness-110" style="background: linear-gradient(90deg, #2F5BB3, #7B3DB9);">{copy.ctaPrimary}</a>
+          <a href={en ? '/contact' : '/contacto'} class="rounded-xl border border-white/20 px-6 py-3 text-sm font-semibold text-white transition hover:border-white/40">{copy.ctaDemo}</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  {/* ── Franja omnicanal ─────────────────────────────── */}
+  <section class="mt-14 text-center">
+    <h2 class="text-2xl font-bold text-white sm:text-3xl">{copy.channelsTitle}</h2>
+    <ul class="mt-6 flex flex-wrap justify-center gap-2.5">
+      {copy.channels.map((c) => (
+        <li class="rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-sm font-medium text-slate-200">{c}</li>
+      ))}
+    </ul>
+    <p class="mt-4 text-sm text-slate-400">{copy.channelsNote}</p>
+  </section>
+
+  {/* ── Features ─────────────────────────────────────── */}
+  <section class="mt-14">
+    <h2 class="text-center text-2xl font-bold text-white sm:text-3xl">{copy.featTitle}</h2>
+    <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {copy.features.map((f) => (
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-6 transition hover:border-violet-300/40">
+          <span class="inline-flex h-11 w-11 items-center justify-center rounded-xl text-white" style="background: linear-gradient(135deg, rgba(47,91,179,.35), rgba(123,61,185,.35));">
+            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" set:html={ICONS[f.icon]} />
+          </span>
+          <h3 class="mt-4 text-lg font-semibold text-white">{f.t}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-400">{f.d}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  {/* ── Cross-sell Reteia ────────────────────────────── */}
+  <section class="mt-10 rounded-2xl border px-6 py-8 sm:px-10" style="border-color: rgba(0,255,255,.3); background: rgba(0,255,255,.05);">
+    <div class="flex flex-col items-start justify-between gap-5 lg:flex-row lg:items-center">
+      <div class="max-w-2xl">
+        <h2 class="text-xl font-bold text-white sm:text-2xl">{copy.crossTitle}</h2>
+        <p class="mt-2 text-sm leading-relaxed text-slate-300 sm:text-base">{copy.crossBody}</p>
+      </div>
+      <a href={`/${countryCode}/productos/reteia`} class="flex-shrink-0 rounded-xl px-6 py-3 text-sm font-bold transition hover:brightness-110" style="background: var(--color-accent-cyan); color: #001F3F;">{copy.crossCta}</a>
+    </div>
+  </section>
+
+  {/* ── Nota técnica breve ───────────────────────────── */}
+  <p class="mx-auto mt-10 max-w-3xl text-center text-xs leading-relaxed text-slate-500">{copy.techNote}</p>
+
+  {/* ── CTA final al sitio del producto ──────────────── */}
+  <section class="mt-10 text-center">
+    <h2 class="text-2xl font-bold text-white sm:text-3xl">{copy.moreTitle}</h2>
+    <p class="mx-auto mt-3 max-w-xl text-sm text-slate-400 sm:text-base">{copy.moreBody}</p>
+    <a href="/veneia" class="mt-6 inline-block rounded-xl px-8 py-3.5 text-sm font-bold text-white transition hover:brightness-110" style="background: linear-gradient(90deg, #2F5BB3, #7B3DB9);">{copy.moreCta}</a>
+  </section>
+</article>

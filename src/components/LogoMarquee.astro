@@ -1,0 +1,226 @@
+---
+/**
+ * LogoMarquee — carrusel infinito de logos.
+ *
+ * Props:
+ *  - heading: título de la sección
+ *  - intro: texto descriptivo opcional
+ *  - logos: array de { slug, name, src? }
+ *  - id: anchor id de la sección
+ *  - duration: duración (segundos) del ciclo (default 35).
+ *  - background:
+ *      'plain'    — sin fondo extra (hereda dark del body)
+ *      'gradient' — gradient dark suave (deprecated, mantenido por compat)
+ *      'paper'    — fondo claro off-white #F4F1EA (estilo Stripe/Vercel)
+ *                   los logos se renderizan en su color original.
+ *      'darkmono' — fondo dark + filtro monocromático blanco a logos
+ *                   (recomendado cuando se quiere mantener fondo dark).
+ *
+ * UX: el carrusel hace `translateX(-50%)` infinito sobre una lista duplicada
+ * (track con `aria-hidden` en la copia). Se pausa con `:hover` y se
+ * desactiva con `prefers-reduced-motion`.
+ */
+interface LogoItem {
+  slug: string;
+  name: string;
+  src?: string;
+}
+interface Props {
+  heading: string;
+  intro?: string;
+  logos: LogoItem[];
+  basePath: string;
+  id?: string;
+  duration?: number;
+  background?: 'plain' | 'gradient' | 'paper' | 'darkmono' | 'darkcards';
+  disclaimer?: string;
+}
+
+const {
+  heading,
+  intro,
+  logos,
+  basePath,
+  id,
+  duration = 35,
+  background = 'paper',
+  disclaimer = 'Marcas y organismos propiedad de sus respectivos titulares. Uso únicamente informativo.',
+} = Astro.props as Props;
+
+const isPaper = background === 'paper';
+const isMono = background === 'darkmono';
+const isGradient = background === 'gradient';
+const isDarkCards = background === 'darkcards';
+// Cards estilo paper (cream/blanco con logos en color original) sirven para 'paper' y 'darkcards'
+const useCreamCards = isPaper || isDarkCards;
+
+const sectionStyle = isPaper
+  ? 'background: linear-gradient(180deg, #F4F1EA 0%, #FFFFFF 50%, #F4F1EA 100%); color: #001025;'
+  : isGradient
+    ? 'background: linear-gradient(180deg, #00152B 0%, #001F3F 100%);'
+    : isDarkCards
+      ? 'background: linear-gradient(180deg, #00152B 0%, #001F3F 50%, #00152B 100%);'
+      : '';
+
+const sectionClass = isPaper
+  ? 'cw-marquee-section is-paper'
+  : isDarkCards
+    ? 'cw-marquee-section is-darkcards'
+    : 'cw-marquee-section is-dark';
+---
+
+<section id={id} class={`relative py-20 sm:py-24 ${sectionClass}`} style={sectionStyle}>
+  {/* Top/bottom dividers para que el cambio de fondo se sienta intencional */}
+  {(isPaper || isDarkCards) && (
+    <div class="cw-paper-divider-top" aria-hidden="true"></div>
+  )}
+
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl cw-reveal">
+      <h2 class="cw-section-h2">{heading}</h2>
+      {intro && <p class="mt-4 text-lg cw-marquee-intro" style="text-wrap: pretty;">{intro}</p>}
+    </div>
+  </div>
+
+  <div class={`cw-marquee mt-12 ${useCreamCards ? 'is-paper' : ''}`} style={`--cw-marquee-d: ${duration}s;`}>
+    <div class="cw-marquee-track">
+      {[0, 1].map((copy) => (
+        <ul class="cw-marquee-list" aria-hidden={copy === 1 ? 'true' : undefined}>
+          {logos.map((l) => (
+            <li class="cw-marquee-item">
+              <div
+                class={`cw-logo-card flex h-20 w-44 items-center justify-center rounded-xl px-4 ${useCreamCards ? 'is-paper' : ''} ${isMono ? 'is-mono' : ''}`}
+                title={l.name}
+              >
+                <img
+                  src={l.src || `${basePath}/${l.slug}.svg`}
+                  alt={l.name}
+                  loading="lazy"
+                  width="160" height="40"
+                  class={`cw-logo-img max-h-12 w-auto ${isMono ? 'is-mono' : ''}`}
+                />
+              </div>
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
+
+  <p class={`mx-auto mt-10 max-w-7xl px-4 text-xs sm:px-6 lg:px-8 ${isPaper ? 'is-paper-disclaimer' : ''}`}>
+    {disclaimer}
+  </p>
+
+  {(isPaper || isDarkCards) && (
+    <div class="cw-paper-divider-bottom" aria-hidden="true"></div>
+  )}
+</section>
+
+<style>
+  .cw-section-h2 {
+    font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  /* Paper variant: title in dark navy + intro muted-dark */
+  .is-paper .cw-section-h2 { color: #001025; }
+  .is-paper .cw-marquee-intro { color: #475569; }
+  .is-dark   .cw-marquee-intro { color: var(--color-text-muted); }
+  /* DarkCards variant: section dark + cream cards (logos en color original) */
+  .is-darkcards .cw-section-h2 {
+    background: linear-gradient(135deg, #FFFFFF 0%, #00FFFF 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .is-darkcards .cw-marquee-intro { color: var(--color-text-muted); }
+  .is-darkcards p:not(.is-paper-disclaimer) { color: var(--color-text-dim); }
+  .is-paper-disclaimer { color: #94a3b8; }
+  :not(.is-paper) > .is-paper-disclaimer { color: var(--color-text-dim); }
+  section:not(.is-paper) p.is-paper-disclaimer,
+  section.is-dark > p { color: var(--color-text-dim); }
+
+  /* Decorative dividers for paper variant: cyan glow line above + below */
+  .cw-paper-divider-top,
+  .cw-paper-divider-bottom {
+    position: absolute;
+    left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0, 200, 220, 0.55), transparent);
+    pointer-events: none;
+  }
+  .cw-paper-divider-top { top: 0; }
+  .cw-paper-divider-bottom { bottom: 0; }
+
+  .cw-marquee {
+    position: relative;
+    overflow: hidden;
+    /* Fade-out borders to suggest infinite */
+    -webkit-mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+            mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+  }
+  .cw-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: cw-marquee-scroll var(--cw-marquee-d, 35s) linear infinite;
+  }
+  .cw-marquee:hover .cw-marquee-track {
+    animation-play-state: paused;
+  }
+  .cw-marquee-list {
+    display: flex;
+    gap: 1rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    flex-shrink: 0;
+    padding-right: 1rem;
+  }
+  .cw-marquee-item { flex-shrink: 0; }
+  @keyframes cw-marquee-scroll {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cw-marquee-track { animation: none; transform: none; }
+  }
+
+  /* === Logo cards on PAPER bg ===
+   * Soft white card with subtle border. Logos render in their original colors,
+   * which is exactly the contrast the client asked for (Cisco azul, Claro rojo,
+   * Telecom violeta visibles). Hover: gentle elevate. */
+  .cw-logo-card.is-paper {
+    background: #FFFFFF;
+    border: 1px solid #E5E1D6;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    color: #475569;
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+  }
+  .cw-logo-card.is-paper:hover {
+    border-color: #00B7C3;
+    box-shadow: 0 6px 24px -8px rgba(0, 31, 63, 0.18);
+    transform: translateY(-2px);
+  }
+  .cw-logo-card.is-paper .cw-logo-img { opacity: 1; }
+
+  /* === Logo cards on DARK MONO bg ===
+   * The image is forced to white (brightness(0) invert(1)) so all logos read
+   * uniformly against the dark gradient. */
+  .cw-logo-card.is-mono {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .cw-logo-card.is-mono:hover {
+    border-color: rgba(0, 255, 255, 0.45);
+    background: rgba(0, 255, 255, 0.06);
+  }
+  .cw-logo-img.is-mono {
+    filter: brightness(0) invert(1) opacity(0.78);
+    transition: filter 0.2s ease, opacity 0.2s ease;
+  }
+  .cw-logo-card.is-mono:hover .cw-logo-img.is-mono {
+    filter: brightness(0) invert(1) opacity(1);
+  }
+</style>

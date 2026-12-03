@@ -1,0 +1,68 @@
+---
+/**
+ * AboutHomeSection — Sección "Sobre Comway" en el HOME (no /nosotros).
+ * Speech corporativo breve + 4 KPIs. Los diferenciadores fueron removidos:
+ * su contenido (llave en mano, stack multi-vendor, IA aplicada) ahora vive
+ * en las cards de la grilla de Servicios (PillarsV2) — evita la
+ * duplicación conceptual que tenía la home.
+ *
+ * Reusa keys 'redesign.about.*' (mismo texto en AR/PY — habla de Comway
+ * como marca regional, sin nombrar países específicos).
+ */
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+import AnimatedBackground from './AnimatedBackground.astro';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+const kpis = [
+  { vKey: 'redesign.about.kpi.years.value',    lKey: 'redesign.about.kpi.years' },
+  { vKey: 'redesign.about.kpi.projects.value', lKey: 'redesign.about.kpi.projects' },
+  { vKey: 'redesign.about.kpi.uptime.value',   lKey: 'redesign.about.kpi.uptime' },
+  { vKey: 'redesign.about.kpi.support.value',  lKey: 'redesign.about.kpi.support' },
+] as const;
+---
+
+<section id="sobre-comway" class="relative overflow-hidden py-26 sm:py-32">
+  <AnimatedBackground variant="section" tint="mixed" orbs />
+  <div class="cw-orb cw-orb-purple cw-orb-3" aria-hidden="true"></div>
+  <div class="absolute inset-0 -z-10" aria-hidden="true"
+       style="background: linear-gradient(180deg, transparent 0%, rgba(0,21,43,0.5) 100%);"></div>
+
+  <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="cw-reveal">
+      <div class="cw-glass mx-auto max-w-4xl rounded-2xl p-6 sm:p-10">
+        <span class="cw-chip">{t('redesign.about.chip')}</span>
+        <h2 class="cw-h2-section mt-4">{t('redesign.about.heading')}</h2>
+        <p class="mt-5 text-xl font-medium leading-relaxed cw-muted" style="text-wrap: balance;">{t('redesign.about.lead')}</p>
+        <p class="mt-4 text-base leading-relaxed cw-muted" style="text-wrap: pretty;">{t('redesign.about.body')}</p>
+
+        <dl class="mt-10 grid grid-cols-2 gap-5 sm:grid-cols-4">
+          {kpis.map((k) => (
+            <div class="cw-kpi">
+              <dd class="cw-kpi-value">
+                {t(k.vKey as any)}
+              </dd>
+              <dt class="mt-1.5 text-xs uppercase tracking-wider cw-muted">{t(k.lKey as any)}</dt>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cw-kpi-value {
+    font-family: var(--font-heading);
+    font-size: clamp(2.25rem, 5vw, 3.75rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(135deg, #FFFFFF 0%, #00FFFF 60%, #1E90FF 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+</style>

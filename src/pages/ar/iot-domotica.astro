@@ -1,0 +1,221 @@
+---
+/**
+ * Landing SEO nacional: IoT y Domótica Argentina.
+ */
+import CountryLayout from '../../layouts/CountryLayout.astro';
+import { COMPANIES } from '../../i18n/companies';
+
+const company = COMPANIES.ar;
+
+const title = 'IoT y Domótica para empresas y hogares · Casa inteligente llave en mano';
+const description =
+  'IoT y domótica para empresas y hogares en Argentina: iluminación inteligente, climatización, cortinas, riego, seguridad integrada y control por voz. Instalación llave en mano con Control4, Fibaro, Shelly, Home Assistant, Loxone, Sonos y Lutron.';
+
+const keywords = [
+  'iot domotica Argentina',
+  'domotica para empresas y hogares',
+  'hogar inteligente Argentina',
+  'smart home Argentina',
+  'iluminación inteligente',
+  'Control4 Argentina',
+  'Home Assistant Argentina',
+  'Loxone Argentina',
+  'Shelly Argentina',
+  'automatizacion hogar inteligente',
+];
+
+const faqs = [
+  {
+    question: '¿Cuánto cuesta domotizar una casa o empresa?',
+    answer:
+      'Depende del alcance. Un pack básico (iluminación + cortinas del living + termostato) arranca en USD 1.500. Una casa completa de 200 m² con iluminación, climatización, cortinas, riego, seguridad y multi-room audio ronda entre USD 8.000 y USD 25.000 según equipamiento. Para empresas cotizamos por proyecto según ambientes y sistemas a integrar.',
+  },
+  {
+    question: '¿Se puede instalar domótica sin romper paredes ni obra?',
+    answer:
+      'Sí. Con dispositivos Shelly, Sonoff Pro, Fibaro y actuadores WiFi/Zigbee se reemplaza el módulo detrás de la llave existente. Hacemos retrofits en casas y oficinas terminadas sin tocar la mampostería. Para obra nueva, recomendamos cableado dedicado tipo Loxone o KNX.',
+  },
+  {
+    question: '¿Qué marcas de domótica instalan?',
+    answer:
+      'Trabajamos con Control4 (alto nivel, integración total), Fibaro (Z-Wave premium), Shelly (WiFi accesible), Home Assistant (open source, máxima personalización), Loxone (cableado profesional), Sonos y Bluesound (audio multi-room) y Lutron (iluminación premium). Elegimos según espacio, presupuesto y estilo de vida.',
+  },
+  {
+    question: '¿Puedo controlar todo con la voz o desde una app?',
+    answer:
+      'Sí. Integramos Alexa, Google Home y Apple HomeKit. También panel táctil dedicado (iPad empotrado o Control4 Neeo), app móvil y escenarios automáticos por horario, geolocalización o sensores. Podés estar de viaje, abrir la app y prender aire, luces y calefacción de tu casa.',
+  },
+  {
+    question: '¿Ofrecen mantenimiento y soporte después de la instalación?',
+    answer:
+      'Sí. Plan de mantenimiento con soporte remoto vía VPN, actualizaciones de firmware, backup de configuración y visitas trimestrales opcionales. Nuestro equipo técnico responde en el día ante cualquier problema.',
+  },
+  {
+    question: '¿Domotizan también quintas, cabañas, edificios o empresas?',
+    answer:
+      'Sí. Tenemos experiencia en quintas y cabañas, consorcios de edificios y oficinas corporativas. Diseñamos según cada caso: WiFi robusto para casas grandes, red mesh para quintas, controles de acceso comunes para edificios y automatización de iluminación, climatización y salas de reunión para empresas.',
+  },
+];
+---
+
+<CountryLayout
+  country="ar"
+  title={title}
+  description={description}
+  keywords={keywords}
+  faqs={faqs}
+  ogImage="/og/domotica-salta.jpg"
+>
+  <section class="relative overflow-hidden">
+    <div class="absolute inset-0 -z-10" aria-hidden="true"
+         style="background: linear-gradient(135deg, #00081A 0%, #001F3F 60%, #00152B 100%);"></div>
+    <div class="absolute inset-0 -z-10 opacity-30" aria-hidden="true"
+         style="background:
+           radial-gradient(ellipse at 20% 25%, rgba(30,144,255,0.32), transparent 60%),
+           radial-gradient(ellipse at 80% 65%, rgba(0,255,255,0.22), transparent 60%);"></div>
+
+    <div class="mx-auto max-w-5xl px-4 py-24 sm:px-6 sm:py-28 lg:px-8 lg:py-32">
+      <span class="cw-chip">
+        <span class="inline-block h-1.5 w-1.5 rounded-full" style="background:#00FFFF;box-shadow:0 0 8px #00FFFF;"></span>
+        SERVICIO NACIONAL · ARGENTINA
+      </span>
+      <nav aria-label="Breadcrumb" class="mt-4 text-sm cw-muted">
+        <a href="/ar/">Inicio</a> · <a href="/ar/servicios/hogar">Servicios hogar</a> · <span>IoT y Domótica</span>
+      </nav>
+      <h1 class="cw-bigh1 mt-6">IoT y Domótica para empresas y hogares — instalación llave en mano</h1>
+      <p class="mt-6 max-w-3xl text-lg leading-relaxed sm:text-xl cw-muted" style="text-wrap: pretty;">
+        Iluminación, climatización, cortinas, riego, audio multi-room y seguridad integrada. Diseño,
+        instalación y soporte de IoT y domótica con marcas premium y open source, según el
+        presupuesto de tu proyecto.
+      </p>
+      <div class="mt-10 flex flex-wrap gap-4">
+        <a href="/ar/contacto?ref=iot-domotica" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-primary">
+          Diseñá tu casa inteligente
+          <svg class="ml-2 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+        <a href={`https://wa.me/${company.salesWhatsapp}?text=Hola%20Comway%2C%20quiero%20domotizar%20mi%20casa%20en%20Argentina`} target="_blank" rel="noopener" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-secondary">
+          WhatsApp directo
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-20 sm:py-24" style="background: linear-gradient(180deg, #00081A 0%, #001025 100%);">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 prose-cw">
+      <h2 class="cw-h2">Domótica seria, sin gadgets sueltos</h2>
+      <p>
+        La domótica bien hecha no es "conectar el enchufe smart a Alexa". Es diseñar un sistema
+        integrado donde las luces se atenúan con la puesta de sol, el aire arranca cuando
+        detecta que salís del trabajo, las cortinas bajan cuando la temperatura supera
+        los 32 °C y todo suena en Sonos según la habitación en la que estés. Todo eso con failover
+        local — que no dependa de la nube de otro país.
+      </p>
+      <p>
+        Comway diseña e instala <strong>IoT y domótica</strong> para hogares y empresas de Argentina
+        combinando marcas premium (Control4, Fibaro, Loxone, Lutron) con soluciones más flexibles y
+        open source (Home Assistant, Shelly, Zigbee2MQTT). Tu casa u oficina queda con un sistema
+        documentado, mantenible y ampliable en el tiempo.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Servicios de IoT y domótica que ofrecemos</h2>
+      <ul class="cw-list">
+        <li><strong>Iluminación inteligente:</strong> dimmers, RGB, escenas, atenuación circadiana, integración con Lutron / Philips Hue / Shelly Dimmer.</li>
+        <li><strong>Climatización:</strong> termostatos inteligentes (ecobee, tado°, Netatmo), control de splits vía IR/Broadlink, zonas por ambiente.</li>
+        <li><strong>Cortinas y persianas motorizadas:</strong> Somfy, Nice, motores Zigbee. Control por horario, sol, viento.</li>
+        <li><strong>Riego automático de jardín:</strong> Rachio, Hunter Hydrawise, sensores de humedad de suelo. Ideal para quintas y espacios verdes.</li>
+        <li><strong>Seguridad integrada:</strong> alarma con app, sensores de apertura/movimiento, integración con cámaras, notificaciones inteligentes.</li>
+        <li><strong>IoT empresarial:</strong> sensores ambientales, medición de energía, control de equipos, integración SCADA/ERP y dashboards en tiempo real.</li>
+        <li><strong>Audio multi-room:</strong> Sonos, Bluesound, Denon HEOS. Zonas independientes con sincronización opcional.</li>
+        <li><strong>Control por voz y app:</strong> Alexa, Google Home, Apple HomeKit, Home Assistant Companion.</li>
+        <li><strong>Escenarios personalizados:</strong> "buenos días", "salida vacaciones", "cine", "recibir invitados".</li>
+      </ul>
+
+      <h2 class="cw-h2 mt-12">Casos de uso</h2>
+      <h3 class="cw-h3">Casa familiar de dos plantas</h3>
+      <p>
+        Domótica completa con iluminación KNX, climatización zonificada por 4 splits, cortinas
+        motorizadas en living y dormitorio principal, Sonos en 3 zonas y panel Control4 empotrado
+        en cocina. Consumo eléctrico bajó 22% en el primer año post-instalación.
+      </p>
+      <h3 class="cw-h3">Quinta de fin de semana</h3>
+      <p>
+        Sistema Home Assistant con riego automático, iluminación exterior sensor-crepuscular, control
+        de pileta y jacuzzi, cámaras Hikvision integradas y notificación al celular ante detección
+        de personas fuera de horario.
+      </p>
+      <h3 class="cw-h3">Departamento premium</h3>
+      <p>
+        Domótica minimalista con Shelly y Home Assistant, retrofit sin obra, escenarios de despertar
+        con Philips Hue y control por voz. Instalación en 3 días sin molestar al cliente.
+      </p>
+      <h3 class="cw-h3">Cabaña de fin de semana</h3>
+      <p>
+        Control remoto desde cualquier lugar: prender caldera y calefacción una hora antes de llegar,
+        cámaras exteriores con visión nocturna, sensor de fuga de agua y notificación de accesos.
+      </p>
+      <h3 class="cw-h3">Oficina corporativa inteligente</h3>
+      <p>
+        Automatización de iluminación por ocupación, climatización por horario laboral, sensores de
+        calidad de aire, control de acceso integrado y medición de consumo energético por sector,
+        con reportes para facility management.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Marcas con las que trabajamos</h2>
+      <p>
+        <strong>Premium:</strong> Control4, Loxone, Lutron, Fibaro, Savant.<br>
+        <strong>Accesible / flexible:</strong> Shelly, Sonoff Pro, Aqara, IKEA Tradfri.<br>
+        <strong>Open source:</strong> Home Assistant, Zigbee2MQTT, Node-RED, ESPHome.<br>
+        <strong>Audio:</strong> Sonos, Bluesound, Denon HEOS.<br>
+        <strong>Cortinas:</strong> Somfy, Nice.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Cómo trabajamos</h2>
+      <p>
+        1) Reunión en tu casa u oficina para entender uso real. 2) Propuesta con alcance, marcas y
+        presupuesto. 3) Instalación por técnicos propios. 4) Configuración de escenarios y capacitación
+        a la familia o al equipo. 5) Soporte remoto y mantenimiento continuo.
+      </p>
+
+      <p>
+        Muchos clientes combinan domótica con <a href="/ar/redes-empresariales">redes empresariales</a>
+        y <a href="/ar/internet-dedicado">Internet Dedicado</a> para una infraestructura
+        tecnológica completa.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Preguntas frecuentes</h2>
+      {faqs.map((f) => (
+        <details class="cw-faq">
+          <summary>{f.question}</summary>
+          <p>{f.answer}</p>
+        </details>
+      ))}
+
+      <div class="mt-16 rounded-2xl p-8 sm:p-10" style="background: linear-gradient(135deg, rgba(30,144,255,0.18), rgba(0,255,255,0.10)); border: 1px solid rgba(0,255,255,0.30);">
+        <h2 class="cw-h2" style="margin-top:0;">Domotizá tu casa u oficina</h2>
+        <p>
+          Visita técnica y propuesta a medida para tu proyecto.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-4">
+          <a href="/ar/contacto?ref=iot-domotica" class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-primary">Pedir propuesta</a>
+          <a href={`tel:+${company.salesWhatsapp}`} class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-secondary">Llamar {company.salesPhone}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .cw-bigh1 { font-size: clamp(2.25rem, 5vw, 4rem); font-weight: 800; line-height: 1.06; letter-spacing: -0.025em; text-wrap: balance; background: linear-gradient(135deg, #FFFFFF 0%, #00FFFF 60%, #1E90FF 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .cw-h2 { font-size: clamp(1.6rem, 3vw, 2.25rem); font-weight: 800; letter-spacing: -0.02em; margin-top: 2.5rem; margin-bottom: 1rem; }
+    .cw-h3 { font-size: 1.25rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.5rem; color: var(--color-accent-cyan, #00FFFF); }
+    .prose-cw p { line-height: 1.75; margin: 0.75rem 0; color: rgba(230, 240, 255, 0.85); text-wrap: pretty; }
+    .prose-cw strong { color: #FFFFFF; }
+    .prose-cw a { color: #00FFFF; text-decoration: underline; }
+    .cw-list { margin: 1rem 0; padding-left: 1.25rem; line-height: 1.85; color: rgba(230,240,255,0.85); }
+    .cw-list li { margin: 0.4rem 0; list-style: disc; }
+    .cw-faq { margin: 0.75rem 0; padding: 1rem 1.25rem; border-radius: 12px; border: 1px solid rgba(0,255,255,0.18); background: linear-gradient(135deg, rgba(0,42,85,0.45), rgba(0,21,43,0.45)); }
+    .cw-faq summary { cursor: pointer; font-weight: 600; color: #FFFFFF; list-style: none; }
+    .cw-faq summary::-webkit-details-marker { display: none; }
+    .cw-faq[open] summary { color: var(--color-accent-cyan, #00FFFF); }
+    .cw-faq p { margin-top: 0.75rem; line-height: 1.7; color: rgba(230,240,255,0.82); }
+  </style>
+</CountryLayout>

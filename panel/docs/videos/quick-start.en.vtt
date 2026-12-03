@@ -1,0 +1,30 @@
+WEBVTT
+
+NOTE Reteia tutorial: quick-start (EN)
+
+00:00:00.000 --> 00:00:04.001
+Welcome. In this video you will publish your first post with Reteia, from start to finish.
+
+00:00:04.001 --> 00:00:08.003
+Go to /admin/login with your username, password and security code.
+
+00:00:08.003 --> 00:00:13.004
+Once inside, you will see the main dashboard with the whole system status.
+
+00:00:13.004 --> 00:00:17.004
+Go to Generate and write a topic for your post.
+
+00:00:17.004 --> 00:01:24.562
+Click Generate and wait: the AI writes the content. Then save it as a draft.
+
+00:01:24.562 --> 00:01:29.564
+Open the first draft to review it.
+
+00:01:29.564 --> 00:01:33.565
+If you like it, approve it for publishing.
+
+00:01:33.565 --> 00:01:38.567
+Schedule it: pick date, time and the Bluesky account, and confirm.
+
+00:01:38.567 --> 00:01:44.569
+Done: your post is scheduled. You can see it in Publications.

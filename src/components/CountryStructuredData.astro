@@ -1,0 +1,102 @@
+---
+/**
+ * CountryStructuredData.astro
+ *
+ * Schema.org JSON-LD por país. Cada Organization es INDEPENDIENTE: no se
+ * usa parentOrganization ni subOrganization cruzando entidades, para
+ * mantener la separación legal/fiscal AR ↔ PY ante AFIP/SET.
+ *
+ * Uso:
+ *   <CountryStructuredData country="ar" />
+ *   <CountryStructuredData country="py" />
+ *
+ * Si no se pasa `country`, se intenta inferir desde la URL.
+ */
+import { COMPANIES, getCountryFromUrl, type CountryCode } from '../i18n/companies';
+
+interface Props {
+  country?: CountryCode;
+}
+
+const { country: countryProp } = Astro.props;
+const country = countryProp ?? getCountryFromUrl(Astro.url);
+const company = country ? COMPANIES[country] : null;
+
+const SITE_AR = 'https://comway.com.ar';
+const SITE_PY = 'https://comway.com.py';
+const site = country === 'py' ? SITE_PY : SITE_AR;
+
+// Address strict-mode: solo si tenemos datos reales (no placeholders).
+const isPlaceholder = (s: string) => s.startsWith('[') && s.endsWith(']');
+
+let postalAddress: Record<string, string> | null = null;
+if (company && country === 'ar') {
+  postalAddress = {
+    '@type': 'PostalAddress',
+    streetAddress: 'Av. de los Incas 04',
+    addressLocality: 'Bº Grand Bourg, Salta',
+    addressRegion: 'Salta',
+    postalCode: '4400',
+    addressCountry: 'AR',
+  };
+} else if (company && country === 'py' && !isPlaceholder(company.address)) {
+  postalAddress = {
+    '@type': 'PostalAddress',
+    streetAddress: company.address,
+    addressCountry: 'PY',
+  };
+}
+
+const organization = company
+  ? {
+      '@context': 'https://schema.org',
+      // Comway PY no tiene licencia ISP: InternetServiceProvider solo para AR.
+      '@type': country === 'py' ? 'Organization' : ['Organization', 'InternetServiceProvider'],
+      '@id': `${site}/#organization-${country}`,
+      name: company.legalName,
+      url: site,
+      logo: `${site}/brand/logo-azul.webp`,
+      email: company.email,
+      // Teléfono principal del schema = línea de VENTAS (cotizaciones/comercial).
+      telephone: company.salesPhone.replace(/\s+/g, ''),
+      ...(postalAddress ? { address: postalAddress } : {}),
+      areaServed: [
+        {
+          '@type': 'Country',
+          name: company.countryName,
+        },
+      ],
+      vatID: isPlaceholder(company.taxId.number) ? undefined : company.taxId.number,
+      knowsLanguage: ['es', country === 'py' ? 'es-PY' : 'es-AR'],
+      // Perfiles sociales publicados en Header/Footer (reales, verificados).
+      sameAs: [
+        'https://www.linkedin.com/company/comway-s-r-l',
+        'https://www.instagram.com/comwaylatam/',
+        `https://wa.me/${company.salesWhatsapp}`,
+        `https://wa.me/${company.whatsapp}`,
+      ],
+      contactPoint: [
+        {
+          '@type': 'ContactPoint',
+          contactType: 'sales',
+          telephone: company.salesPhone.replace(/\s+/g, ''),
+          email: company.email,
+          areaServed: (country as string).toUpperCase(),
+          availableLanguage: ['Spanish'],
+        },
+        {
+          '@type': 'ContactPoint',
+          contactType: 'customer support',
+          telephone: company.phone.replace(/\s+/g, ''),
+          email: company.email,
+          areaServed: (country as string).toUpperCase(),
+          availableLanguage: ['Spanish'],
+        },
+      ],
+    }
+  : null;
+---
+
+{organization && (
+  <script type="application/ld+json" set:html={JSON.stringify(organization)} />
+)}

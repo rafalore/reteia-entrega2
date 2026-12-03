@@ -1,0 +1,30 @@
+---
+import CountryLayout from '../../../layouts/CountryLayout.astro';
+import ContactForm from '../../../components/ContactForm.astro';
+import { useTranslations } from '../../../i18n/utils';
+import { COMPANIES } from '../../../i18n/companies';
+const t = useTranslations('zh');
+const c = COMPANIES.ar;
+---
+<CountryLayout country="ar" title={t('contact.title') + ' — Comway SRL'} description="联系 Comway SRL：填写表单，我们的团队将尽快回复。也可通过邮箱、电话或 WhatsApp 直接联系我们——办公室位于阿根廷萨尔塔，可预约上门技术咨询，讨论您的连接、安防或自动化项目需求，获取专业方案与报价。无论咨询、报修还是合作洽谈，我们都期待与您沟通，始终期待为您服务。">
+  <section class="relative overflow-hidden">
+    <div class="absolute inset-0 -z-10" aria-hidden="true"
+         style="background:
+           radial-gradient(circle at 70% 30%, rgba(0,255,255,0.10), transparent 55%),
+           linear-gradient(135deg, #001F3F 0%, #00152B 100%);">
+    </div>
+    <div class="absolute inset-0 -z-10 cw-grid-bg opacity-30" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-3xl px-4 py-20 sm:px-6 sm:py-24 lg:px-8">
+      <span class="cw-chip">{t('contact.title')} — Argentina</span>
+      <h1 class="mt-4 text-4xl font-bold sm:text-5xl">{t('contact.title')}</h1>
+      <p class="mt-4 text-lg leading-relaxed cw-muted">{t('contact.intro')}</p>
+      <div class="mt-10 grid gap-3 text-sm cw-muted">
+        <p>📧 <a href={`mailto:${c.email}`} class="hover:underline" style="color:var(--color-accent-cyan);">{c.email}</a></p>
+        <p>☎️ {t('phones.sales')}: <a href={`tel:+${c.salesWhatsapp}`} class="hover:underline" style="color:var(--color-accent-cyan);">{c.salesPhone}</a> · <a href={`https://wa.me/${c.salesWhatsapp}`} target="_blank" rel="noopener" class="hover:underline" style="color:var(--color-accent-cyan);">{t('phones.whatsapp')}</a></p>
+        <p>🛠️ {t('phones.support')}: <a href={`tel:+${c.whatsapp}`} class="hover:underline" style="color:var(--color-accent-cyan);">{c.phone}</a> · <a href={`https://wa.me/${c.whatsapp}`} target="_blank" rel="noopener" class="hover:underline" style="color:var(--color-accent-cyan);">{t('phones.whatsapp')}</a></p>
+        <p>📍 {c.address}</p>
+      </div>
+      <div class="mt-10"><ContactForm /></div>
+    </div>
+  </section>
+</CountryLayout>

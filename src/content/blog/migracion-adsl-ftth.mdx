@@ -1,0 +1,160 @@
+---
+title: "Migración de ADSL a FTTH: qué cambia y qué hay que tener en cuenta"
+description: "Diferencias técnicas reales entre ADSL y FTTH (GPON, XGS-PON), qué esperar en velocidad, latencia y estabilidad, y los puntos que se suelen pasar por alto al migrar."
+slug: "migracion-adsl-ftth"
+pubDate: 2026-05-04
+updatedDate: 2026-05-04
+author: "Equipo Comway"
+category: "internet-dedicado"
+country: "ar"
+tags: ["ftth", "gpon", "adsl", "migracion", "fibra"]
+heroImage: "/blog/migracion-adsl-ftth-hero.webp"
+heroAlt: "Comparación visual entre cable de cobre telefónico y cable de fibra óptica monomodo"
+draft: false
+sources:
+  - title: "ITU-T G.984 — GPON"
+    url: "https://en.wikipedia.org/wiki/G.984"
+  - title: "Wikipedia — Asymmetric digital subscriber line (ADSL)"
+    url: "https://en.wikipedia.org/wiki/Asymmetric_digital_subscriber_line"
+  - title: "Wikipedia — Fiber to the x (FTTx)"
+    url: "https://en.wikipedia.org/wiki/Fiber_to_the_x"
+  - title: "Wikipedia — Optical fiber cable"
+    url: "https://en.wikipedia.org/wiki/Optical_fiber_cable"
+---
+
+# Migración de ADSL a FTTH: qué cambia y qué hay que tener en cuenta
+
+ADSL ya está en su salida natural en Argentina y la región. Los carriers grandes están cerrando centrales de cobre, y muchas empresas que sostuvieron ADSL durante años porque "andaba bien" se enfrentan al cambio. Más allá de la velocidad, hay diferencias técnicas y operativas que conviene conocer antes de programar la migración.
+
+## Qué tiene ADSL y qué tiene FTTH
+
+### ADSL (cobre)
+
+ADSL —*Asymmetric Digital Subscriber Line*— transmite datos sobre el par de cobre del teléfono usando frecuencias por encima de la banda de voz. Es asimétrico (más bajada que subida) y la velocidad **depende fuertemente de la distancia** a la central telefónica.
+
+Datos típicos según Wikipedia ([fuente](https://en.wikipedia.org/wiki/Asymmetric_digital_subscriber_line)):
+
+- **ADSL** original: hasta 8 Mbps down / 1 Mbps up (a 2 km máximo).
+- **ADSL2+**: hasta 24 Mbps down / 3.5 Mbps up.
+- A más de 5 km de la central, las velocidades caen a la mitad o menos.
+- Sensibilidad a la calidad del cobre: humedad, empalmes mal hechos, distancia.
+
+### FTTH (fibra)
+
+FTTH —*Fiber To The Home*— lleva fibra óptica directamente al edificio. La tecnología más extendida en Argentina es **GPON** (ITU-T G.984). Sus parámetros base ([fuente](https://en.wikipedia.org/wiki/G.984)):
+
+- **Downstream**: hasta 2.4 Gbps compartidos por la rama PON.
+- **Upstream**: hasta 1.2 Gbps compartidos.
+- **Split ratio**: hasta 128 ONTs por hilo de fibra.
+- **Alcance**: hasta 60 km físicos (clase D).
+- **Wavelengths**: 1490 nm downstream, 1310 nm upstream.
+- **Encriptación**: AES.
+
+XGS-PON, el siguiente paso, lleva ambos sentidos a 10 Gbps simétricos sobre la misma planta de fibra agregando wavelengths nuevos. Muchos carriers ya están migrando OLTs a XGS-PON sin cambiar la fibra del cliente.
+
+## Diferencias prácticas (no marketing)
+
+### Velocidad y simetría
+
+Lo más obvio: un FTTH residencial argentino típico ofrece 300/300 a 1000/1000 Mbps. ADSL2+ máximo era 24/3.5. **No es solo más rápido**: el upload simétrico habilita casos de uso que ADSL no soportaba (videollamadas grupales, backups en la nube, VPN, hosting).
+
+### Latencia
+
+ADSL agrega típicamente **20-30 ms** de latencia por la modulación DMT y el manejo de errores; FTTH es **2-5 ms** al primer hop. Para VoIP, gaming y apps interactivas, esa diferencia se nota.
+
+### Estabilidad eléctrica
+
+ADSL viaja sobre cobre, que es susceptible a:
+
+- **Tormentas eléctricas** (surges por inducción)
+- **Humedad** en empalmes
+- **Crosstalk** entre pares cercanos
+- **Degradación lenta** (un par puede sincronizar a velocidad menor con los años)
+
+La fibra es **inmune al ruido eléctrico** porque la señal es óptica. Wikipedia describe que las fibras single-mode tienen atenuación típica de **0.35 dB/km a 1310 nm y 0.25 dB/km a 1550 nm** ([fuente](https://en.wikipedia.org/wiki/Optical_fiber_cable)) —cifras estables y predecibles.
+
+### Sensibilidad al daño físico
+
+La fibra es más frágil ante **dobleces, mordeduras de roedores y tirones**. Un cable FTTH mal instalado se rompe más fácil que un par telefónico. Un buen tendido respeta el radio de curvatura mínimo (típicamente 30 mm para fibra dropfiber) y usa cajas de empalme protegidas.
+
+## Qué cambia operativamente
+
+### Equipamiento del cliente
+
+ADSL → módem ADSL + router (a veces todo en uno).
+
+FTTH → **ONT** (*Optical Network Terminal*, lo que el carrier instala) + router propio o el del carrier.
+
+La ONT entrega una boca Ethernet (a veces dos). Lo que viene después —Wi-Fi, conmutación, firewall— sigue siendo del cliente. **El router que servía con 24 Mbps puede ser cuello de botella con 1 Gbps.**
+
+### Alimentación y respaldo
+
+El par telefónico de ADSL traía **alimentación de 48 V** desde la central. Si se cortaba la luz local, el teléfono funcionaba (en su forma analógica). FTTH **no alimenta nada**: la ONT necesita 220 V local. Si se va la luz, se cae internet y se cae la VoIP que esté sobre él.
+
+Recomendación mínima: **UPS para ONT + router** (50-100 W, una UPS chica de 1 kVA aguanta varias horas).
+
+### Número telefónico fijo
+
+En ADSL, el teléfono era analógico paralelo. En FTTH, si se conserva número fijo, se entrega como VoIP sobre el mismo enlace (típicamente con una boca FXS en la ONT). Cualquier corte de internet **deja sin línea fija**. Para un comercio que dependa del teléfono, esto importa.
+
+### IP pública
+
+Bandera de atención: muchos planes FTTH residenciales en Argentina vienen con **CGNAT** —IP pública compartida entre clientes. Si en ADSL tenías IP fija para conectar VPN o cámaras, **revisá** si el FTTH te la mantiene. A veces requiere un plan empresarial o un adicional.
+
+## Caso real (números reales, datos del cliente anonimizados)
+
+Empresa de servicios profesionales en zona norte de Salta, 12 empleados, central VoIP con 8 internos.
+
+**Antes (ADSL2+, 8/1 Mbps real)**:
+- Speedtest sostenido: 6.8 / 0.7 Mbps
+- Ping a 8.8.8.8: 38 ms con jitter 12 ms
+- Llamadas VoIP simultáneas: 2 con calidad aceptable, 3 ya degradaba.
+- Backup nube: imposible (subida saturada).
+- IP fija: sí (incluida en plan empresa).
+
+**Después (FTTH 300/300 Mbps con SLA)**:
+- Speedtest sostenido: 295 / 290 Mbps
+- Ping a 8.8.8.8: 8 ms con jitter 1.5 ms
+- Llamadas VoIP simultáneas: 8 sin degradación medible.
+- Backup nube: corrida nocturna de 35 GB completa en menos de 20 minutos.
+- IP fija: sí (mantenida).
+
+El cambio de costo fue marginal: el plan FTTH empresa rondaba el costo del ADSL empresa pre-existente.
+
+## Checklist para una migración ordenada
+
+Antes de aceptar el corte:
+
+1. **Confirmar fecha** y horario del cambio, idealmente fuera de horario crítico.
+2. Pedir que el carrier **mantenga el ADSL operativo** durante 7-15 días en paralelo, hasta validar que el FTTH funciona estable.
+3. Confirmar **IP fija** (si la necesitás) en el plan FTTH y avisar a quien sea (banco, ERP, monitoreo) si cambia.
+4. Verificar que el **router actual sostenga el ancho** del nuevo plan; si no, presupuestar uno nuevo.
+5. Configurar **UPS para ONT + router** (mínimo 30 minutos de autonomía).
+6. **Documentar** la migración del número telefónico si va por VoIP de la ONT, y testear llamadas entrantes y salientes.
+7. **Validar VPN** y túneles si los había sobre la IP del ADSL.
+8. Tomar **mediciones baseline** (Speedtest, ping, MTR) el primer día con FTTH para tener referencia.
+
+## Errores frecuentes
+
+### "Como tengo fibra, no necesito SLA"
+
+La tecnología no es el contrato. Un FTTH residencial sigue siendo best-effort. Si la operación es crítica, contratá plan empresa con SLA, aunque la fibra física sea la misma.
+
+### "Voy a usar el router que vino con la ONT"
+
+Los routers entregados con la ONT son básicos. Para una empresa, conviene una ONT en modo bridge entregando IP al router propio (MikroTik, Fortinet, etc.) que maneje VPN, firewall y QoS.
+
+### "Si se cae la luz, igual tengo internet"
+
+No. Si no hay UPS, no hay internet ni teléfono mientras dure el corte.
+
+## Conclusión
+
+Migrar de ADSL a FTTH es una mejora rotunda en velocidad, simetría, latencia y estabilidad. Pero **la fibra no soluciona sola los temas de SLA, IP fija, alimentación y dimensionamiento del router** —y esos son los que hacen la diferencia entre una migración limpia y una migración traumática. Planificada con criterio, tarda 2 a 4 horas de corte programado y queda andando por años.
+
+## Fuentes y referencias
+
+- [Wikipedia — G.984 (GPON)](https://en.wikipedia.org/wiki/G.984)
+- [Wikipedia — Asymmetric digital subscriber line](https://en.wikipedia.org/wiki/Asymmetric_digital_subscriber_line)
+- [Wikipedia — Fiber to the x (FTTx)](https://en.wikipedia.org/wiki/Fiber_to_the_x)
+- [Wikipedia — Optical fiber cable](https://en.wikipedia.org/wiki/Optical_fiber_cable)

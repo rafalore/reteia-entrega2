@@ -1,0 +1,211 @@
+---
+/**
+ * /portal — Login del customer portal (DEMO).
+ *
+ * NO hay auth real. El form redirige a /portal/dashboard al hacer submit
+ * (preserva ?lang= si está). Solo es esqueleto visual.
+ */
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import { COMPANIES } from '../../i18n/companies';
+
+const company = COMPANIES.ar;
+---
+
+<PortalLayout title="Portal cliente — Comway" hideSidebar={true}>
+  <div class="cw-portal-login">
+    <div class="cw-portal-login-card">
+      <div class="text-center">
+        <span class="cw-chip" data-login-i18n="chip">Acceso clientes</span>
+        <h1 class="mt-3 text-2xl font-bold sm:text-3xl" data-login-i18n="title">
+          Iniciá sesión en tu portal
+        </h1>
+        <p class="mt-2 text-sm cw-muted" data-login-i18n="lead">
+          Próximamente — versión beta para clientes Comway.
+        </p>
+      </div>
+
+      <form class="mt-7 flex flex-col gap-4" data-portal-loginform novalidate>
+        <label class="cw-portal-field">
+          <span class="cw-portal-label" data-login-i18n="email.label">Email</span>
+          <input
+            type="email"
+            name="email"
+            autocomplete="email"
+            required
+            placeholder="cliente@empresa.com"
+            class="cw-portal-input"
+          />
+        </label>
+        <label class="cw-portal-field">
+          <span class="cw-portal-label" data-login-i18n="password.label">Contraseña</span>
+          <input
+            type="password"
+            name="password"
+            autocomplete="current-password"
+            required
+            placeholder="••••••••"
+            class="cw-portal-input"
+          />
+        </label>
+
+        <div class="flex items-center justify-between text-xs">
+          <label class="flex items-center gap-2 cw-muted">
+            <input type="checkbox" name="remember" />
+            <span data-login-i18n="remember">Recordarme</span>
+          </label>
+          <a href="mailto:info@comway.com.ar" class="cw-cta-link" data-login-i18n="forgot">
+            ¿Olvidaste la contraseña?
+          </a>
+        </div>
+
+        <button type="submit" class="cw-cta-primary cw-portal-submit" data-login-i18n="submit">
+          Entrar al portal
+        </button>
+
+        <p class="text-center text-xs cw-muted" data-login-i18n="note">
+          Demo no funcional — al enviar verás el dashboard con datos de ejemplo.
+        </p>
+      </form>
+
+      <div class="cw-portal-divider" role="separator">
+        <span data-login-i18n="or">o</span>
+      </div>
+
+      <a href={`https://wa.me/${company.whatsapp}?text=Hola%20Comway%2C%20quiero%20acceso%20al%20portal`} target="_blank" rel="noopener" class="cw-portal-wa-cta" data-login-i18n="wa">
+        Pedir acceso por WhatsApp
+      </a>
+    </div>
+  </div>
+
+  <style>
+    .cw-portal-login {
+      max-width: 440px;
+      margin: 3rem auto 0;
+      padding: 0 1rem;
+    }
+    .cw-portal-login-card {
+      padding: 2rem 1.75rem;
+      border-radius: 14px;
+      border: 1px solid rgba(0,255,255,0.18);
+      background: linear-gradient(180deg, rgba(0,42,85,0.5) 0%, rgba(0,21,43,0.65) 100%);
+      box-shadow: 0 18px 50px -12px rgba(0,8,26,0.6);
+    }
+    .cw-portal-field { display: flex; flex-direction: column; gap: 0.35rem; }
+    .cw-portal-label {
+      font-size: 0.78rem; font-weight: 600;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .cw-portal-input {
+      padding: 0.7rem 0.85rem;
+      border-radius: 8px;
+      background: rgba(0,8,26,0.6);
+      border: 1px solid rgba(0,255,255,0.18);
+      color: #fff;
+      font-size: 0.95rem;
+      transition: border-color 0.18s, box-shadow 0.18s;
+    }
+    .cw-portal-input:focus {
+      outline: none;
+      border-color: var(--color-accent-cyan);
+      box-shadow: 0 0 0 1px var(--color-accent-cyan), 0 0 16px -4px rgba(0,255,255,0.5);
+    }
+    .cw-portal-submit {
+      padding: 0.85rem 1rem;
+      font-size: 0.95rem;
+      border-radius: 8px;
+    }
+
+    .cw-portal-divider {
+      position: relative;
+      margin: 1.5rem 0 1rem;
+      text-align: center;
+      color: var(--color-text-dim);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .cw-portal-divider::before,
+    .cw-portal-divider::after {
+      content: '';
+      position: absolute; top: 50%;
+      width: calc(50% - 1.5rem); height: 1px;
+      background: rgba(0,255,255,0.16);
+    }
+    .cw-portal-divider::before { left: 0; }
+    .cw-portal-divider::after { right: 0; }
+
+    .cw-portal-wa-cta {
+      display: block; text-align: center;
+      padding: 0.7rem 1rem;
+      border-radius: 8px;
+      background: rgba(37,211,102,0.12);
+      border: 1px solid rgba(37,211,102,0.3);
+      color: #4ade80;
+      font-weight: 600;
+      transition: background 0.18s;
+    }
+    .cw-portal-wa-cta:hover { background: rgba(37,211,102,0.22); }
+  </style>
+
+  <script is:inline>
+    const LOGIN_I18N = {
+      es: {
+        'chip': 'Acceso clientes',
+        'title': 'Iniciá sesión en tu portal',
+        'lead': 'Próximamente — versión beta para clientes Comway.',
+        'email.label': 'Email',
+        'password.label': 'Contraseña',
+        'remember': 'Recordarme',
+        'forgot': '¿Olvidaste la contraseña?',
+        'submit': 'Entrar al portal',
+        'note': 'Demo no funcional — al enviar verás el dashboard con datos de ejemplo.',
+        'or': 'o',
+        'wa': 'Pedir acceso por WhatsApp',
+      },
+      en: {
+        'chip': 'Customer access',
+        'title': 'Sign in to your portal',
+        'lead': 'Coming soon — beta version for Comway customers.',
+        'email.label': 'Email',
+        'password.label': 'Password',
+        'remember': 'Remember me',
+        'forgot': 'Forgot your password?',
+        'submit': 'Enter portal',
+        'note': 'Non-functional demo — submitting shows a sample dashboard.',
+        'or': 'or',
+        'wa': 'Request access via WhatsApp',
+      },
+    };
+    const loginGetLang = () => {
+      try {
+        const u = new URL(window.location.href);
+        const q = u.searchParams.get('lang');
+        if (q === 'en' || q === 'es') return q;
+      } catch (e) {}
+      return 'es';
+    };
+    const applyLoginI18n = () => {
+      const lang = loginGetLang();
+      const dict = LOGIN_I18N[lang];
+      document.querySelectorAll('[data-login-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-login-i18n');
+        if (key && dict[key]) el.textContent = dict[key];
+      });
+    };
+    applyLoginI18n();
+    document.addEventListener('astro:page-load', applyLoginI18n);
+
+    // Form: redirige a /portal/dashboard preservando ?lang=
+    const form = document.querySelector('[data-portal-loginform]');
+    if (form) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const lang = loginGetLang();
+        const dest = lang === 'en' ? '/portal/dashboard?lang=en' : '/portal/dashboard';
+        window.location.href = dest;
+      });
+    }
+  </script>
+</PortalLayout>

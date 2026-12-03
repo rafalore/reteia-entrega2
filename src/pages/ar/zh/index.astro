@@ -1,0 +1,27 @@
+---
+import CountryLayout from '../../../layouts/CountryLayout.astro';
+import HeroV2 from '../../../components/HeroV2.astro';
+import PillarsV2 from '../../../components/PillarsV2.astro';
+import AboutHomeSection from '../../../components/AboutHomeSection.astro';
+import InnovationV2 from '../../../components/InnovationV2.astro';
+import PartnersMarquee from '../../../components/PartnersMarquee.astro';
+import BrandsMarquee from '../../../components/BrandsMarquee.astro';
+import CasesSection from '../../../components/CasesSection.astro';
+import FinalCTA from '../../../components/FinalCTA.astro';
+import { useTranslations } from '../../../i18n/utils';
+const t = useTranslations('zh');
+---
+<CountryLayout
+  country="ar"
+  title={t('site.title') + ' — Argentina'}
+  description="Comway 阿根廷：电信、应用 AI 与 IoT 一体化解决方案提供商。我们为企业、工业与政府客户设计、部署并运营关键网络基础设施——光纤骨干、无线链路、专属网络、安防与自动化，覆盖从工程交付到 7×24 全天候运维的完整生命周期，是您可以长期信赖的本地合作伙伴，欢迎联系我们交流项目需求。"
+>
+  <HeroV2 />
+  <PillarsV2 />
+  <AboutHomeSection />
+  <InnovationV2 />
+  <PartnersMarquee />
+  <BrandsMarquee />
+  <CasesSection />
+  <FinalCTA />
+</CountryLayout>

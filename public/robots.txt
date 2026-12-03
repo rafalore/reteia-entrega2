@@ -1,0 +1,48 @@
+# robots.txt — Comway
+
+# Crawlers generales
+User-agent: *
+Allow: /
+Disallow: /404
+Disallow: /500
+Disallow: /legal/
+Disallow: /l1nk_qr
+Disallow: /portal/
+Disallow: /api/
+
+# Crawlers de IA / LLM (consentimiento explícito de indexación y citación)
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: Bytespider
+Allow: /
+
+User-agent: meta-externalagent
+Allow: /
+
+# Sitemap
+Sitemap: https://comway.com.ar/sitemap-index.xml

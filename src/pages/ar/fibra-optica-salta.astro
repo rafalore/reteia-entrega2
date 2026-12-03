@@ -1,0 +1,203 @@
+---
+/**
+ * Landing SEO local: Fibra óptica Salta (instalación / tendidos / FTTH).
+ * Diferenciada de internet-dedicado-salta: esta es INSTALACIÓN, la otra es servicio ISP.
+ */
+import CountryLayout from '../../layouts/CountryLayout.astro';
+import { COMPANIES } from '../../i18n/companies';
+
+const company = COMPANIES.ar;
+
+const title = 'Fibra Óptica Argentina · Instalación, tendidos privados y FTTH B2B';
+const description =
+  'Fibra óptica empresarial en Salta: tendidos aéreos y subterráneos, empalmes por fusión, mediciones OTDR, FTTH B2B y obra civil. Cobertura en Salta capital, Cerrillos, San Lorenzo, Grand Bourg y Vaqueros.';
+
+const keywords = [
+  'fibra optica Salta',
+  'fibra óptica Salta',
+  'instalación fibra óptica Salta',
+  'tendido fibra Salta',
+  'fibra empresas Salta',
+  'FTTH B2B Salta',
+  'empalmes fibra Salta',
+  'OTDR Salta',
+  'obra civil telco Salta',
+];
+
+const faqs = [
+  {
+    question: '¿Cuál es la diferencia entre la instalación de fibra y el Internet Dedicado en Salta?',
+    answer:
+      'La instalación de fibra óptica es la obra física: tendido, empalmes, mufas y llegada al cliente. El Internet Dedicado es el servicio de conectividad que después corre por esa fibra. Podés contratar solo el tendido si sos operador o cliente corporativo, o el pack completo (obra + servicio). Ver también /internet-dedicado-salta/.',
+  },
+  {
+    question: '¿Hacen tendidos de fibra óptica privados entre edificios en Salta?',
+    answer:
+      'Sí. Realizamos tendidos privados aéreos (postes propios o alquilados) y subterráneos (ducto PVC + cámara) entre edificios corporativos, sedes universitarias y plantas industriales en Salta capital y zona. Incluye ingeniería, permisos municipales, obra civil, cable, empalmes y mediciones OTDR certificadas.',
+  },
+  {
+    question: '¿Cuánto tarda instalar fibra óptica hasta un cliente en Salta?',
+    answer:
+      'Entre 5 y 10 días hábiles si el domicilio está en zona con red FTTH activa. Si requiere tendido nuevo, entre 15 y 30 días según la traza y los permisos municipales de Salta. Para obras subterráneas de más de 500 metros, entre 30 y 60 días.',
+  },
+  {
+    question: '¿Certifican los empalmes con mediciones OTDR?',
+    answer:
+      'Sí, siempre. Entregamos informe OTDR bidireccional por cada tramo, con atenuación medida en dB/km y ubicación exacta de cada empalme. Es requisito para SLA y para futuro troubleshooting. Nuestro equipo de campo en Salta trabaja con OTDR Yokogawa, Fluke y VIAVI.',
+  },
+  {
+    question: '¿Instalan fibra óptica interna dentro de edificios de oficinas de Salta?',
+    answer:
+      'Sí. Fibra óptica interna OM3/OM4 multimodo o OS2 monomodo entre pisos, salas técnicas y racks. Incluye bandeja de fibra, patch cords LC/SC, conectorización por fusión o mecánica y documentación de canalización.',
+  },
+  {
+    question: '¿Cubren zonas fuera del casco urbano de Salta?',
+    answer:
+      'Sí. Trabajamos en Salta capital, Cerrillos, San Lorenzo, Grand Bourg, Vaqueros, Villa Palacios, Tres Cerritos, Ciudad del Milagro, La Caldera y Rosario de Lerma. Para localidades del interior del NOA coordinamos según proyecto.',
+  },
+];
+---
+
+<CountryLayout
+  country="ar"
+  title={title}
+  description={description}
+  keywords={keywords}
+  faqs={faqs}
+  ogImage="/og/fibra-optica-salta.jpg"
+>
+  <section class="relative overflow-hidden">
+    <div class="absolute inset-0 -z-10" aria-hidden="true"
+         style="background: linear-gradient(135deg, #00081A 0%, #001F3F 60%, #00152B 100%);"></div>
+    <div class="absolute inset-0 -z-10 opacity-30" aria-hidden="true"
+         style="background:
+           radial-gradient(ellipse at 15% 20%, rgba(30,144,255,0.35), transparent 60%),
+           radial-gradient(ellipse at 85% 60%, rgba(0,255,255,0.25), transparent 60%);"></div>
+
+    <div class="mx-auto max-w-5xl px-4 py-24 sm:px-6 sm:py-28 lg:px-8 lg:py-32">
+      <span class="cw-chip">
+        <span class="inline-block h-1.5 w-1.5 rounded-full" style="background:#00FFFF;box-shadow:0 0 8px #00FFFF;"></span>
+        SEO LOCAL · SALTA · NOA
+      </span>
+      <nav aria-label="Breadcrumb" class="mt-4 text-sm cw-muted">
+        <a href="/ar/">Inicio</a> · <a href="/ar/servicios/empresas">Servicios</a> · <span>Fibra óptica Salta</span>
+      </nav>
+      <h1 class="cw-bigh1 mt-6">Fibra óptica empresarial en Salta — FTTH y tendidos privados</h1>
+      <p class="mt-6 max-w-3xl text-lg leading-relaxed sm:text-xl cw-muted" style="text-wrap: pretty;">
+        Instalación de fibra óptica en Salta: tendidos aéreos y subterráneos, empalmes por fusión, mediciones
+        OTDR certificadas, FTTH B2B y obra civil llave en mano. Equipo técnico propio radicado en Salta capital.
+      </p>
+      <div class="mt-10 flex flex-wrap gap-4">
+        <a href="/ar/contacto?ref=fibra-optica-salta" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-primary">
+          Cotizá tu tendido de fibra
+          <svg class="ml-2 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+        <a href={`https://wa.me/${company.salesWhatsapp}?text=Hola%20Comway%2C%20necesito%20instalar%20fibra%20óptica%20en%20Salta`} target="_blank" rel="noopener" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-secondary">
+          WhatsApp directo
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-20 sm:py-24" style="background: linear-gradient(180deg, #00081A 0%, #001025 100%);">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 prose-cw">
+      <h2 class="cw-h2">Instalación de fibra óptica en Salta con equipo propio</h2>
+      <p>
+        Comway realiza obras de <strong>fibra óptica en Salta</strong> desde el diseño de ingeniería
+        hasta la puesta en servicio. Contamos con equipo técnico propio radicado en Salta capital,
+        vehículos de altura, kits de fusión Fujikura / INNO, OTDR profesionales y stock de cable ADSS,
+        armado y arnesado, mufas, ODF y patchcords.
+      </p>
+      <p>
+        Trabajamos para operadores mayoristas, grandes empresas, universidades y organismos públicos
+        de Salta que necesitan infraestructura óptica dedicada y documentada. Todos los tendidos se
+        entregan con planos as-built, certificación OTDR bidireccional y garantía sobre empalmes.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Servicios de fibra óptica en Salta</h2>
+      <ul class="cw-list">
+        <li><strong>Tendido aéreo</strong>: cable ADSS o dieléctrico sobre postes propios, de empresa distribuidora eléctrica o alquilados a operadores.</li>
+        <li><strong>Tendido subterráneo</strong>: ducto PVC, cámaras de inspección, zanjeo, obra civil y coordinación con municipio de Salta.</li>
+        <li><strong>Empalmes por fusión</strong> con máquinas Fujikura 90S/70S+ y kits certificados.</li>
+        <li><strong>Mediciones OTDR bidireccionales</strong> con equipos Yokogawa, Fluke y VIAVI. Informe con atenuación por tramo.</li>
+        <li><strong>FTTH B2B</strong>: llegada de fibra a oficinas, comercios e industrias de Salta con ONT gestionable.</li>
+        <li><strong>Fibra óptica interna</strong> en edificios: OM3/OM4/OS2, bandejas, patch panels y canalización.</li>
+        <li><strong>Ingeniería de traza y permisos</strong> en municipio de Salta capital, Cerrillos, San Lorenzo y otras localidades.</li>
+        <li><strong>Mufas y ODF</strong> instalación, rotulado y documentación.</li>
+      </ul>
+
+      <h2 class="cw-h2 mt-12">Cobertura de obras de fibra en Salta y zona</h2>
+      <ul class="cw-list">
+        <li><strong>Salta capital:</strong> microcentro, Grand Bourg, Tres Cerritos, San Bernardo, Limache, La Loma, Ciudad del Milagro, Villa Palacios, Bº Mitre, parque industrial.</li>
+        <li><strong>Valle de Lerma:</strong> Cerrillos, San Lorenzo, Vaqueros, La Caldera, Rosario de Lerma.</li>
+        <li><strong>Corredor norte:</strong> General Güemes, Campo Quijano.</li>
+      </ul>
+
+      <h2 class="cw-h2 mt-12">Casos de uso reales</h2>
+      <h3 class="cw-h3">Parque industrial de Salta</h3>
+      <p>
+        Tendido troncal subterráneo de 2,4 km con 96 hilos monomodo, mufas cada 400 m y derivaciones
+        a 12 empresas del parque. Puesta en servicio en 45 días con SLA de disponibilidad.
+      </p>
+      <h3 class="cw-h3">Edificio corporativo en Grand Bourg</h3>
+      <p>
+        Fibra vertical entre 8 plantas más fibra horizontal a cada piso. Sala técnica principal con
+        ODF de 144 puertos, redundancia por dos vías físicas y documentación completa.
+      </p>
+      <h3 class="cw-h3">Complejo hospitalario en Tres Cerritos</h3>
+      <p>
+        Tendido interno entre 3 pabellones con fibra OS2 dedicada para historia clínica electrónica,
+        equipamiento de imágenes y respaldo. Instalación por turnos nocturnos para no interferir con
+        la operación asistencial.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Cómo trabajamos</h2>
+      <p>
+        1) Relevamiento de traza en terreno en Salta. 2) Ingeniería, cotización y solicitud de
+        permisos. 3) Obra civil y tendido con equipo propio. 4) Empalmes por fusión y conexionado.
+        5) Mediciones OTDR bidireccionales por tramo. 6) Entrega con planos as-built y certificados.
+      </p>
+
+      <p>
+        Si además necesitás el servicio activo sobre esa fibra, contamos con
+        <a href="/ar/internet-dedicado-salta">Internet Dedicado en Salta</a> con SLA 99,5%.
+        Combinamos obra + servicio con un solo contrato.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Preguntas frecuentes</h2>
+      {faqs.map((f) => (
+        <details class="cw-faq">
+          <summary>{f.question}</summary>
+          <p>{f.answer}</p>
+        </details>
+      ))}
+
+      <div class="mt-16 rounded-2xl p-8 sm:p-10" style="background: linear-gradient(135deg, rgba(30,144,255,0.18), rgba(0,255,255,0.10)); border: 1px solid rgba(0,255,255,0.30);">
+        <h2 class="cw-h2" style="margin-top:0;">Presupuesto de obra de fibra en Salta</h2>
+        <p>
+          Visita técnica sin cargo. Cotización con ingeniería en 5-7 días hábiles.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-4">
+          <a href="/ar/contacto?ref=fibra-optica-salta" class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-primary">Pedir cotización</a>
+          <a href={`tel:+${company.salesWhatsapp}`} class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-secondary">Llamar {company.salesPhone}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .cw-bigh1 { font-size: clamp(2.25rem, 5vw, 4rem); font-weight: 800; line-height: 1.06; letter-spacing: -0.025em; text-wrap: balance; background: linear-gradient(135deg, #FFFFFF 0%, #00FFFF 60%, #1E90FF 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .cw-h2 { font-size: clamp(1.6rem, 3vw, 2.25rem); font-weight: 800; letter-spacing: -0.02em; margin-top: 2.5rem; margin-bottom: 1rem; }
+    .cw-h3 { font-size: 1.25rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.5rem; color: var(--color-accent-cyan, #00FFFF); }
+    .prose-cw p { line-height: 1.75; margin: 0.75rem 0; color: rgba(230, 240, 255, 0.85); text-wrap: pretty; }
+    .prose-cw strong { color: #FFFFFF; }
+    .prose-cw a { color: #00FFFF; text-decoration: underline; }
+    .cw-list { margin: 1rem 0; padding-left: 1.25rem; line-height: 1.85; color: rgba(230,240,255,0.85); }
+    .cw-list li { margin: 0.4rem 0; list-style: disc; }
+    .cw-faq { margin: 0.75rem 0; padding: 1rem 1.25rem; border-radius: 12px; border: 1px solid rgba(0,255,255,0.18); background: linear-gradient(135deg, rgba(0,42,85,0.45), rgba(0,21,43,0.45)); }
+    .cw-faq summary { cursor: pointer; font-weight: 600; color: #FFFFFF; list-style: none; }
+    .cw-faq summary::-webkit-details-marker { display: none; }
+    .cw-faq[open] summary { color: var(--color-accent-cyan, #00FFFF); }
+    .cw-faq p { margin-top: 0.75rem; line-height: 1.7; color: rgba(230,240,255,0.82); }
+  </style>
+</CountryLayout>

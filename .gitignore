@@ -1,0 +1,60 @@
+# build output
+dist/
+dist-final-ar/
+dist-final-py/
+dist-root-ar/
+dist-root-py/
+.astro/
+
+# deps
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+install.log
+
+# environment variables
+.env
+.env.local
+.env.*.local
+.env.production
+.env.bak.*
+panel/.env
+panel/.env.local
+panel/.env.*.local
+panel/.env.bak.*
+
+# panel
+panel/node_modules/
+panel/database/
+panel/dist/
+panel/panel.log
+panel/.kimi-code/sessions/
+panel/.kimi-code/logs/
+panel/.security-hardening-backup/
+
+# generated assets (images, variants, etc.)
+public/generated/
+public/generated/variants/
+
+# editor
+.DS_Store
+.vscode/
+.idea/
+
+# python
+__pycache__/
+*.pyc
+
+# test artifacts
+panel/test-results/
+panel/.playwright-artifacts-*
+panel/docs/screenshots/
+
+# misc
+src/content/blog/2026-08-01-e2e-state-test.mdx
+assistant/data/

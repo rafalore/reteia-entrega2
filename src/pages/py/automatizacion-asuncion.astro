@@ -1,0 +1,254 @@
+---
+/**
+ * Landing SEO local: Automatización y Domótica Empresarial en Asunción.
+ *
+ * Solo ES (target SEO local PY). Foco Asunción / Lambaré / San Lorenzo /
+ * Fernando de la Mora / Mariano Roque Alonso (Gran Asunción).
+ *
+ * IMPORTANTE — restricciones PY:
+ *   - Comway Paraguay S.A. NO tiene licencia ISP. NO mencionar Internet
+ *     Dedicado, FTTH residencial, IP fija comercial ni SLA de internet.
+ *   - NO mencionar ENACOM, AFIP, CUIT (eso es solo AR).
+ *   - Datos legales PY: RUC 80129634-0, Patente 0138484, Ruta Transchaco
+ *     1753 km 11,5, info.py@comway.com.ar.
+ *   - Telco B2B (tendido fibra para terceros operadores) sí está permitido.
+ *
+ * Esta landing replica la estructura de /ar/automatizacion-salta pero
+ * adaptada a PY: solo automatización industrial, domótica empresarial,
+ * IoT, CCTV/IA, control de acceso, energía solar, consultoría IA.
+ */
+import CountryLayout from '../../layouts/CountryLayout.astro';
+import { COMPANIES, yearsInBusiness } from '../../i18n/companies';
+const YEARS = yearsInBusiness();
+
+const company = COMPANIES.py;
+
+const title = 'Automatización Empresarial Asunción · Domótica Industrial e IoT';
+const description =
+  'Automatización industrial, domótica empresarial e IoT en Asunción, Lambaré, San Lorenzo y Gran Asunción. Consultoría IA, CCTV con visión artificial y soporte 24/7. Cotizá tu proyecto hoy.';
+
+const keywords = [
+  'automatización industrial Asunción',
+  'domótica empresarial Asunción',
+  'IoT industrial Paraguay',
+  'automatización Lambaré',
+  'domótica San Lorenzo',
+  'consultoría IA Asunción',
+  'control de acceso empresas Paraguay',
+  'CCTV con IA Asunción',
+];
+
+const faqs = [
+  {
+    question: '¿Qué es la automatización industrial y qué se puede automatizar en Asunción?',
+    answer:
+      'Automatización industrial integra sensores, controladores (PLC, SCADA), conectividad (LoRaWAN, NB-IoT, fibra) y software de gestión para que máquinas y procesos operen sin intervención humana. En Asunción y Gran Asunción aplica a plantas industriales, agroindustria, frigoríficos, depósitos logísticos, edificios corporativos, retail y centros médicos.',
+  },
+  {
+    question: '¿Trabajan con marcas específicas o son multi-vendor?',
+    answer:
+      'Multi-vendor. Trabajamos con Siemens, Schneider, Allen-Bradley, Loxone, Crestron, KNX, Z-Wave, Zigbee, Matter y plataformas open-source (Home Assistant, Node-RED). La elección del stack depende del proyecto, presupuesto y compatibilidad con sistemas legacy del cliente.',
+  },
+  {
+    question: '¿Pueden integrar con sistemas SCADA o ERP que ya tengo?',
+    answer:
+      'Sí. La integración con SCADA, ERP (SAP, Microsoft Dynamics, Bejerman, Hyper, sistemas locales) y PLM o sistemas a medida es parte central de nuestros proyectos. Usamos APIs REST, MQTT, OPC-UA o conectores nativos según corresponda.',
+  },
+  {
+    question: '¿Cuánto cuesta un proyecto de automatización para una empresa mediana?',
+    answer:
+      'Depende del alcance. Un proyecto de domótica empresarial básica (iluminación inteligente, climatización centralizada, control de acceso) parte desde valores accesibles para oficinas medianas. Proyectos de automatización industrial completa con SCADA, IoT y dashboards parten desde inversiones mayores. Hacemos visita técnica sin costo y armamos presupuesto a medida en guaraníes (PYG).',
+  },
+  {
+    question: '¿Tienen oficina en Asunción?',
+    answer:
+      'Sí. Nuestra base operativa en Paraguay está sobre Ruta Transchaco 1753 km 11,5, Asunción. Equipo técnico se moviliza al corredor Gran Asunción (Lambaré, San Lorenzo, Fernando de la Mora, Mariano Roque Alonso, Luque) y a proyectos en interior cuando aplica. Soporte post-instalación 24/7.',
+  },
+];
+---
+
+<CountryLayout
+  country="py"
+  title={title}
+  description={description}
+  keywords={keywords}
+  faqs={faqs}
+>
+  <section class="relative overflow-hidden">
+    <div class="absolute inset-0 -z-10" aria-hidden="true"
+         style="background: linear-gradient(135deg, #00081A 0%, #001F3F 60%, #00152B 100%);"></div>
+    <div class="absolute inset-0 -z-10 opacity-30" aria-hidden="true"
+         style="background:
+           radial-gradient(ellipse at 25% 30%, rgba(30,144,255,0.30), transparent 60%),
+           radial-gradient(ellipse at 75% 60%, rgba(0,255,255,0.22), transparent 60%);"></div>
+
+    <div class="mx-auto max-w-5xl px-4 py-24 sm:px-6 sm:py-28 lg:px-8 lg:py-32">
+      <span class="cw-chip">
+        <span class="inline-block h-1.5 w-1.5 rounded-full" style="background:#00FFFF;box-shadow:0 0 8px #00FFFF;"></span>
+        SEO LOCAL · ASUNCIÓN · PARAGUAY
+      </span>
+      <h1 class="cw-bigh1 mt-6">Automatización Empresarial Asunción · Domótica Industrial e IoT</h1>
+      <p class="mt-6 max-w-3xl text-lg leading-relaxed sm:text-xl cw-muted" style="text-wrap: pretty;">
+        Sensores, telemetría, control de acceso, CCTV con IA y consultoría en agentes autónomos para
+        empresas en Asunción, Lambaré, San Lorenzo y Gran Asunción. Stack multi-vendor con soporte 24/7.
+      </p>
+      <div class="mt-10 flex flex-wrap gap-4">
+        <a href="/py/contacto" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-primary">
+          Cotizá tu proyecto en Asunción
+          <svg class="ml-2 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+        <a href={`https://wa.me/${company.salesWhatsapp}?text=Hola%20Comway%20Paraguay%2C%20quiero%20automatizar%20mi%20empresa%20en%20Asunci%C3%B3n`} target="_blank" rel="noopener" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-secondary">
+          WhatsApp directo
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-20 sm:py-24" style="background: linear-gradient(180deg, #00081A 0%, #001025 100%);">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 prose-cw">
+      <h2 class="cw-h2">¿Por qué Comway en Asunción?</h2>
+      <p>
+        Comway lleva más de {YEARS} años desplegando proyectos de telecomunicaciones, automatización e IoT
+        en la región. En Paraguay trabajamos con clientes industriales, agroindustriales, comercios
+        mayoristas, edificios corporativos y centros médicos del corredor metropolitano
+        <strong>Asunción – Lambaré – San Lorenzo – Fernando de la Mora – Mariano Roque Alonso</strong>.
+        Aportamos algo que pocas empresas del rubro tienen: ingeniería de campo + consultoría de IA +
+        soporte continuo, todo bajo un mismo contrato.
+      </p>
+      <p>
+        Operamos desde nuestra base local en Asunción (Ruta Transchaco 1753 km 11,5).
+        <strong>Comway Paraguay S.A.</strong> está inscripta con RUC 80129634-0 y Patente Comercial
+        0138484. Para proyectos en interior movilizamos equipo técnico desde la base de Asunción y, en
+        proyectos grandes, destacamos personal residente durante la fase de implementación.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Servicios de automatización para empresas en Asunción</h2>
+      <p>
+        El portfolio cubre el ciclo completo desde el sensor hasta el dashboard ejecutivo. Combinamos
+        domótica industrial con consultoría e implementación de IA para diferenciarnos de los
+        instaladores tradicionales:
+      </p>
+      <ul class="cw-list">
+        <li><strong>Domótica empresarial:</strong> iluminación inteligente, climatización centralizada (HVAC), persianas y cortinas motorizadas, audio multiroom, escenas programadas por horario o ocupación.</li>
+        <li><strong>Control de acceso:</strong> biometría dactilar y facial, lectores RFID, gestión por roles, integración con RR.HH. y cámaras.</li>
+        <li><strong>CCTV con visión artificial:</strong> conteo de personas, detección de comportamientos anómalos, ANPR (lectura de patentes), búsqueda forense por atributos.</li>
+        <li><strong>IoT industrial y agroindustrial:</strong> sensores LoRaWAN / NB-IoT / 4G para telemetría de plantas, depósitos, frigoríficos, silos y riego inteligente. Integración con SCADA/ERP existentes.</li>
+        <li><strong>Energía solar empresarial:</strong> diseño y obra de instalaciones fotovoltaicas on-grid e híbridas con monitoreo remoto.</li>
+        <li><strong>Consultoría e implementación de IA:</strong> agentes autónomos en WhatsApp, automatización de procesos, modelos predictivos sobre datos del cliente.</li>
+        <li><strong>Redes corporativas:</strong> LAN/WAN/Wi-Fi 6/6E con segmentación VLAN, firewall y monitoreo proactivo.</li>
+        <li><strong>Ciberseguridad OT:</strong> protección de redes industriales, segmentación, hardening de PLCs y monitoreo de tráfico.</li>
+        <li><strong>Obras telco B2B:</strong> tendido de fibra óptica y radioenlaces para operadores e integradores que necesitan obra civil de calidad en Paraguay.</li>
+      </ul>
+
+      <h2 class="cw-h2 mt-12">Casos de uso reales en Asunción y Gran Asunción</h2>
+      <h3 class="cw-h3">Agroindustria en zona productiva</h3>
+      <p>
+        Implementación de IoT industrial sobre planta de procesamiento y silos: sensores de temperatura
+        y humedad en cámaras y depósitos, telemetría de motores y básculas, control de stock por RFID
+        y dashboards en vivo para gerencia. Integración con ERP existente. ROI documentado en menos de
+        8 meses por reducción de mermas y mejora de trazabilidad.
+      </p>
+      <h3 class="cw-h3">Edificio corporativo</h3>
+      <p>
+        Domótica integral en edificio de oficinas de 8 pisos: iluminación DALI con sensores de
+        presencia y luz natural, HVAC centralizado con zonas independientes, control de acceso
+        biométrico para más de 200 colaboradores, CCTV con visión artificial sobre accesos y áreas
+        comunes. Reducción del consumo eléctrico del 28% en el primer año.
+      </p>
+      <h3 class="cw-h3">Centro médico multi-especialidad</h3>
+      <p>
+        Sistema integrado de control de acceso, CCTV con IA para conteo de personas en sala de espera
+        y alertas de aglomeraciones, automatización de iluminación y climatización por consultorio,
+        más agente IA en WhatsApp para gestión de turnos 24/7 con integración a sistema clínico
+        existente. Implementación full-stack en 4 meses.
+      </p>
+      <h3 class="cw-h3">Logística y depósito industrial</h3>
+      <p>
+        Automatización de depósito logístico con tracking RFID de pallets, telemetría de portones
+        industriales, CCTV con ANPR sobre playón de carga y descarga, y dashboard ejecutivo en tiempo
+        real. Conectividad redundante combinando enlace primario contratado al operador local y
+        radioenlace de backup propio.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Cobertura operativa en Gran Asunción</h2>
+      <p>
+        Mantenemos operación activa en las siguientes zonas del Área Metropolitana:
+      </p>
+      <ul class="cw-list">
+        <li><strong>Asunción capital:</strong> microcentro, Villa Morra, Las Mercedes, Carmelitas, Recoleta, parque industrial.</li>
+        <li><strong>Lambaré:</strong> centro y zonas comerciales/industriales.</li>
+        <li><strong>San Lorenzo:</strong> centro, zona universitaria y barrios residenciales.</li>
+        <li><strong>Fernando de la Mora, Luque, Mariano Roque Alonso:</strong> zonas industriales y comerciales del cordón metropolitano.</li>
+        <li><strong>Interior:</strong> Ciudad del Este, Encarnación y Coronel Oviedo (proyectos puntuales evaluados caso por caso).</li>
+      </ul>
+
+      <h2 class="cw-h2 mt-12">Preguntas frecuentes</h2>
+      {faqs.map((f) => (
+        <details class="cw-faq">
+          <summary>{f.question}</summary>
+          <p>{f.answer}</p>
+        </details>
+      ))}
+
+      <div class="mt-16 rounded-2xl p-8 sm:p-10" style="background: linear-gradient(135deg, rgba(30,144,255,0.18), rgba(0,255,255,0.10)); border: 1px solid rgba(0,255,255,0.30);">
+        <h2 class="cw-h2" style="margin-top:0;">¿Listo para automatizar tu empresa en Asunción?</h2>
+        <p>
+          Visita técnica sin cargo, propuesta integral en 24-48 hs y un único partner responsable
+          de todo el stack. Sin tercerizaciones ocultas.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-4">
+          <a href="/py/contacto" class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-primary">Pedir cotización</a>
+          <a href={`https://wa.me/${company.salesWhatsapp}`} target="_blank" rel="noopener" class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-secondary">WhatsApp {company.salesPhone}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .cw-bigh1 {
+      font-size: clamp(2.25rem, 5vw, 4rem);
+      font-weight: 800;
+      line-height: 1.06;
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+      background: linear-gradient(135deg, #FFFFFF 0%, #00FFFF 60%, #1E90FF 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .cw-h2 {
+      font-size: clamp(1.6rem, 3vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 2.5rem;
+      margin-bottom: 1rem;
+    }
+    .cw-h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-top: 1.5rem;
+      margin-bottom: 0.5rem;
+      color: var(--color-accent-cyan, #00FFFF);
+    }
+    .prose-cw p { line-height: 1.75; margin: 0.75rem 0; color: rgba(230, 240, 255, 0.85); text-wrap: pretty; }
+    .prose-cw strong { color: #FFFFFF; }
+    .cw-list { margin: 1rem 0; padding-left: 1.25rem; line-height: 1.85; color: rgba(230,240,255,0.85); }
+    .cw-list li { margin: 0.4rem 0; list-style: disc; }
+    .cw-faq {
+      margin: 0.75rem 0;
+      padding: 1rem 1.25rem;
+      border-radius: 12px;
+      border: 1px solid rgba(0,255,255,0.18);
+      background: linear-gradient(135deg, rgba(0,42,85,0.45), rgba(0,21,43,0.45));
+    }
+    .cw-faq summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: #FFFFFF;
+      list-style: none;
+    }
+    .cw-faq summary::-webkit-details-marker { display: none; }
+    .cw-faq[open] summary { color: var(--color-accent-cyan, #00FFFF); }
+    .cw-faq p { margin-top: 0.75rem; line-height: 1.7; color: rgba(230,240,255,0.82); }
+  </style>
+</CountryLayout>

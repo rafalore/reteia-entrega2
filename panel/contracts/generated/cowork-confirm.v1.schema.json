@@ -1,0 +1,24 @@
+{
+ "$id": "cw:contract:cowork-confirm:1.0.0",
+ "title": "HITL confirm request (approved must be true)",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "type": "object",
+ "properties": {
+  "approved": {
+   "type": "boolean"
+  },
+  "diff_sha256": {
+   "type": "string",
+   "pattern": "^[a-f0-9]{64}$"
+  },
+  "note": {
+   "type": "string",
+   "maxLength": 500
+  }
+ },
+ "required": [
+  "approved",
+  "diff_sha256"
+ ],
+ "additionalProperties": false
+}

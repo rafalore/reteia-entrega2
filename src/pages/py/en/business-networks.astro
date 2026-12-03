@@ -1,0 +1,222 @@
+---
+/**
+ * Landing EN (CW-152-PY): Business Networks — Asunción, Paraguay.
+ * Adapted from /ar/en/business-networks (structured cabling, WiFi, VLAN, VPN, firewall).
+ * PY: integration only — no SLA of Internet service, no prices, no ENACOM.
+ */
+import CountryLayout from '../../../layouts/CountryLayout.astro';
+import { COMPANIES } from '../../../i18n/companies';
+
+const company = COMPANIES.py;
+
+const title = 'Business Networking Paraguay · Corporate LAN, WiFi, VLAN & firewall | Comway';
+const description =
+  'Enterprise networking in Asunción, Paraguay: structured cabling, enterprise WiFi, VLAN, VPN and firewall. Cisco, MikroTik, Ubiquiti, Fortinet, HPE Aruba. Turnkey deployment in Asunción, Lambaré, San Lorenzo and the metro area.';
+
+const keywords = [
+  'business networks Asunción Paraguay',
+  'enterprise networking Asunción',
+  'structured cabling Asunción',
+  'corporate LAN Paraguay',
+  'VLAN firewall Asunción',
+  'Cisco MikroTik Paraguay',
+  'business WiFi Asunción',
+];
+
+const schemaCities = [
+  'Asunción',
+  'Fernando de la Mora',
+  'San Lorenzo',
+  'Luque',
+  'Lambaré',
+  'Mariano Roque Alonso',
+  'Ñemby',
+];
+
+const faqs = [
+  {
+    question: 'How much does it cost to cable an office in Asunción?',
+    answer:
+      'It depends on footage, number of drops and category (CAT6 vs CAT6A). We do not publish a tariff: every project gets a free site visit and a custom quote with a detailed bill of materials, so you pay for exactly what your office needs.',
+  },
+  {
+    question: 'What is the difference between home WiFi and enterprise WiFi for an Asunción business?',
+    answer:
+      'Enterprise WiFi uses APs with L2 roaming (802.11r/k/v), tolerates dozens or hundreds of simultaneous devices, lets you segment corporate and guest networks (VLAN + captive portal), and is centrally managed. A home router collapses above 15-20 active devices and has no enterprise visibility or security.',
+  },
+  {
+    question: 'Do you deploy Cisco or MikroTik networks in Asunción?',
+    answer:
+      'Yes. We are a multi-vendor integrator: Cisco (Catalyst, Meraki), MikroTik (CRS, CCR, hAP), Ubiquiti UniFi, HPE Aruba and Fortinet FortiGate. We recommend the brand based on budget, scale and the operational profile of your business.',
+  },
+  {
+    question: 'Can you segment the network with VLANs to separate administrative and operational areas?',
+    answer:
+      'Yes. We design topologies with per-area VLANs (admin, sales, guests, IoT, cameras) and apply ACLs between segments. This reduces the attack surface and follows security best practices for companies handling sensitive data.',
+  },
+  {
+    question: 'Do you offer ongoing technical support after the network installation?',
+    answer:
+      'Yes. Managed support contracts with monitoring, fast on-site response from our Asunción-based team and quarterly preventive visits. We keep critical spare parts in stock for same-day replacements.',
+  },
+  {
+    question: 'Do you cover installations outside downtown Asunción?',
+    answer:
+      'Yes. We work in Asunción, Lambaré, San Lorenzo, Fernando de la Mora, Luque, Mariano Roque Alonso and Ñemby. For the interior (Ciudad del Este, Encarnación, Coronel Oviedo) we coordinate in advance.',
+  },
+];
+---
+
+<CountryLayout
+  country="py"
+  title={title}
+  description={description}
+  keywords={keywords}
+  faqs={faqs}
+  schemaCities={schemaCities}
+>
+  <section class="relative overflow-hidden">
+    <div class="absolute inset-0 -z-10" aria-hidden="true"
+         style="background: linear-gradient(135deg, #00081A 0%, #001F3F 60%, #00152B 100%);"></div>
+    <div class="absolute inset-0 -z-10 opacity-30" aria-hidden="true"
+         style="background:
+           radial-gradient(ellipse at 15% 20%, rgba(30,144,255,0.35), transparent 60%),
+           radial-gradient(ellipse at 85% 60%, rgba(0,255,255,0.25), transparent 60%);"></div>
+
+    <div class="mx-auto max-w-5xl px-4 py-24 sm:px-6 sm:py-28 lg:px-8 lg:py-32">
+      <span class="cw-chip">
+        <span class="inline-block h-1.5 w-1.5 rounded-full" style="background:#00FFFF;box-shadow:0 0 8px #00FFFF;"></span>
+        B2B · ASUNCIÓN · PARAGUAY
+      </span>
+      <nav aria-label="Breadcrumb" class="mt-4 text-sm cw-muted">
+        <a href="/py/en/">Home</a> · <a href="/py/en/services/business">Services</a> · <span>Business Networks Asunción</span>
+      </nav>
+      <h1 class="cw-bigh1 mt-6">Enterprise networking in Asunción, Paraguay with local engineering support</h1>
+      <p class="mt-6 max-w-3xl text-lg leading-relaxed sm:text-xl cw-muted" style="text-wrap: pretty;">
+        Design, deployment and support of corporate networks in Asunción: structured cabling, enterprise
+        WiFi, VLANs, perimeter firewall and multi-vendor switching. One technology partner based in
+        Asunción for your entire network operation.
+      </p>
+      <div class="mt-10 flex flex-wrap gap-4">
+        <a href="/py/en/contact?ref=business-networks" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-primary">
+          Get a network quote
+          <svg class="ml-2 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+        <a href={`https://wa.me/${company.salesWhatsapp}?text=Hi%20Comway%20Paraguay%2C%20I%20want%20a%20business%20network%20quote%20in%20Asuncion`} target="_blank" rel="noopener" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-secondary">
+          Direct WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-20 sm:py-24" style="background: linear-gradient(180deg, #00081A 0%, #001025 100%);">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 prose-cw">
+      <h2 class="cw-h2">End-to-end corporate networks for Asunción businesses</h2>
+      <p>
+        At Comway we design and deploy <strong>enterprise networks in Asunción</strong> built to run
+        without interruptions. From a 10-seat SME in the microcentro to multi-site infrastructure
+        connecting offices in Villa Morra, Lambaré and San Lorenzo, every project ships with a
+        documented topology, IPAM, security policy and contingency plan. No "black boxes" — you get
+        complete technical documentation.
+      </p>
+      <p>
+        Our engineering team is based in Asunción. When a switch fails in your Las Mercedes office or an
+        access point drops at a Mariano Roque Alonso warehouse, an engineer arrives the same day — not next
+        week. That proximity is the real difference between hiring networking locally versus relying on
+        a remote integrator with phone-only support.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Networking services we deploy in Asunción</h2>
+      <ul class="cw-list">
+        <li><strong>Structured cabling CAT6 / CAT6A / intra-building fiber</strong> with Fluke certification and a 25-year warranty.</li>
+        <li><strong>High-density enterprise WiFi</strong>: site survey, Ubiquiti UniFi, HPE Aruba, Ruckus and Cisco Meraki APs. Roaming, captive portal, guest VLAN.</li>
+        <li><strong>L2/L3 switching</strong>: Cisco Catalyst, MikroTik CRS, HPE Aruba. VLANs, QoS, LACP, spanning tree, port security.</li>
+        <li><strong>Perimeter firewall and UTM</strong>: Fortinet FortiGate, MikroTik, pfSense. Per-VLAN rules, IDS/IPS, web filtering, site-to-site and road-warrior VPN.</li>
+        <li><strong>Corporate VPN</strong>: WireGuard, IPsec, OpenVPN. Secure remote access for employees and branches.</li>
+        <li><strong>24/7 monitoring</strong>: Zabbix, PRTG, LibreNMS integrated with our support team. Alerts via WhatsApp, email and SMS.</li>
+        <li><strong>Racks, UPS and telecom room organization</strong>: installation, labeling, cable management and documentation.</li>
+      </ul>
+
+      <h2 class="cw-h2 mt-12">Use cases in Asunción</h2>
+      <h3 class="cw-h3">Corporate offices in Villa Morra and Las Mercedes</h3>
+      <p>
+        Accounting, law and architecture firms needing a segmented network, professional WiFi for
+        clients and a firewall with web filtering. Typical install: 20-40 cabled seats, 2-4 APs,
+        1 firewall, 1 core switch.
+      </p>
+      <h3 class="cw-h3">Retail in the microcentro and shopping corridors</h3>
+      <p>
+        Store chains and shops with connected POS, IP cameras, customer WiFi and VPN to the central
+        ERP. We deploy hub-and-spoke topologies linking branches over SD-WAN.
+      </p>
+      <h3 class="cw-h3">Industry and logistics in Mariano Roque Alonso and the industrial park</h3>
+      <p>
+        Plants and warehouses needing a robust network for barcode scanners, SCADA, analytics cameras
+        and IoT devices. High-density WiFi and industrial switching with ring redundancy.
+      </p>
+      <h3 class="cw-h3">Healthcare and education in San Lorenzo and Lambaré</h3>
+      <p>
+        Clinics, hospitals and schools with electronic health records, virtual classrooms and access
+        control. Design with strict VLAN separation between patient/staff/guest and security
+        best-practice compliance.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Brands we integrate</h2>
+      <p>
+        We work as a multi-vendor technical partner. In Asunción we build networks with
+        <strong>Cisco (Catalyst, Meraki), MikroTik (CCR, CRS, hAP), Ubiquiti UniFi, HPE Aruba, Ruckus,
+        Fortinet FortiGate</strong> and pfSense. We pick the brand based on your company's actual
+        needs — not on which box earns us the biggest margin.
+      </p>
+
+      <h2 class="cw-h2 mt-12">How we work</h2>
+      <p>
+        1) Free site visit at your Asunción office. 2) Survey and WiFi site survey (predictive + heatmap).
+        3) Technical proposal with topology, detailed BOM and schedule. 4) Installation by in-house
+        crew with cabling certification. 5) Deliverable documentation + training for your contact.
+        6) Ongoing support from our Asunción-based team.
+      </p>
+
+      <p>
+        Also deploying fiber between buildings? See
+        <a href="/py/en/fiber-optic">fiber optic builds in Asunción</a> (civil works and splicing)
+        as part of the same project.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Frequently asked questions</h2>
+      {faqs.map((f) => (
+        <details class="cw-faq">
+          <summary>{f.question}</summary>
+          <p>{f.answer}</p>
+        </details>
+      ))}
+
+      <div class="mt-16 rounded-2xl p-8 sm:p-10" style="background: linear-gradient(135deg, rgba(30,144,255,0.18), rgba(0,255,255,0.10)); border: 1px solid rgba(0,255,255,0.30);">
+        <h2 class="cw-h2" style="margin-top:0;">Let's design your company network in Asunción</h2>
+        <p>
+          Free site visit in Asunción and the metro area. Quote in 48 hours with detailed topology.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-4">
+          <a href="/py/en/contact?ref=business-networks" class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-primary">Request a quote</a>
+          <a href={`tel:+${company.salesWhatsapp}`} class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-secondary">Call {company.salesPhone}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .cw-bigh1 { font-size: clamp(2.25rem, 5vw, 4rem); font-weight: 800; line-height: 1.06; letter-spacing: -0.025em; text-wrap: balance; background: linear-gradient(135deg, #FFFFFF 0%, #00FFFF 60%, #1E90FF 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .cw-h2 { font-size: clamp(1.6rem, 3vw, 2.25rem); font-weight: 800; letter-spacing: -0.02em; margin-top: 2.5rem; margin-bottom: 1rem; }
+    .cw-h3 { font-size: 1.25rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.5rem; color: var(--color-accent-cyan, #00FFFF); }
+    .prose-cw p { line-height: 1.75; margin: 0.75rem 0; color: rgba(230, 240, 255, 0.85); text-wrap: pretty; }
+    .prose-cw strong { color: #FFFFFF; }
+    .prose-cw a { color: #00FFFF; text-decoration: underline; }
+    .cw-list { margin: 1rem 0; padding-left: 1.25rem; line-height: 1.85; color: rgba(230,240,255,0.85); }
+    .cw-list li { margin: 0.4rem 0; list-style: disc; }
+    .cw-faq { margin: 0.75rem 0; padding: 1rem 1.25rem; border-radius: 12px; border: 1px solid rgba(0,255,255,0.18); background: linear-gradient(135deg, rgba(0,42,85,0.45), rgba(0,21,43,0.45)); }
+    .cw-faq summary { cursor: pointer; font-weight: 600; color: #FFFFFF; list-style: none; }
+    .cw-faq summary::-webkit-details-marker { display: none; }
+    .cw-faq[open] summary { color: var(--color-accent-cyan, #00FFFF); }
+    .cw-faq p { margin-top: 0.75rem; line-height: 1.7; color: rgba(230,240,255,0.82); }
+  </style>
+</CountryLayout>

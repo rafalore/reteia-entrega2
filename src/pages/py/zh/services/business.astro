@@ -1,0 +1,11 @@
+---
+import CountryLayout from '../../../../layouts/CountryLayout.astro';
+import BusinessServices from '../../../../components/BusinessServices.astro';
+import BrandsMarquee from '../../../../components/BrandsMarquee.astro';
+import { useTranslations } from '../../../../i18n/utils';
+const t = useTranslations('zh');
+---
+<CountryLayout country="py" title={t('biz.title') + ' — Comway Paraguay SA'} description="Comway 企业服务：为巴拉圭的企业、工业与政府客户提供一站式专业方案，涵盖光纤接入、无线链路、专属网络、工业物联网、企业自动化、电子安防、OT 与网络安全、太阳能及咨询与设备，由资深工程师团队交付，并提供免费需求评估与方案咨询，所有方案均可根据需求定制，确保每一个项目高质量交付。">
+  <BusinessServices />
+  <BrandsMarquee />
+</CountryLayout>

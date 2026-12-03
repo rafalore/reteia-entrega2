@@ -1,0 +1,156 @@
+---
+title: "Seguridad en IoT y CCTV: riesgos reales y mitigaciones"
+description: "Riesgos de cámaras IP y dispositivos IoT mal configurados: OWASP IoT Top 10, advisorías de CISA sobre Hikvision/Dahua, y cómo reducir la superficie de ataque."
+slug: "seguridad-iot-camaras"
+pubDate: 2026-05-04
+updatedDate: 2026-05-04
+author: "Equipo Comway"
+category: "iot"
+country: "both"
+tags: ["seguridad", "cctv", "camaras-ip", "owasp", "iot-security"]
+heroImage: "/blog/seguridad-iot-camaras-hero.webp"
+heroAlt: "Cámara de seguridad IP en un rack con cables UTP y switch PoE conectados detrás"
+draft: false
+sources:
+  - title: "OWASP IoT Top 10 (2018)"
+    url: "https://owasp.org/www-project-internet-of-things/"
+  - title: "CISA — ICS Advisories"
+    url: "https://www.cisa.gov/news-events/cybersecurity-advisories"
+  - title: "Wikipedia — Mirai (malware)"
+    url: "https://en.wikipedia.org/wiki/Mirai_(malware)"
+  - title: "Wikipedia — IP camera"
+    url: "https://en.wikipedia.org/wiki/IP_camera"
+---
+
+# Seguridad en IoT y CCTV: riesgos reales y mitigaciones
+
+Las cámaras IP, los DVRs y un universo cada vez más amplio de dispositivos IoT son **la superficie de ataque más expuesta** y peor cuidada de la mayoría de las empresas y hogares. No es opinión: hay listas públicas de incidentes documentados y advisorías oficiales que lo demuestran. Este post las recopila y explica cómo reducir el riesgo con medidas que no requieren un departamento de ciberseguridad.
+
+## Por qué las cámaras IP son problemáticas
+
+Wikipedia describe las **cámaras IP** como cámaras de video digital que envían y reciben datos por una red, lo que las hace accesibles desde cualquier lugar de internet ([fuente](https://en.wikipedia.org/wiki/IP_camera)). Esa accesibilidad es el problema cuando hay credenciales débiles o firmware vulnerable.
+
+El caso más conocido de explotación masiva de cámaras IP es **Mirai**, un malware que en 2016 reclutó cientos de miles de dispositivos IoT (mayormente cámaras y DVRs) para ataques DDoS ([Wikipedia](https://en.wikipedia.org/wiki/Mirai_(malware))). El método de infección era trivial: probar credenciales por defecto en dispositivos expuestos a internet.
+
+Mirai sigue mutando y operando hoy, ocho años después, exactamente porque el problema base —cámaras con credenciales por defecto expuestas a internet— sigue siendo común.
+
+## OWASP IoT Top 10: el manual de los riesgos
+
+OWASP publica una lista de los 10 riesgos más críticos en dispositivos IoT ([fuente](https://owasp.org/www-project-internet-of-things/)). En su versión más conocida (2018), los riesgos son:
+
+1. **Contraseñas débiles, predecibles o hardcodeadas**: dispositivos con admin/admin, root/12345, o credenciales que el fabricante embebió y nadie cambia.
+2. **Servicios de red inseguros**: telnet, FTP, UPnP expuestos sin necesidad.
+3. **Interfaces de ecosistema inseguras**: la web de administración, la API móvil, la cloud asociada.
+4. **Falta de mecanismo seguro de actualización**: dispositivos que no se pueden actualizar, o cuya actualización no está firmada criptográficamente.
+5. **Componentes obsoletos o inseguros**: librerías y frameworks viejos con vulnerabilidades conocidas.
+6. **Protección de privacidad insuficiente**: datos personales del usuario almacenados o transmitidos sin protección.
+7. **Transferencia y almacenamiento de datos inseguros**: falta de encriptación.
+8. **Falta de gestión de dispositivos**: no hay forma de ver qué dispositivos hay, en qué estado están, o decomisionarlos.
+9. **Configuración por defecto insegura**: el dispositivo viene "abierto" y nadie lo cierra.
+10. **Falta de hardening físico**: alguien que llega físicamente al dispositivo puede sacarle credenciales o claves.
+
+Esta lista es **el currículum mínimo** para evaluar cualquier dispositivo IoT que entra en una organización.
+
+## Advisorías oficiales
+
+CISA (Cybersecurity and Infrastructure Security Agency, USA) publica regularmente alertas sobre vulnerabilidades en dispositivos industriales y consumer ([fuente](https://www.cisa.gov/news-events/cybersecurity-advisories)). Las marcas masivas de cámaras IP (varios fabricantes asiáticos grandes) tienen historial recurrente de aparición en estas alertas, con CVEs de severidad alta o crítica.
+
+Algunas categorías típicas de vulnerabilidades en cámaras IP de gama media-baja:
+
+- Bypass de autenticación (acceso sin credenciales).
+- Inyección de comandos en la interfaz web.
+- Buffer overflows que permiten ejecución de código remoto.
+- Backdoors instalados de fábrica para soporte que terminan accesibles a cualquiera.
+- Hard-coded encryption keys.
+
+El patrón es: el fabricante saca el modelo, alguien encuentra la vulnerabilidad, se publica el CVE, el fabricante saca firmware corregido, **casi nadie lo aplica**.
+
+## Vectores de ataque típicos en una PYME
+
+### 1. Cámaras expuestas directamente a internet
+
+DVR/NVR con port forwarding desde el router para "ver desde afuera". Combinación tóxica: puerto 80, 8000 o 554 abierto, contraseña simple, firmware viejo. Resultado: cualquier scanner de internet (Shodan, Censys) lo encuentra en minutos.
+
+### 2. Misma red Wi-Fi para cámaras, IoT y oficina
+
+Una cámara comprometida desde la red Wi-Fi de invitados puede ver el resto de la red. Movimiento lateral fácil hacia servidores y estaciones.
+
+### 3. Credenciales compartidas
+
+Mismo usuario/contraseña en todas las cámaras del cliente. Si una se compromete, todas comprometidas. Si un empleado se va, las credenciales no se rotan.
+
+### 4. Apps móviles del fabricante
+
+La app de móvil del fabricante a veces lleva los datos a servidores en países sin marco regulatorio claro. Si el cliente no leyó la política de privacidad (típicamente nadie la lee), está dando consentimiento implícito.
+
+### 5. Dispositivos olvidados
+
+Una cámara que se instaló hace 5 años y ya no se usa pero sigue prendida y en red, con firmware sin actualizar. Es punto de entrada perfecto para alguien que sí está mirando.
+
+## Mitigaciones efectivas (orden de prioridad)
+
+### Top 5 que cubren el 80% del riesgo
+
+#### 1. Cambiar credenciales por defecto, ya
+
+Aunque sea lo único que hagas. Contraseña fuerte, distinta por dispositivo, almacenada en gestor de contraseñas (Bitwarden, 1Password). Si el dispositivo no permite cambiar el admin, plantear devolverlo.
+
+#### 2. Segmentación de red
+
+Crear una **VLAN separada** para cámaras y dispositivos IoT. Reglas de firewall:
+- Cámaras pueden hablar al NVR.
+- Cámaras **no pueden** iniciar conexiones a internet directamente (a menos que sea estrictamente necesario).
+- Cámaras **no pueden** hablar a la red corporativa.
+
+Si tu router doméstico no soporta VLAN, eso solo es razón para upgrade a algo serio (MikroTik, Ubiquiti, OPNsense, pfSense).
+
+#### 3. Sin exposición directa a internet
+
+Para acceso remoto, **VPN al sitio**, no port forwarding al NVR. Una WireGuard o IPSec correctamente configurada agrega una capa de autenticación y encriptación que un NVR no provee de fábrica.
+
+#### 4. Firmware al día
+
+Programar revisión **mensual** o trimestral de firmware en cada dispositivo. Anotar versión actual, fecha de última actualización, CVEs conocidos del modelo.
+
+#### 5. Inventario y baja
+
+Lista de dispositivos IoT en red (con IP, MAC, modelo, dueño funcional, versión de firmware). Cualquier dispositivo desconocido se identifica o se desconecta. Cualquier dispositivo en desuso se decomisiona.
+
+### Medidas adicionales
+
+#### Monitoreo de tráfico
+
+Un NVR que de repente empieza a hablar con servidores en el extranjero a alto volumen es señal de comprometido. Soluciones tipo Suricata, ntopng, o incluso un análisis básico con `iftop` periódico ayudan a detectar.
+
+#### Política de proveedores
+
+Al comprar dispositivos IoT/CCTV, evaluar:
+- Antigüedad del modelo (los modelos nuevos suelen tener parches; los viejos no).
+- Política de actualizaciones del fabricante (¿siguen sacando firmware?).
+- Procedencia (algunas marcas están restringidas en mercados gubernamentales por motivos de seguridad nacional).
+- Capacidad técnica para configurar el dispositivo en modo seguro.
+
+#### Dejar a un humano a cargo
+
+Los dispositivos IoT requieren mantenimiento. Asignar una persona responsable (interna o un partner externo con contrato de mantenimiento) que revise periódicamente. Si nadie es responsable, nadie lo hace.
+
+## Caso especial: redes con CCTV antiguas
+
+Es muy común en PYMEs encontrar 8-16 cámaras IP de hace 5-10 años, con DVR cuyo fabricante ya ni existe. Migrar todo de golpe es caro. Estrategia escalonada:
+
+1. **Aislar** la red de cámaras de todo lo demás (VLAN separada, firewall estricto).
+2. **Cortar el acceso a internet** de las cámaras directamente (que solo el NVR salga).
+3. Acceso remoto **solo por VPN**.
+4. **Plan de reemplazo** progresivo: cuando se rompe una cámara, se reemplaza por modelo soportado y compatible con buenas prácticas modernas (Matter, ONVIF actual, fabricante con historial de actualizaciones).
+5. **Encriptación** del almacenamiento del NVR si guarda imágenes sensibles.
+
+## Conclusión
+
+Las cámaras IP y los dispositivos IoT son la **superficie de ataque más expuesta** de la mayoría de las redes. La mayoría de los compromisos no usan vulnerabilidades sofisticadas: usan **contraseñas por defecto, firmware desactualizado y exposición directa a internet**. Cinco mitigaciones básicas (credenciales fuertes, segmentación, sin port forward, firmware al día, inventario) cubren el grueso del riesgo. Aplicarlas no requiere presupuesto grande; requiere **disciplina**. La diferencia con las redes que sufren incidentes es exactamente esa.
+
+## Fuentes y referencias
+
+- [OWASP IoT Top 10](https://owasp.org/www-project-internet-of-things/)
+- [CISA Cybersecurity Advisories](https://www.cisa.gov/news-events/cybersecurity-advisories)
+- [Wikipedia — Mirai (malware)](https://en.wikipedia.org/wiki/Mirai_(malware))
+- [Wikipedia — IP camera](https://en.wikipedia.org/wiki/IP_camera)

@@ -1,0 +1,245 @@
+/* config-hub.css - Hub de configuración (Panel de control)
+ * Usa exclusivamente tokens de design-tokens.css (DS).
+ */
+
+/* ---------- Header del hub: buscador + toggle Simple/Avanzado ---------- */
+.hub-controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.config-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.config-header h2 { margin: 0; font-size: 1.3rem; }
+.config-header p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; width: 100%; }
+
+.mode-toggle {
+  display: inline-flex;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-chip);
+  padding: 3px;
+  gap: 2px;
+}
+.mode-toggle button {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 7px 18px;
+  border-radius: var(--radius-chip);
+  transition: all 0.15s;
+  cursor: pointer;
+}
+.mode-toggle button.active {
+  background: var(--card);
+  color: var(--text);
+  box-shadow: var(--shadow-card);
+}
+
+.input-like {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  border-radius: var(--radius-btn);
+  padding: 8px 12px;
+  font-size: 0.88rem;
+  font-family: inherit;
+  min-width: 220px;
+}
+.input-like:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 1px;
+}
+
+/* ---------- Grid de categorías ---------- */
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.cat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+  text-align: left;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 20px;
+  transition: all 0.2s;
+  box-shadow: var(--shadow-card);
+  color: var(--text);
+}
+.cat-card:hover { border-color: var(--cyan); box-shadow: var(--shadow-accent); transform: translateY(-2px); }
+.cat-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  text-decoration: none;
+  color: inherit;
+}
+.cat-card-body h3 { margin: 0; font-size: 1rem; }
+.cat-card-body p { margin: 0; color: var(--muted); font-size: 0.85rem; flex: 1; }
+.cat-card .icon-wrap {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: var(--cyan-soft);
+  color: var(--cyan-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cat-card .icon-wrap svg { width: 21px; height: 21px; }
+
+/* ---------- Chip de ayuda (helper helpLink de views.ts) ---------- */
+.help-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--cyan-strong);
+  text-decoration: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-chip);
+  padding: 4px 10px;
+  background: var(--card);
+  transition: border-color 0.15s, background 0.15s;
+}
+.help-link::before {
+  content: '?';
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--cyan-soft);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+.help-link:hover { border-color: var(--cyan-strong); background: var(--cyan-soft); text-decoration: none; }
+.help-link:focus-visible { outline: 2px solid var(--cyan-strong); outline-offset: 2px; }
+.cat-card .help-link { position: absolute; top: 14px; right: 14px; }
+
+/* ---------- Encabezado de tarjetas de detalle (título + ayuda) ---------- */
+.settings-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.settings-card-head h3 { margin: 0; }
+
+/* ---------- Pills de estado + progreso ---------- */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  border-radius: var(--radius-chip);
+  padding: 3px 10px;
+  align-self: flex-start;
+}
+.status-ok { background: var(--success-bg); color: var(--success-text); }
+.status-pending {
+  background: color-mix(in srgb, var(--warning) 14%, transparent);
+  color: var(--warning);
+}
+.status-error { background: var(--danger-bg); color: var(--danger-text); }
+.status-neutral {
+  background: var(--bg2);
+  color: var(--muted);
+}
+.status-glyph { font-size: 0.8rem; line-height: 1; }
+.status-error-msg {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--danger-text);
+}
+
+.progress-track {
+  height: 6px;
+  background: var(--bg2);
+  border-radius: var(--radius-chip);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--brand-accent);
+  border-radius: var(--radius-chip);
+  transition: width 0.4s ease;
+}
+
+/* ---------- Detalle de integraciones ---------- */
+.hub-detail-title { font-size: 1.15rem; margin: 8px 0 4px; }
+.hub-detail-sub { margin: 0 0 16px; color: var(--muted); font-size: 0.86rem; }
+.hub-empty { margin: 0; color: var(--muted); font-size: 0.86rem; }
+
+.settings-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.settings-card h3 { font-size: 1rem; margin: 0 0 4px; }
+.settings-card > p { margin: 0 0 16px; color: var(--muted); font-size: 0.86rem; }
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 0;
+  border-top: 1px solid var(--border);
+}
+.setting-row:first-of-type { border-top: none; }
+.setting-row .s-label { font-size: 0.92rem; font-weight: 600; margin: 0; }
+.setting-row .s-desc { font-size: 0.8rem; color: var(--muted); margin: 2px 0 0; }
+.setting-row .s-control { flex-shrink: 0; }
+
+/* ---------- Switch on/off (auto-submit al cambiar) ---------- */
+.switch { position: relative; width: 44px; height: 24px; display: inline-block; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.switch .track {
+  position: absolute;
+  inset: 0;
+  background: var(--border);
+  border-radius: var(--radius-chip);
+  transition: background 0.2s;
+  cursor: pointer;
+}
+.switch .track::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  background: var(--on-accent);
+  border-radius: 50%;
+  transition: transform 0.2s;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.switch input:checked + .track { background: var(--success); }
+.switch input:checked + .track::after { transform: translateX(20px); }
+.switch input:disabled + .track { opacity: 0.55; cursor: not-allowed; }

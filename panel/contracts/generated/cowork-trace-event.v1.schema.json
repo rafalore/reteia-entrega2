@@ -1,0 +1,51 @@
+{
+ "$id": "cw:contract:cowork-trace-event:1.0.0",
+ "title": "Co-Work trace event (selection -> applied)",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "type": "object",
+ "properties": {
+  "trace_id": {
+   "type": "string"
+  },
+  "stage": {
+   "type": "string",
+   "enum": [
+    "selection",
+    "skill",
+    "proposal",
+    "approval",
+    "rejection",
+    "applied",
+    "conflict",
+    "denied",
+    "failed",
+    "expired",
+    "legacy",
+    "llm_call",
+    "policy"
+   ]
+  },
+  "actor": {
+   "type": "string",
+   "enum": [
+    "human",
+    "agent",
+    "system"
+   ]
+  },
+  "data": {
+   "type": "object",
+   "propertyNames": {
+    "type": "string"
+   },
+   "additionalProperties": {}
+  }
+ },
+ "required": [
+  "trace_id",
+  "stage",
+  "actor",
+  "data"
+ ],
+ "additionalProperties": false
+}

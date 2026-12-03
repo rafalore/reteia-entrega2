@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reteia Quick Post</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <img src="icons/icon48.svg" alt="Reteia" class="logo" />
+      <h1>Reteia Quick Post</h1>
+    </header>
+
+    <section id="auth-section" class="section">
+      <label for="api-key">API key</label>
+      <input type="password" id="api-key" placeholder="Ingresá tu API key" autocomplete="off" />
+      <p class="hint">
+        Obtené tu API key en <a href="#" id="open-options">Opciones de la extensión</a>.
+      </p>
+    </section>
+
+    <section class="section">
+      <div class="field-row">
+        <label for="network">Red</label>
+        <select id="network">
+          <option value="linkedin_personal">LinkedIn personal</option>
+          <option value="linkedin_page">LinkedIn página</option>
+          <option value="twitter">X / Twitter</option>
+          <option value="facebook_page">Facebook página</option>
+          <option value="instagram">Instagram</option>
+          <option value="bluesky">Bluesky</option>
+          <option value="threads">Threads</option>
+          <option value="mastodon">Mastodon</option>
+          <option value="blog">Blog</option>
+        </select>
+      </div>
+
+      <div class="field-row">
+        <label for="tone">Tono</label>
+        <select id="tone">
+          <option value="professional">Profesional</option>
+          <option value="casual">Casual</option>
+          <option value="witty">Ingenioso</option>
+          <option value="inspiring">Inspirador</option>
+          <option value="promotional">Promocional</option>
+        </select>
+      </div>
+
+      <div class="field-row" id="account-row" hidden>
+        <label for="account-id">Cuenta</label>
+        <select id="account-id">
+          <option value="">Predeterminada</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="section">
+      <label for="title">Título</label>
+      <input type="text" id="title" placeholder="Título del post" />
+
+      <label for="url">URL</label>
+      <input type="url" id="url" placeholder="https://…" />
+
+      <label for="selected-text">Texto seleccionado</label>
+      <textarea id="selected-text" rows="4" placeholder="Seleccioná texto en la página o escribí aquí."></textarea>
+
+      <label for="image-url">Imagen destacada</label>
+      <input type="url" id="image-url" placeholder="https://…" />
+      <img id="image-preview" src="" alt="Vista previa" hidden />
+    </section>
+
+    <div class="actions">
+      <button id="clip-btn" class="btn btn-secondary">Clip actual</button>
+      <button id="generate-btn" class="btn btn-primary">Generar borrador</button>
+    </div>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="shared.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

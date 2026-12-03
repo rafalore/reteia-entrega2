@@ -1,0 +1,165 @@
+---
+title: "FTTH en barrios cerrados: arquitectura técnica y económica"
+description: "Cómo se diseña una red FTTH para un barrio cerrado o country: topología GPON, cálculo de hilos, ROI y modelos de explotación con la administración."
+slug: "ftth-barrios-cerrados"
+pubDate: 2026-05-04
+updatedDate: 2026-05-04
+author: "Equipo Comway"
+category: "obras-telco"
+country: "both"
+tags: ["ftth", "barrios-cerrados", "gpon", "isp", "infraestructura"]
+heroImage: "/blog/ftth-barrios-cerrados-hero.webp"
+heroAlt: "Vista aérea de un barrio cerrado residencial con tendido visible de cableado en postería"
+draft: false
+sources:
+  - title: "ITU-T G.984 — GPON"
+    url: "https://en.wikipedia.org/wiki/G.984"
+  - title: "Wikipedia — Passive optical network (PON)"
+    url: "https://en.wikipedia.org/wiki/Passive_optical_network"
+  - title: "Wikipedia — Fiber to the x"
+    url: "https://en.wikipedia.org/wiki/Fiber_to_the_x"
+  - title: "Fiber Broadband Association — Fiber Resources"
+    url: "https://www.fiberbroadband.org/page/resources"
+---
+
+# FTTH en barrios cerrados: arquitectura técnica y económica
+
+Un barrio cerrado o country tiene una particularidad técnica: es un **microcosmos cerrado**, con una administración que controla la infraestructura interna y puede definir cómo se entrega internet a los lotes. Eso permite arquitecturas que en zona urbana abierta serían imposibles.
+
+Este post recorre cómo se diseña una red FTTH para un barrio cerrado, qué decisiones definen el ROI y qué modelos de explotación existen.
+
+## Por qué un barrio cerrado es un caso especial
+
+- **Una sola autoridad** (la administración o el consorcio) toma decisiones de infraestructura.
+- **Ductos y postería propios** —no hay que negociar con la municipalidad o con cooperativas eléctricas externas para el tendido interno.
+- **Densidad y geografía conocida**: 200 lotes en 30 hectáreas, todos los planos disponibles.
+- **Modelo económico claro**: hay un universo de potenciales clientes definido y una expensa que ya cobra la administración.
+
+Esa combinación permite optimizar costos a niveles que un ISP urbano no puede.
+
+## Arquitectura GPON estándar
+
+La tecnología dominante en FTTH para barrios cerrados es **GPON** (ITU-T G.984), por costo y madurez. Wikipedia describe PON como **"red de fibra óptica con acceso múltiple por división de tiempo y splitter ópticos pasivos"** ([fuente](https://en.wikipedia.org/wiki/Passive_optical_network)).
+
+### Topología típica
+
+```
+[POP / Headend]
+    |
+   OLT (Optical Line Terminal)
+    |   1 hilo de fibra
+    |
+[Splitter primario 1:8]
+    |--[Splitter secundario 1:8] --> 8 ONTs (lotes)
+    |--[Splitter secundario 1:8] --> 8 ONTs
+    |--[Splitter secundario 1:8] --> 8 ONTs
+    ...
+```
+
+Esto da **64 lotes por cada hilo** de fibra que sale de la OLT. Para un barrio de 200 lotes, alcanza con **4 hilos PON activos** + redundancia (idealmente 8 hilos para tener mitad de respaldo).
+
+### Especificaciones GPON aplicables ([fuente](https://en.wikipedia.org/wiki/G.984))
+
+- **Downstream**: hasta 2.4 Gbps compartidos por rama PON (típicamente 64 ONTs).
+- **Upstream**: hasta 1.2 Gbps compartidos.
+- **Split ratio**: hasta 1:128 nominal; en la práctica 1:32 o 1:64 para mantener balance óptico.
+- **Alcance**: hasta 60 km físicos; en barrios cerrados rara vez se superan 2-3 km.
+
+Con 1:64 y 64 lotes contratando 100 Mbps cada uno, la oferta nominal es 6.4 Gbps. El downstream PON tiene 2.4 Gbps. **No alcanza si todos descargan a tope simultáneamente** —pero estadísticamente el oversubscription funciona porque la simultaneidad real es mucho menor. Un buen diseño elige el split ratio en función del perfil de tráfico esperado.
+
+### Componentes
+
+1. **OLT** — equipo principal del lado del proveedor. Va en una sala técnica del barrio o en un POP cercano. Alimentación redundante, 24/7.
+2. **Cable troncal** — fibra single-mode (G.652D o G.657A1) que sale de la OLT y va hasta los splitters primarios.
+3. **Cajas de splitters** — preferentemente con splitters PLC ([planar lightwave circuit](https://en.wikipedia.org/wiki/Optical_splitter)) que tienen pérdida más uniforme.
+4. **Cable de distribución** — sale del splitter primario hacia los splitters secundarios (zonas).
+5. **Cable de acometida (drop)** — del splitter secundario hasta cada lote.
+6. **CTO / NAP** — caja final donde termina la red de planta y de donde sale la fibra al hogar.
+7. **ONT** — equipo en cada hogar.
+
+## Decisiones que definen el ROI
+
+### Tendido aéreo vs subterráneo
+
+- **Aéreo**: barato, rápido, pero estéticamente menos prolijo y vulnerable a clima/postería ajena. Costo orientativo por metro: 1x.
+- **Subterráneo en ducto existente**: 2-3x el costo aéreo, pero invisible y más seguro.
+- **Subterráneo con zanjeo nuevo**: 5-10x el aéreo. Solo en barrios premium o cuando la administración exige.
+
+En la mayoría de los countries argentinos se hace **aéreo en troncales y subterráneo solo en últimos metros** (acometida al lote vía ducto del propio lote).
+
+### Cantidad de hilos a tirar
+
+Tirar 12 hilos cuando solo se usan 4 cuesta marginalmente más que tirar 4. Tirar otros 12 hilos dos años después cuesta **lo mismo que la obra original**. Recomendación: dimensionar a **3-5x la necesidad inicial**.
+
+### Centralización vs distribución de splitters
+
+Centralizar splitters en una sala técnica facilita gestión y futuras mejoras. Distribuirlos por zonas reduce metros de cable (y costo del cable) pero complica intervenciones. Para barrios de hasta 300 lotes, la centralización suele ganar.
+
+### Hilos para servicios accesorios
+
+Mientras tendés FTTH, conviene reservar hilos para:
+
+- **CCTV de perímetro** (red privada, separada de internet residencial).
+- **Acceso vehicular** (lectoras de patentes, barrera).
+- **Iluminación inteligente** del barrio.
+- **Bombeo / piletas / SUM** con telemetría.
+
+Aprovechar la obra civil única para múltiples servicios mejora el ROI agregado.
+
+## Modelos de explotación
+
+### Modelo 1 — ISP integral
+
+Una empresa externa instala, mantiene y opera. Los vecinos contratan directo con esa empresa.
+
+- **Pro**: mínima carga operativa para la administración.
+- **Contra**: la administración no captura margen; depende del proveedor.
+
+### Modelo 2 — Infraestructura del barrio + ISP terciarizado
+
+La administración financia la red (la obra es del barrio). Un proveedor opera el servicio mediante contrato. Los ingresos van al barrio (vía expensa o cobro separado), descontando el fee del operador.
+
+- **Pro**: la administración capitaliza la inversión, controla calidad.
+- **Contra**: requiere capacidad técnica para gestionar al operador.
+
+### Modelo 3 — Multi-operador sobre la misma infraestructura
+
+La fibra es del barrio y se ofrece a varios proveedores como **acceso mayorista**. Los vecinos eligen entre dos o tres ISPs.
+
+- **Pro**: máxima libertad de elección, competencia mejora calidad.
+- **Contra**: complejidad técnica (requiere splitter dedicado por operador, OLT propia o virtual, gestión de SLA inter-operador).
+
+Para barrios chicos (< 100 lotes) el modelo 1 o 2 son los realistas. Para barrios grandes o ya con conflictos de servicio, el modelo 3 puede ser política y técnicamente viable.
+
+## Estimación gruesa de inversión (orientativa)
+
+Para un barrio de 200 lotes, distribuidos en 30 hectáreas, con tendido aéreo en troncales y acometida a cada lote:
+
+- **OLT, splitters, ODF**: capital específico del operador.
+- **Cable troncal y distribución**: kilómetros varios de cable de 12-24 hilos.
+- **ONTs**: una por lote contratante.
+- **Mano de obra de tendido y certificación OTDR**.
+- **Energía y sala técnica adaptada** en el POP del barrio.
+- **Diseño y permisos internos**.
+
+El costo total se amortiza típicamente en **24 a 48 meses** con tasa de penetración del 60-80%, dependiendo del precio del abono y del modelo de explotación. Los números puntuales dependen del país, de los costos de obra civil del año y del cable elegido —no me animo a poner cifras sin contexto local.
+
+## Lo que se suele subestimar
+
+- **El POP del barrio** necesita energía estable, climatización y aterramiento serio. La sala donde va la OLT no puede ser un cuarto de servicio compartido con una bomba de pileta.
+- **La conectividad upstream** del barrio hacia internet (la fibra que llega desde el carrier al POP del barrio) tiene que estar **dimensionada** para la demanda agregada. Si vendés 200 lotes con 200 Mbps cada uno y solo tenés 1 Gbps de bajada al barrio, vas a tener clientes infelices.
+- **El soporte 24/7** real. La administración tiene que poder llamar a alguien las 3 AM cuando se cae todo. Eso se contrata, y se factura.
+- **La gestión de altas, bajas y morosidad**. Cuando un vecino deja de pagar, alguien tiene que cortarle el servicio. Si el operador y la administración no se ponen de acuerdo en quién hace qué, los morosos crecen.
+
+## Conclusión
+
+FTTH en barrio cerrado es una de las inversiones de infraestructura con **mejor ROI** dentro de telco, porque concentra densidad y control. Bien diseñada, una red queda andando 15-25 años con mantenimiento mínimo y se convierte en un activo del barrio. Mal diseñada —subdimensionada, sin reservas, con un único ISP cautivo— se convierte en una fuente recurrente de quejas en asambleas.
+
+La diferencia está en las decisiones del primer año: cantidad de hilos tirados, calidad de los empalmes, dimensionamiento del upstream y modelo de explotación elegido.
+
+## Fuentes y referencias
+
+- [Wikipedia — G.984 (GPON)](https://en.wikipedia.org/wiki/G.984)
+- [Wikipedia — Passive optical network](https://en.wikipedia.org/wiki/Passive_optical_network)
+- [Wikipedia — Fiber to the x](https://en.wikipedia.org/wiki/Fiber_to_the_x)
+- [Fiber Broadband Association](https://www.fiberbroadband.org/page/resources)

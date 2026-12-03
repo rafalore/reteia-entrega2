@@ -1,0 +1,9 @@
+---
+import CountryLayout from '../../../layouts/CountryLayout.astro';
+import AboutSection from '../../../components/AboutSectionV2.astro';
+import { useTranslations } from '../../../i18n/utils';
+const t = useTranslations('en');
+---
+<CountryLayout country="py" title={t('about.title') + ' — Comway Paraguay SA'} description="Meet Comway Paraguay SA: over a decade building true connections from Asunción, Paraguay. End-to-end telecom, applied AI, connectivity, automation and security.">
+  <AboutSection />
+</CountryLayout>

@@ -1,0 +1,237 @@
+---
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+import { TURNSTILE_SITEKEY, TURNSTILE_API_URL, TURNSTILE_SCRIPT_SRI } from '../config/turnstile';
+import { getCountryFromUrl } from '../i18n/companies';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const country = getCountryFromUrl(Astro.url) ?? 'ar';
+const lawRef = country === 'py' ? 'Ley N° 6534/2020' : 'Ley 25.326';
+
+// Consent label por idioma. AR/PY solo difieren en la cita legal (en español).
+const consentText: Record<string, { pre: string; link: string; post: string }> = {
+  es: { pre: 'Acepto la ',           link: 'Política de Privacidad', post: ` y autorizo el tratamiento de mis datos personales conforme la ${lawRef} para responder a esta consulta.` },
+  en: { pre: 'I accept the ',         link: 'Privacy Policy',          post: ' and authorize the processing of my personal data to respond to this inquiry.' },
+  pt: { pre: 'Aceito a ',             link: 'Política de Privacidade', post: ' e autorizo o tratamento dos meus dados pessoais para responder a esta consulta.' },
+  zh: { pre: '我接受',                link: '隐私政策',                  post: '并授权处理我的个人数据以回复此询问。' },
+};
+const consent = consentText[lang] ?? consentText.es;
+// Doc legal solo existe en ES; siempre linkeamos al ES.
+const privacyHref = '/legal/privacidad';
+---
+
+<form
+  action="/submit-form.php"
+  method="POST"
+  class="grid gap-5 rounded-lg p-6 sm:p-8"
+  data-contact-form
+>
+  <input type="hidden" name="lang" value={lang} />
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <label class="block">
+      <span class="mb-1 block text-sm font-medium text-secondary-700">
+        {t('contact.form.name')} <span class="text-red-500">*</span>
+      </span>
+      <input
+        type="text"
+        name="nombre"
+        required
+        autocomplete="name"
+        class="block w-full rounded-md border border-secondary-300 px-3 py-2 text-sm shadow-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
+      />
+    </label>
+
+    <label class="block">
+      <span class="mb-1 block text-sm font-medium text-secondary-700">
+        {t('contact.form.company')}
+      </span>
+      <input
+        type="text"
+        name="empresa"
+        autocomplete="organization"
+        class="block w-full rounded-md border border-secondary-300 px-3 py-2 text-sm shadow-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
+      />
+    </label>
+
+    <label class="block">
+      <span class="mb-1 block text-sm font-medium text-secondary-700">
+        {t('contact.form.email')} <span class="text-red-500">*</span>
+      </span>
+      <input
+        type="email"
+        name="email"
+        required
+        autocomplete="email"
+        class="block w-full rounded-md border border-secondary-300 px-3 py-2 text-sm shadow-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
+      />
+    </label>
+
+    <label class="block">
+      <span class="mb-1 block text-sm font-medium text-secondary-700">
+        {t('contact.form.phone')} <span class="text-red-500">*</span>
+      </span>
+      <input
+        type="tel"
+        name="telefono"
+        required
+        autocomplete="tel"
+        class="block w-full rounded-md border border-secondary-300 px-3 py-2 text-sm shadow-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
+      />
+    </label>
+
+    <label class="block">
+      <span class="mb-1 block text-sm font-medium text-secondary-700">
+        {t('contact.form.country')} <span class="text-red-500">*</span>
+      </span>
+      <select
+        name="pais"
+        required
+        data-country-select
+        class="block w-full rounded-md border border-secondary-300 px-3 py-2 text-sm shadow-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
+      >
+        <option value="">{t('contact.form.country.placeholder')}</option>
+      </select>
+    </label>
+
+    <label class="block">
+      <span class="mb-1 block text-sm font-medium text-secondary-700">
+        {t('contact.form.service')} <span class="text-red-500">*</span>
+      </span>
+      <select
+        name="servicio"
+        required
+        class="block w-full rounded-md border border-secondary-300 px-3 py-2 text-sm shadow-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
+      >
+        <option value="">{t('contact.form.service.placeholder')}</option>
+        <option value="Infraestructura">{t('contact.form.service.infra')}</option>
+        <option value="Consultoría IT">{t('contact.form.service.consult')}</option>
+        <option value="Networking">{t('contact.form.service.network')}</option>
+        <option value="Ciberseguridad">{t('contact.form.service.cyber')}</option>
+        <option value="Soporte técnico">{t('contact.form.service.support')}</option>
+        <option value="Soluciones Cloud">{t('contact.form.service.cloud')}</option>
+        <option value="Otros">{t('contact.form.service.other')}</option>
+      </select>
+    </label>
+  </div>
+
+  <label class="block">
+    <span class="mb-1 block text-sm font-medium text-secondary-700">
+      {t('contact.form.message')} <span class="text-red-500">*</span>
+    </span>
+    <textarea
+      name="mensaje"
+      required
+      rows="5"
+      class="block w-full rounded-md border border-secondary-300 px-3 py-2 text-sm shadow-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
+    ></textarea>
+  </label>
+
+  <label class="flex gap-2 items-start text-sm cw-muted cw-consent">
+    <input type="checkbox" name="acepta_privacidad" required value="1" class="mt-1 flex-shrink-0" />
+    <span>
+      {consent.pre}
+      <a href={privacyHref} target="_blank" rel="noopener" class="underline" style="color: var(--color-accent-cyan);">{consent.link}</a>
+      {consent.post}
+    </span>
+  </label>
+
+  <div class="cf-turnstile" data-sitekey={TURNSTILE_SITEKEY} data-theme="auto"></div>
+
+  <button
+    type="submit"
+    class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base font-semibold cw-cta-primary disabled:opacity-50"
+  >
+    {t('contact.form.submit')}
+  </button>
+</form>
+
+<script src={TURNSTILE_API_URL} integrity={TURNSTILE_SCRIPT_SRI} crossorigin="anonymous" async defer></script>
+
+<script>
+  // Public web lead-capture (CW-81): when PUBLIC_LEAD_CAPTURE_URL is set, the
+  // form posts JSON to the Reteia panel's public capture endpoint instead of
+  // the GoDaddy PHP. Without the variable, today's behavior (submit-form.php)
+  // stays untouched. The error message is generic on purpose: it never reveals
+  // whether the endpoint is disabled or what failed.
+  const LEAD_CAPTURE_URL = import.meta.env.PUBLIC_LEAD_CAPTURE_URL || '';
+  const initLeadCapture = () => {
+    if (!LEAD_CAPTURE_URL) return;
+    const form = document.querySelector('[data-contact-form]') as HTMLFormElement | null;
+    if (!form || form.dataset.leadCaptureWired) return;
+    form.dataset.leadCaptureWired = '1';
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = form.querySelector('button[type="submit"]') as HTMLButtonElement | null;
+      if (btn) btn.disabled = true;
+      const fd = new FormData(form);
+      try {
+        const res = await fetch(LEAD_CAPTURE_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: fd.get('nombre') || '',
+            email: fd.get('email') || '',
+            phone: fd.get('telefono') || '',
+            company: fd.get('empresa') || '',
+            message: fd.get('mensaje') || '',
+            website: '',
+          }),
+        });
+        if (!res.ok) throw new Error('lead capture failed');
+        // Same destination as the PHP flow: thanks page per language.
+        const lang = fd.get('lang') || 'es';
+        window.location.href = lang === 'en' ? '/en/thanks/' : lang === 'zh' ? '/zh/thanks/' : '/gracias/';
+      } catch {
+        form.querySelectorAll('[data-capture-error]').forEach((el) => el.remove());
+        form.insertAdjacentHTML(
+          'beforeend',
+          '<p role="alert" data-capture-error class="text-sm" style="color: var(--color-danger, #b91c1c);">No pudimos enviar tu mensaje. Escribinos a <a href="mailto:info@comway.com.ar" class="underline">info@comway.com.ar</a> y lo vemos enseguida.</p>'
+        );
+        if (btn) btn.disabled = false;
+      }
+    });
+  };
+
+  // Populate country list using Intl.DisplayNames + auto-detect via /api/geo.php (server-side ipinfo)
+  const init = () => {
+    initLeadCapture();
+    const select = document.querySelector('[data-country-select]') as HTMLSelectElement | null;
+    if (!select || select.options.length > 1) return;
+    try {
+      const lang = (document.documentElement.lang || 'es').split('-')[0];
+      const display = new Intl.DisplayNames([lang], { type: 'region' });
+      // Common ISO 3166-1 alpha-2 list (subset; backend accepts any string anyway)
+      const codes = ['AR','PY','CL','BR','UY','BO','PE','CO','VE','EC','MX','US','ES','CN','IT','DE','FR','GB','PT','OT'];
+      const opts: Array<{ code: string; name: string }> = [];
+      for (const c of codes) {
+        if (c === 'OT') { opts.push({ code: 'OT', name: '—' }); continue; }
+        try { opts.push({ code: c, name: display.of(c) || c }); } catch { opts.push({ code: c, name: c }); }
+      }
+      opts.sort((a, b) => a.name.localeCompare(b.name));
+      for (const { code, name } of opts) {
+        const opt = document.createElement('option');
+        opt.value = code;
+        opt.textContent = name;
+        select.appendChild(opt);
+      }
+    } catch (e) {
+      // older browsers — leave just the placeholder
+    }
+
+    // Try to preselect via server-side proxy (no token in client)
+    fetch('/api/geo.php', { credentials: 'omit' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data && data.country && select) {
+          const match = Array.from(select.options).find(
+            (o) => o.value.toUpperCase() === String(data.country).toUpperCase()
+          );
+          if (match) select.value = match.value;
+        }
+      })
+      .catch(() => {});
+  };
+  init();
+  document.addEventListener('astro:page-load', init);
+</script>

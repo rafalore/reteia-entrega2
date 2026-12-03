@@ -1,0 +1,208 @@
+---
+/**
+ * Landing EN (CW-152): Business Automation — Salta, Argentina.
+ * EN version of /ar/automatizacion-salta (industrial automation, business domotics, IoT, AI consulting).
+ */
+import CountryLayout from '../../../layouts/CountryLayout.astro';
+import { COMPANIES, yearsInBusiness } from '../../../i18n/companies';
+const YEARS = yearsInBusiness();
+
+const company = COMPANIES.ar;
+
+const title = 'Business Automation Argentina · Industrial domotics, IoT & AI consulting | Comway';
+const description =
+  'Industrial automation, business domotics and IoT in Salta, Argentina: access control, AI-powered CCTV and autonomous AI agents. Headquarters in Salta with a 24/7 NOC. Get a quote for your project today.';
+
+const keywords = [
+  'business automation Salta Argentina',
+  'industrial automation Salta',
+  'business domotics Salta',
+  'access control Salta',
+  'AI consulting Salta',
+  'industrial IoT Salta',
+  'AI CCTV Salta',
+];
+
+const faqs = [
+  {
+    question: 'What is industrial automation and what can be automated in Salta?',
+    answer:
+      'Industrial automation integrates sensors, controllers (PLC, SCADA), connectivity (LoRaWAN, NB-IoT, fiber) and management software so machines and processes run without human intervention. In Salta it applies to wineries in the Cafayate valley, agroindustry in the Lerma Valley, cold storage, tobacco plants, logistics warehouses in the industrial park, corporate buildings and medical centers in Salta city.',
+  },
+  {
+    question: 'Do you work with specific brands or are you multi-vendor?',
+    answer:
+      'Multi-vendor. We work with Siemens, Schneider, Allen-Bradley, Loxone, Crestron, KNX, Z-Wave, Zigbee, Matter and open-source platforms (Home Assistant, Node-RED). Stack choice depends on the project, budget and compatibility with the client\'s legacy systems.',
+  },
+  {
+    question: 'Can you integrate with the SCADA or ERP systems I already have?',
+    answer:
+      'Yes. Integration with SCADA, ERP (SAP, Microsoft Dynamics, Tango, Bejerman), PLM or custom systems is central to our projects. We use REST APIs, MQTT, OPC-UA or native connectors as appropriate.',
+  },
+  {
+    question: 'How much does an automation project cost for a mid-sized company?',
+    answer:
+      'It depends on scope. A basic business domotics project (smart lighting, centralized HVAC, access control) starts at values affordable for mid-sized offices. Full industrial automation with SCADA, IoT and dashboards starts at higher investments. We do a free site visit and build a custom quote.',
+  },
+  {
+    question: 'Do you have an office in Salta?',
+    answer:
+      'Yes, our headquarters is in Salta: Av. de los Incas 04, Bº Grand Bourg, Salta city. We have local technical staff, own vehicles, a 24/7 NOC and in-province stock. We are an operator physically based in Salta — not a delegated brand with remote support from Buenos Aires.',
+  },
+];
+---
+
+<CountryLayout
+  country="ar"
+  title={title}
+  description={description}
+  keywords={keywords}
+  faqs={faqs}
+  ogImage="/og/automatizacion-salta.jpg"
+>
+  <section class="relative overflow-hidden">
+    <div class="absolute inset-0 -z-10" aria-hidden="true"
+         style="background: linear-gradient(135deg, #00081A 0%, #001F3F 60%, #00152B 100%);"></div>
+    <div class="absolute inset-0 -z-10 opacity-30" aria-hidden="true"
+         style="background:
+           radial-gradient(ellipse at 25% 30%, rgba(30,144,255,0.30), transparent 60%),
+           radial-gradient(ellipse at 75% 60%, rgba(0,255,255,0.22), transparent 60%);"></div>
+
+    <div class="mx-auto max-w-5xl px-4 py-24 sm:px-6 sm:py-28 lg:px-8 lg:py-32">
+      <span class="cw-chip">
+        <span class="inline-block h-1.5 w-1.5 rounded-full" style="background:#00FFFF;box-shadow:0 0 8px #00FFFF;"></span>
+        B2B · SALTA · ARGENTINA
+      </span>
+      <nav aria-label="Breadcrumb" class="mt-4 text-sm cw-muted">
+        <a href="/ar/en/">Home</a> · <a href="/ar/en/services/business">Services</a> · <span>Business Automation Salta</span>
+      </nav>
+      <h1 class="cw-bigh1 mt-6">Business automation in Salta, Argentina · Industrial domotics & IoT</h1>
+      <p class="mt-6 max-w-3xl text-lg leading-relaxed sm:text-xl cw-muted" style="text-wrap: pretty;">
+        Sensors, telemetry, access control, AI-powered CCTV and autonomous AI agents for companies in
+        Salta city, Grand Bourg, San Lorenzo and the industrial park. Multi-vendor stack with a 24/7 NOC
+        and headquarters in Salta.
+      </p>
+      <div class="mt-10 flex flex-wrap gap-4">
+        <a href="/ar/en/contact?ref=business-automation" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-primary">
+          Get a project quote in Salta
+          <svg class="ml-2 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+        <a href={`https://wa.me/${company.salesWhatsapp}?text=Hi%20Comway%2C%20I%20want%20to%20automate%20my%20business%20in%20Salta`} target="_blank" rel="noopener" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-secondary">
+          Direct WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-20 sm:py-24" style="background: linear-gradient(180deg, #00081A 0%, #001025 100%);">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 prose-cw">
+      <h2 class="cw-h2">Why Comway in Salta?</h2>
+      <p>
+        Comway has spent more than {YEARS} years deploying telecommunications, automation and IoT
+        projects from Salta. Our headquarters is at Av. de los Incas 04, Bº Grand Bourg, Salta city:
+        local technical staff, own vehicles, a 24/7 NOC and in-province stock. We work with industrial
+        clients, wholesale businesses, wineries, corporate buildings and medical centers across Salta
+        city and the northern corridor. We bring something few companies in the field have: field
+        engineering + AI consulting + ongoing support, all under a single contract.
+      </p>
+      <p>
+        Comway SRL is licensed under <strong>ENACOM Resolution 52-E/2017</strong>, CUIT
+        30-71227020-5. Being physically based in Salta, response times for field work, maintenance
+        and support are immediate — with no dependence on third parties from other provinces.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Automation services for businesses in Salta</h2>
+      <p>
+        The portfolio covers the full cycle from sensor to executive dashboard. We combine industrial
+        domotics with AI consulting and implementation to differentiate ourselves from traditional
+        installers:
+      </p>
+      <ul class="cw-list">
+        <li><strong>Business domotics:</strong> smart lighting, centralized HVAC, motorized blinds and curtains, multiroom audio, scenes scheduled by time or occupancy.</li>
+        <li><strong>Access control:</strong> fingerprint and facial biometrics, RFID readers, role-based management, HR and camera integration.</li>
+        <li><strong>AI-powered CCTV:</strong> people counting, anomalous behavior detection, ANPR (license plate reading), attribute-based forensic search.</li>
+        <li><strong>Industrial IoT:</strong> LoRaWAN / NB-IoT / 4G sensors for telemetry of plants, warehouses, cold storage and silos. Integration with existing SCADA/ERP.</li>
+        <li><strong>Business solar energy:</strong> design and construction of on-grid and hybrid photovoltaic installations with remote monitoring.</li>
+        <li><strong>AI consulting and implementation:</strong> autonomous WhatsApp agents, process automation, predictive models on client data.</li>
+        <li><strong>Corporate networks:</strong> LAN/WAN/Wi-Fi 6/6E with VLAN segmentation, firewall and proactive monitoring.</li>
+        <li><strong>OT cybersecurity:</strong> industrial network protection, segmentation, PLC hardening and traffic monitoring.</li>
+      </ul>
+
+      <h2 class="cw-h2 mt-12">Real use cases in Salta and surroundings</h2>
+      <h3 class="cw-h3">Winery in the Cafayate valley</h3>
+      <p>
+        Industrial IoT deployment across cellars and the packing room: barrel temperature and humidity
+        sensors, cold room telemetry, RFID stock control and live dashboards for management. Integration
+        with the existing ERP. Documented ROI in under 8 months through reduced losses and better
+        traceability on export batches.
+      </p>
+      <h3 class="cw-h3">Corporate building in Salta city</h3>
+      <p>
+        Full domotics in a 7-floor office building in downtown Salta: DALI lighting with presence and
+        daylight sensors, centralized HVAC with independent zones, biometric access control for 240
+        employees, AI-powered CCTV over entrances and common areas. Electrical consumption cut by 31%
+        in the first year.
+      </p>
+      <h3 class="cw-h3">Medical center in Bº Grand Bourg</h3>
+      <p>
+        Integrated access control system, AI CCTV for waiting-room people counting and crowding alerts,
+        per-consultory lighting and HVAC automation, plus a WhatsApp AI agent for 24/7 appointment
+        management integrated with the existing clinical system. Full-stack delivery in 4 months.
+      </p>
+      <h3 class="cw-h3">Logistics warehouse in the industrial park</h3>
+      <p>
+        Warehouse automation with RFID pallet tracking, industrial door telemetry, ANPR CCTV over the
+        loading dock and a real-time executive dashboard. Redundant connectivity with a dedicated
+        primary link and a backup radio link.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Operational coverage in Salta</h2>
+      <p>
+        We keep active operations with our own field crews in the following areas:
+      </p>
+      <ul class="cw-list">
+        <li><strong>Salta city:</strong> downtown, Grand Bourg, Villa Mitre, Tres Cerritos, Bº Norte, industrial park.</li>
+        <li><strong>San Lorenzo and Vaqueros:</strong> commercial and industrial corridor south of the city.</li>
+        <li><strong>Cerrillos and Rosario de Lerma:</strong> agroindustry and logistics in the Lerma Valley.</li>
+        <li><strong>La Caldera and Campo Quijano:</strong> western corridor and tourism projects.</li>
+        <li><strong>Province interior:</strong> Cafayate, San Ramón de la Nueva Orán, Metán, Rosario de la Frontera (specific projects evaluated case by case).</li>
+      </ul>
+
+      <h2 class="cw-h2 mt-12">Frequently asked questions</h2>
+      {faqs.map((f) => (
+        <details class="cw-faq">
+          <summary>{f.question}</summary>
+          <p>{f.answer}</p>
+        </details>
+      ))}
+
+      <div class="mt-16 rounded-2xl p-8 sm:p-10" style="background: linear-gradient(135deg, rgba(30,144,255,0.18), rgba(0,255,255,0.10)); border: 1px solid rgba(0,255,255,0.30);">
+        <h2 class="cw-h2" style="margin-top:0;">Ready to automate your business in Salta?</h2>
+        <p>
+          Free site visit, full proposal in 24-48 hours and a single partner responsible for the whole
+          stack. No hidden subcontracting.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-4">
+          <a href="/ar/en/contact?ref=business-automation" class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-primary">Request a quote</a>
+          <a href={`tel:+${company.salesWhatsapp}`} class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-secondary">Call {company.salesPhone}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .cw-bigh1 { font-size: clamp(2.25rem, 5vw, 4rem); font-weight: 800; line-height: 1.06; letter-spacing: -0.025em; text-wrap: balance; background: linear-gradient(135deg, #FFFFFF 0%, #00FFFF 60%, #1E90FF 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .cw-h2 { font-size: clamp(1.6rem, 3vw, 2.25rem); font-weight: 800; letter-spacing: -0.02em; margin-top: 2.5rem; margin-bottom: 1rem; }
+    .cw-h3 { font-size: 1.25rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.5rem; color: var(--color-accent-cyan, #00FFFF); }
+    .prose-cw p { line-height: 1.75; margin: 0.75rem 0; color: rgba(230, 240, 255, 0.85); text-wrap: pretty; }
+    .prose-cw strong { color: #FFFFFF; }
+    .prose-cw a { color: #00FFFF; text-decoration: underline; }
+    .cw-list { margin: 1rem 0; padding-left: 1.25rem; line-height: 1.85; color: rgba(230,240,255,0.85); }
+    .cw-list li { margin: 0.4rem 0; list-style: disc; }
+    .cw-faq { margin: 0.75rem 0; padding: 1rem 1.25rem; border-radius: 12px; border: 1px solid rgba(0,255,255,0.18); background: linear-gradient(135deg, rgba(0,42,85,0.45), rgba(0,21,43,0.45)); }
+    .cw-faq summary { cursor: pointer; font-weight: 600; color: #FFFFFF; list-style: none; }
+    .cw-faq summary::-webkit-details-marker { display: none; }
+    .cw-faq[open] summary { color: var(--color-accent-cyan, #00FFFF); }
+    .cw-faq p { margin-top: 0.75rem; line-height: 1.7; color: rgba(230,240,255,0.82); }
+  </style>
+</CountryLayout>

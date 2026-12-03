@@ -1,0 +1,91 @@
+---
+/**
+ * /ar/legal/[slug] — renderiza cada documento legal AR (markdown).
+ *
+ * Slugs disponibles:
+ *   contrato, privacidad, terminos, cookies, aviso-legal, baja, reclamos,
+ *   sla, aup, bot-justo, aviso-formularios, banner-cookies, footer-links
+ */
+import { getCollection, render } from 'astro:content';
+import LegalDocLayout from '../../../layouts/LegalDocLayout.astro';
+
+export async function getStaticPaths() {
+  const docs = await getCollection('legal-ar');
+  return docs.map((doc) => ({
+    params: { slug: doc.id },
+    props: { doc },
+  }));
+}
+
+const { doc } = Astro.props;
+const { Content } = await render(doc);
+
+const TITLES: Record<string, { title: string; description: string }> = {
+  'contrato': {
+    title: 'Contrato de Prestación de Servicios — Comway Argentina',
+    description: 'Contrato de Prestación de Servicios de Telecomunicaciones de Comway SRL (v3.0) para clientes en Argentina, conforme a la Ley 24.240 y la Resolución ENACOM 733/2017.',
+  },
+  'privacidad': {
+    title: 'Política de Privacidad — Comway Argentina',
+    description: 'Política de Privacidad de Comway SRL: cómo recopilamos, usamos y protegemos tus datos personales en comway.com.ar, conforme a la Ley 25.326 de Protección de Datos.',
+  },
+  'terminos': {
+    title: 'Términos y Condiciones — Comway Argentina',
+    description: 'Términos y Condiciones del servicio de Comway SRL en Argentina: marco contractual de los servicios de telecomunicaciones y soluciones tecnológicas de comway.com.ar.',
+  },
+  'cookies': {
+    title: 'Política de Cookies — Comway Argentina',
+    description: 'Política de Cookies de Comway SRL: qué cookies usa comway.com.ar, con qué finalidad y por cuánto tiempo, y cómo gestionarlas. Complementa la Política de Privacidad.',
+  },
+  'aviso-legal': {
+    title: 'Aviso Legal — Comway Argentina',
+    description: 'Aviso Legal de Comway SRL, titular de comway.com.ar: identificación del prestador y condiciones de uso, conforme a la normativa TIC argentina (ENACOM).',
+  },
+  'baja': {
+    title: 'Procedimiento de Baja — Comway Argentina',
+    description: 'Procedimiento de baja del servicio Comway SRL en Argentina: pasos, plazos y efectos de la baja, conforme a la Res. 316/2018 SCI (Botón de Baja) y la Res. ENACOM 733/2017.',
+  },
+  'reclamos': {
+    title: 'Procedimiento de Reclamos — Comway Argentina',
+    description: 'Procedimiento de Reclamos de Comway SRL: cómo presentar un reclamo, plazos máximos de respuesta y vías de escalamiento ante ENACOM y Defensa del Consumidor (Ley 24.240).',
+  },
+  'sla': {
+    title: 'SLA y Calidad de Servicio — Comway Argentina',
+    description: 'Política de Calidad del Servicio (SLA) de Comway SRL: parámetros de calidad del servicio de internet, conforme al Reglamento de Calidad TIC (Res. ENACOM 580/2018).',
+  },
+  'aup': {
+    title: 'Política de Uso Aceptable — Comway Argentina',
+    description: 'Política de Uso Aceptable (AUP) de Comway SRL: usos permitidos y prohibidos; forma parte del contrato y su incumplimiento puede derivar en la baja del servicio.',
+  },
+  'bot-justo': {
+    title: 'Aviso de Bot Justo — Comway Argentina',
+    description: 'Aviso sobre Justo, el asistente automatizado de Comway SRL: qué es, en qué puede ayudarte (servicio, facturación, visitas técnicas) y cómo hablar con un operador humano.',
+  },
+  'aviso-formularios': {
+    title: 'Aviso en Formularios — Comway Argentina',
+    description: 'Aviso bajo formularios web de Comway SRL (art. 6, Ley 25.326): texto que acompaña a cada formulario que recolecte datos personales y sus condiciones de tratamiento.',
+  },
+  'banner-cookies': {
+    title: 'Banner de Cookies — Comway Argentina',
+    description: 'Texto e instrucciones del banner de cookies de comway.com.ar: cuándo es obligatorio (si el sitio usa tracking de terceros) y cuándo las cookies técnicas no lo requieren.',
+  },
+  'footer-links': {
+    title: 'Footer Legal — Comway Argentina',
+    description: 'Pie de página de comway.com.ar: links legales obligatorios y deberes de información del prestador TIC y de transparencia al consumidor (Resolución ENACOM 733/2017).',
+  },
+};
+
+const meta = TITLES[doc.id] ?? {
+  title: `${doc.id} — Comway Argentina`,
+  description: `Documento legal ${doc.id} de Comway SRL.`,
+};
+---
+
+<LegalDocLayout
+  country="ar"
+  title={meta.title}
+  description={meta.description}
+  slug={doc.id}
+>
+  <Content />
+</LegalDocLayout>

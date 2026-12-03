@@ -1,0 +1,247 @@
+---
+/**
+ * Landing SEO local: Redes empresariales Salta.
+ * Solo ES (target SEO local AR). Cableado, WiFi corporativo, VLAN, VPN, firewall.
+ */
+import CountryLayout from '../../layouts/CountryLayout.astro';
+import { COMPANIES } from '../../i18n/companies';
+
+const company = COMPANIES.ar;
+
+const title = 'Redes Empresariales Argentina · Networking corporativo con SLA';
+const description =
+  'Redes empresariales en Salta: cableado estructurado, WiFi profesional, VLAN, VPN y firewall. Cisco, MikroTik, Ubiquiti, Fortinet, HPE Aruba. Instalación llave en mano en Salta capital, Cerrillos y San Lorenzo.';
+
+const keywords = [
+  'redes empresariales Salta',
+  'networking Salta',
+  'redes Salta',
+  'cableado estructurado Salta',
+  'red corporativa Salta',
+  'LAN empresas Salta',
+  'VLAN Salta',
+  'firewall Salta',
+  'switching Cisco Salta',
+  'MikroTik Salta',
+];
+
+const faqs = [
+  {
+    question: '¿Cuánto cuesta cablear una oficina en Salta?',
+    answer:
+      'Depende del metraje, cantidad de bocas y categoría (CAT6 vs CAT6A). En Salta capital, una oficina promedio de 20 puestos con cableado CAT6, patch panel, rack y certificación por fluke se ubica entre USD 2.500 y USD 4.500 llave en mano. Cotización sin cargo con visita técnica.',
+  },
+  {
+    question: '¿Qué diferencia hay entre WiFi doméstico y WiFi profesional en una empresa de Salta?',
+    answer:
+      'El WiFi profesional usa APs con roaming L2 (802.11r/k/v), tolera decenas o cientos de dispositivos simultáneos, permite segmentar red corporativa y de invitados (VLAN + portal cautivo), y se gestiona centralmente. Un router doméstico colapsa arriba de 15-20 dispositivos activos y no tiene visibilidad ni seguridad de nivel empresarial.',
+  },
+  {
+    question: '¿Instalan redes con equipamiento Cisco o MikroTik en Salta?',
+    answer:
+      'Sí. Somos integradores multivendor: Cisco (Catalyst, Meraki), MikroTik (CRS, CCR, hAP), Ubiquiti UniFi, HPE Aruba y Fortinet FortiGate. Recomendamos la marca según presupuesto, escala y perfil operativo de la empresa en Salta.',
+  },
+  {
+    question: '¿Pueden segmentar la red con VLAN para separar áreas administrativas y operativas?',
+    answer:
+      'Sí. Diseñamos topologías con VLAN por área (admin, ventas, invitados, IoT, cámaras) y aplicamos ACL entre segmentos. Esto reduce superficie de ataque y cumple con buenas prácticas de seguridad para empresas de Salta que manejan datos sensibles.',
+  },
+  {
+    question: '¿Ofrecen soporte técnico continuo después de la instalación de la red?',
+    answer:
+      'Sí. Contratos de soporte gestionado con monitoreo 24/7 desde nuestro NOC en Salta, SLA de respuesta y visitas preventivas trimestrales. Tenemos stock de repuestos críticos en la sede de Grand Bourg para reemplazos en el día.',
+  },
+  {
+    question: '¿Cubren instalaciones en zonas fuera del casco urbano de Salta?',
+    answer:
+      'Sí. Trabajamos en Salta capital, Cerrillos, San Lorenzo, Grand Bourg, Vaqueros, Villa Palacios, Ciudad del Milagro, Tres Cerritos, La Caldera y Rosario de Lerma. Para localidades más alejadas del Valle de Lerma coordinamos con anticipación.',
+  },
+];
+---
+
+<CountryLayout
+  country="ar"
+  title={title}
+  description={description}
+  keywords={keywords}
+  faqs={faqs}
+  ogImage="/og/redes-empresariales-salta.jpg"
+>
+  <section class="relative overflow-hidden">
+    <div class="absolute inset-0 -z-10" aria-hidden="true"
+         style="background: linear-gradient(135deg, #00081A 0%, #001F3F 60%, #00152B 100%);"></div>
+    <div class="absolute inset-0 -z-10 opacity-30" aria-hidden="true"
+         style="background:
+           radial-gradient(ellipse at 15% 20%, rgba(30,144,255,0.35), transparent 60%),
+           radial-gradient(ellipse at 85% 60%, rgba(0,255,255,0.25), transparent 60%);"></div>
+
+    <div class="mx-auto max-w-5xl px-4 py-24 sm:px-6 sm:py-28 lg:px-8 lg:py-32">
+      <span class="cw-chip">
+        <span class="inline-block h-1.5 w-1.5 rounded-full" style="background:#00FFFF;box-shadow:0 0 8px #00FFFF;"></span>
+        SEO LOCAL · SALTA · NOA
+      </span>
+      <nav aria-label="Breadcrumb" class="mt-4 text-sm cw-muted">
+        <a href="/ar/">Inicio</a> · <a href="/ar/servicios/empresas">Servicios</a> · <span>Redes empresariales Salta</span>
+      </nav>
+      <h1 class="cw-bigh1 mt-6">Redes empresariales en Salta con SLA garantizado</h1>
+      <p class="mt-6 max-w-3xl text-lg leading-relaxed sm:text-xl cw-muted" style="text-wrap: pretty;">
+        Diseño, instalación y soporte de redes corporativas en Salta: cableado estructurado, WiFi profesional,
+        VLAN, VPN, firewall perimetral y switching multivendor. Un solo partner tecnológico radicado en Salta capital
+        para toda la operación de red de tu empresa.
+      </p>
+      <div class="mt-10 flex flex-wrap gap-4">
+        <a href="/ar/contacto?ref=redes-empresariales-salta" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-primary">
+          Cotizá tu red corporativa
+          <svg class="ml-2 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+        <a href={`https://wa.me/${company.salesWhatsapp}?text=Hola%20Comway%2C%20quiero%20cotizar%20una%20red%20empresarial%20en%20Salta`} target="_blank" rel="noopener" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-secondary">
+          WhatsApp directo
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-20 sm:py-24" style="background: linear-gradient(180deg, #00081A 0%, #001025 100%);">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 prose-cw">
+      <h2 class="cw-h2">Redes corporativas end-to-end para empresas de Salta</h2>
+      <p>
+        En Comway diseñamos y desplegamos <strong>redes empresariales en Salta</strong> pensadas para
+        operar sin interrupciones. Desde una PyME de 10 puestos en el microcentro de Salta hasta
+        infraestructuras multi-sede que conectan oficinas en Grand Bourg, Cerrillos y San Lorenzo, cada
+        proyecto se planifica con topología documentada, IPAM, política de seguridad y plan de
+        contingencia. No dejamos "cajas negras" — entregamos memoria técnica completa.
+      </p>
+      <p>
+        Nuestro equipo técnico vive en Salta. Cuando falla un switch en tu oficina de Tres Cerritos o
+        cae un access point en un depósito de Villa Palacios, un ingeniero llega en el día — no en la
+        semana. Esa cercanía es la diferencia real entre contratar networking en Salta versus depender
+        de un integrador porteño con soporte telefónico.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Servicios de networking que instalamos en Salta</h2>
+      <ul class="cw-list">
+        <li><strong>Cableado estructurado CAT6 / CAT6A / fibra óptica interna</strong> con certificación Fluke y garantía de 25 años.</li>
+        <li><strong>WiFi empresarial de alta densidad</strong>: site survey, APs Ubiquiti UniFi, HPE Aruba, Ruckus y Cisco Meraki. Roaming, portal cautivo, VLAN de invitados.</li>
+        <li><strong>Switching L2/L3</strong>: Cisco Catalyst, MikroTik CRS, HPE Aruba. VLAN, QoS, LACP, spanning tree, port security.</li>
+        <li><strong>Firewall perimetral y UTM</strong>: Fortinet FortiGate, MikroTik, pfSense. Reglas por VLAN, IDS/IPS, filtrado web, VPN site-to-site y road-warrior.</li>
+        <li><strong>VPN corporativa</strong>: WireGuard, IPsec, OpenVPN. Acceso remoto seguro para empleados en Salta y sucursales del NOA.</li>
+        <li><strong>Monitoreo 24/7</strong>: Zabbix, PRTG, LibreNMS integrados a nuestro NOC en Salta. Alertas por WhatsApp, email y SMS.</li>
+        <li><strong>Racks, UPS y organización de sala técnica</strong>: instalación, rotulado, gestión de cableado y documentación.</li>
+      </ul>
+
+      <h2 class="cw-h2 mt-12">Casos de uso en Salta</h2>
+      <h3 class="cw-h3">Oficinas corporativas en Grand Bourg y Tres Cerritos</h3>
+      <p>
+        Estudios contables, jurídicos y de arquitectura de Salta capital que necesitan red segmentada,
+        WiFi profesional para clientes y firewall con filtrado web. Instalación típica: 20-40 puestos
+        cableados, 2-4 APs, 1 firewall, 1 switch core.
+      </p>
+      <h3 class="cw-h3">Comercios y retail en microcentro y Ciudad del Milagro</h3>
+      <p>
+        Cadenas de tiendas y locales con POS conectados, cámaras IP, WiFi para clientes y VPN al ERP
+        central. En Salta implementamos topologías hub-and-spoke que conectan sucursales con SD-WAN.
+      </p>
+      <h3 class="cw-h3">Industria y logística en parque industrial y Villa Palacios</h3>
+      <p>
+        Plantas y depósitos que requieren red robusta para lectores de código de barras, SCADA, cámaras
+        analíticas y equipos IoT. WiFi de alta densidad y switching industrial con redundancia en
+        anillo.
+      </p>
+      <h3 class="cw-h3">Salud y educación en San Lorenzo y Vaqueros</h3>
+      <p>
+        Consultorios, sanatorios y colegios de Salta con historia clínica electrónica, aulas virtuales
+        y control de acceso. Diseño con separación estricta VLAN entre paciente/staff/invitados y
+        cumplimiento de buenas prácticas de seguridad.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Marcas integradas</h2>
+      <p>
+        Trabajamos como partner técnico multivendor. En Salta implementamos redes con equipamiento
+        <strong>Cisco (Catalyst, Meraki), MikroTik (CCR, CRS, hAP), Ubiquiti UniFi, HPE Aruba, Ruckus,
+        Fortinet FortiGate</strong> y pfSense. Elegimos la marca según necesidad real de tu empresa —
+        no según qué caja nos deja más margen.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Cómo trabajamos</h2>
+      <p>
+        1) Visita técnica sin cargo en tu oficina de Salta. 2) Relevamiento y site survey WiFi
+        (predictivo + heatmap). 3) Propuesta técnica con topología, BOM detallada y cronograma.
+        4) Instalación por equipo propio con certificación de cableado. 5) Documentación entregable +
+        capacitación al referente. 6) Soporte continuo desde NOC Salta.
+      </p>
+
+      <p>
+        ¿Necesitás también <a href="/ar/internet-dedicado-salta">Internet Dedicado en Salta</a> para tu
+        oficina? Combinamos ambos servicios con un solo contacto técnico.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Preguntas frecuentes</h2>
+      {faqs.map((f) => (
+        <details class="cw-faq">
+          <summary>{f.question}</summary>
+          <p>{f.answer}</p>
+        </details>
+      ))}
+
+      <div class="mt-16 rounded-2xl p-8 sm:p-10" style="background: linear-gradient(135deg, rgba(30,144,255,0.18), rgba(0,255,255,0.10)); border: 1px solid rgba(0,255,255,0.30);">
+        <h2 class="cw-h2" style="margin-top:0;">Diseñemos la red de tu empresa en Salta</h2>
+        <p>
+          Visita técnica sin cargo en Salta capital y zona. Presupuesto en 48 hs con topología detallada.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-4">
+          <a href="/ar/contacto?ref=redes-empresariales-salta" class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-primary">Pedir cotización</a>
+          <a href={`tel:+${company.salesWhatsapp}`} class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-secondary">Llamar {company.salesPhone}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .cw-bigh1 {
+      font-size: clamp(2.25rem, 5vw, 4rem);
+      font-weight: 800;
+      line-height: 1.06;
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+      background: linear-gradient(135deg, #FFFFFF 0%, #00FFFF 60%, #1E90FF 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .cw-h2 {
+      font-size: clamp(1.6rem, 3vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 2.5rem;
+      margin-bottom: 1rem;
+    }
+    .cw-h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-top: 1.5rem;
+      margin-bottom: 0.5rem;
+      color: var(--color-accent-cyan, #00FFFF);
+    }
+    .prose-cw p { line-height: 1.75; margin: 0.75rem 0; color: rgba(230, 240, 255, 0.85); text-wrap: pretty; }
+    .prose-cw strong { color: #FFFFFF; }
+    .prose-cw a { color: #00FFFF; text-decoration: underline; }
+    .cw-list { margin: 1rem 0; padding-left: 1.25rem; line-height: 1.85; color: rgba(230,240,255,0.85); }
+    .cw-list li { margin: 0.4rem 0; list-style: disc; }
+    .cw-faq {
+      margin: 0.75rem 0;
+      padding: 1rem 1.25rem;
+      border-radius: 12px;
+      border: 1px solid rgba(0,255,255,0.18);
+      background: linear-gradient(135deg, rgba(0,42,85,0.45), rgba(0,21,43,0.45));
+    }
+    .cw-faq summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: #FFFFFF;
+      list-style: none;
+    }
+    .cw-faq summary::-webkit-details-marker { display: none; }
+    .cw-faq[open] summary { color: var(--color-accent-cyan, #00FFFF); }
+    .cw-faq p { margin-top: 0.75rem; line-height: 1.7; color: rgba(230,240,255,0.82); }
+  </style>
+</CountryLayout>

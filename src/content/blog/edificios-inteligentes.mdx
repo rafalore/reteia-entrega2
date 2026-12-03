@@ -1,0 +1,189 @@
+---
+title: "Edificios inteligentes: control de accesos, iluminación y energía integrados"
+description: "Cómo se diseña un edificio inteligente moderno: BMS, BACnet, KNX, control de accesos, iluminación, HVAC y métricas reales de ahorro energético."
+slug: "edificios-inteligentes"
+pubDate: 2026-05-04
+updatedDate: 2026-05-04
+author: "Equipo Comway"
+category: "iot"
+country: "both"
+tags: ["edificios-inteligentes", "bms", "knx", "bacnet", "smart-building"]
+heroImage: "/blog/edificios-inteligentes-hero.webp"
+heroAlt: "Edificio corporativo moderno con sensores y luminarias LED visibles desde el atrio interior"
+draft: false
+sources:
+  - title: "Wikipedia — Building automation"
+    url: "https://en.wikipedia.org/wiki/Building_automation"
+  - title: "Wikipedia — KNX (standard)"
+    url: "https://en.wikipedia.org/wiki/KNX_(standard)"
+  - title: "Wikipedia — BACnet"
+    url: "https://en.wikipedia.org/wiki/BACnet"
+  - title: "ASHRAE — Standards"
+    url: "https://www.ashrae.org/technical-resources/standards-and-guidelines"
+---
+
+# Edificios inteligentes: control de accesos, iluminación y energía integrados
+
+"Edificio inteligente" es término marketinero. Lo que hay detrás es algo mucho más concreto: un **Building Automation System (BAS)** que coordina los subsistemas del edificio (climatización, iluminación, accesos, energía, seguridad) para que respondan a la ocupación, al clima y a los objetivos del operador.
+
+Este post explica cómo se arma uno serio, qué protocolos están detrás, y qué ahorro razonable se puede esperar.
+
+## Qué es un BAS / BMS
+
+Wikipedia define **Building Automation System** (también llamado BMS, *Building Management System*) como un sistema que provee **"control automático centralizado del HVAC, eléctrica, iluminación, sombras, control de accesos y seguridad de un edificio"** ([fuente](https://en.wikipedia.org/wiki/Building_automation)).
+
+La diferencia con domótica residencial:
+
+- **Escala**: cientos o miles de puntos vs. decenas.
+- **Subsistemas integrados**: HVAC, iluminación, accesos, energía, seguridad, ascensores, riego, irrigación, parking — todos hablándose.
+- **Foco operacional**: ahorro de energía, confort, seguridad, cumplimiento normativo.
+- **Operadores**: facilities manager profesional, no usuario final residencial.
+- **Vida útil del proyecto**: 15-25 años, no 3-5.
+
+## Subsistemas de un edificio inteligente
+
+### HVAC (climatización)
+
+El más complejo y el que más energía consume. Wikipedia menciona que **"sistemas vinculados a un BMS típicamente representan 40% del uso energético del edificio; si se incluye iluminación, se acerca al 70%"** ([fuente](https://en.wikipedia.org/wiki/Building_automation)).
+
+Variables que controla:
+- Temperatura por zona o por planta.
+- Humedad.
+- Calidad de aire (CO₂ como proxy).
+- Setpoints según ocupación detectada.
+- Programación horaria.
+- Modos energy-saving cuando no hay ocupación.
+
+Equipamiento típico: chillers, fan-coils, VRF, manejadoras de aire (AHU), termostatos digitales, sensores de CO₂ y presencia.
+
+### Iluminación
+
+Modernamente todo a **LED con drivers DALI** o relés controlados desde el BMS. Capacidades:
+- Encendido por presencia (PIR o radar).
+- Dimming según luz natural disponible (sensores de lux).
+- Programación horaria.
+- Escenas para distintos usos del espacio.
+- Reportes de horas de operación por luminaria.
+
+ASHRAE 90.1 (estándar de eficiencia energética en edificios) marca lineamientos para que la iluminación de ambientes con ocupación variable se controle automáticamente en función de la presencia.
+
+### Control de accesos
+
+- Lectoras (RFID, biométricas, móvil con NFC/BLE).
+- Tornos, puertas con cerradura electrónica, ascensores con tarjeta.
+- Logs centralizados de acceso.
+- Integración con RR.HH. (alta y baja automática de credenciales).
+- Anti-passback (impedir que dos personas pasen con una sola credencial).
+
+### Energía y monitoreo
+
+- Medidores eléctricos por circuito (sub-metering).
+- Datos de consumo agregables por zona, por horario, por uso.
+- Detección de anomalías (consumo nocturno alto = algo quedó prendido).
+- Tarifa horaria y desplazamiento de cargas a horarios baratos.
+
+### CCTV y seguridad
+
+- Cámaras IP integradas con eventos de control de accesos.
+- Detección de intrusión perimetral.
+- Sensores de humo, gas, inundación con escalado a brigada o bomberos.
+
+### Servicios complementarios
+
+- Riego según humedad de tierra y pronóstico.
+- Persianas y cortinas según hora del día y temperatura interior.
+- Ascensores con destination dispatch.
+- Estacionamiento con guía a posiciones libres.
+
+## Protocolos: el corazón de la integración
+
+Un edificio inteligente serio mezcla protocolos. Los más relevantes:
+
+### BACnet
+
+Estándar **ASHRAE 135** ([Wikipedia](https://en.wikipedia.org/wiki/BACnet)). Diseñado específicamente para HVAC y BAS. Variantes: BACnet/IP (sobre Ethernet), BACnet MS/TP (sobre RS-485), BACnet/SC (versión segura moderna). Es el lenguaje **dominante** en HVAC comercial.
+
+### KNX
+
+Estándar abierto **ISO/IEC 14543-3-1** ([Wikipedia](https://en.wikipedia.org/wiki/KNX_(standard))). Wikipedia describe que soporta cuatro medios físicos: par trenzado (TP1), powerline (PL110), radio (868.3 MHz), e IP/Ethernet. Capacidad de hasta **57.375 dispositivos** en una instalación. Fuerte en iluminación, persianas y control de salas en Europa y Asia. La administra la KNX Association con vendors en 172 países.
+
+### Modbus
+
+Protocolo industrial clásico, muy usado en medidores eléctricos, variadores de frecuencia y equipos OEM. Modbus TCP sobre Ethernet es la variante moderna.
+
+### LonWorks / LonTalk
+
+Otra opción para BAS, presente en muchos edificios construidos en años 2000-2010.
+
+### MQTT
+
+Protocolo IoT moderno, usado para integrar sensores wireless y dispositivos consumer (Shelly, ESPHome) al BMS.
+
+### OPC UA
+
+Estándar para integración con sistemas industriales más complejos (especialmente en edificios mixtos con producción).
+
+Un BMS moderno típicamente actúa como **gateway**: BACnet/IP hacia HVAC, KNX hacia iluminación, Modbus hacia medidores, integración propietaria con accesos y CCTV, y todo expuesto vía API REST/MQTT al backend de datos y dashboards.
+
+## Ahorro energético: qué esperar
+
+Wikipedia documenta que un BAS bien implementado puede gestionar el **40% del consumo del edificio** (HVAC) o hasta el **70%** si incluye iluminación ([fuente](https://en.wikipedia.org/wiki/Building_automation)). El **ahorro real** sobre el consumo controlado depende del estado de partida y la calidad del proyecto, pero en proyectos donde se pasa de control manual a control inteligente:
+
+- **HVAC con setpoints bien gestionados**: 15-30% de ahorro.
+- **Iluminación con presencia + dimming por luz natural**: 30-50% de ahorro.
+- **Sub-metering + acción correctiva**: 5-15% adicional de ahorro identificando consumos anómalos.
+
+Combinado, un edificio que era controlado manualmente puede bajar **20-40% el consumo total** con un proyecto BAS bien dimensionado y un facilities manager que use los datos.
+
+(*Estos rangos son orientativos; cualquier proyecto serio establece baseline antes y mide el delta real.*)
+
+## Métricas de control para certificaciones
+
+Edificios que persiguen LEED, BREEAM o EDGE necesitan documentar:
+
+- Consumo de energía por uso final.
+- Consumo de agua.
+- Calidad de aire interior (CO₂, VOCs).
+- Confort térmico (rangos de temperatura y humedad).
+- Iluminación natural y artificial.
+
+Un BAS facilita la certificación porque **ya está produciendo los datos** que la auditoría va a pedir.
+
+## Errores comunes en proyectos de edificios inteligentes
+
+### "Lo dejamos para después de inaugurar"
+
+Retrofit de BAS sobre edificio terminado cuesta entre **2 y 5 veces** más que dejarlo previsto en obra (cableado, ductos, espacio en racks). La oportunidad de hacerlo bien es **antes** de cerrar paredes.
+
+### "Compramos todo de un fabricante para no tener problemas"
+
+A primera vista, el lock-in da seguridad. A largo plazo, **encarece** mantenimiento, repuestos y actualizaciones. Un sistema **basado en estándares abiertos** (BACnet, KNX, MQTT) permite mantener el corazón del BMS aunque cambien los proveedores de los subsistemas.
+
+### "Lo configuró el contratista y se fue"
+
+Un BAS no se "configura una vez". Necesita **commissioning** (puesta en servicio profesional), **fine-tuning** (los primeros 6-12 meses) y **mantenimiento continuo**. Sin alguien que opere los datos, el BMS termina mostrando alertas que nadie atiende.
+
+### "El cliente final no quiere ver dashboards"
+
+Cierto, el usuario de la oficina no quiere ver curvas de chiller. Pero **facilities sí**, y los reportes mensuales para gerencia (consumo vs. baseline, ahorro acumulado, alertas pendientes) son lo que justifica la inversión.
+
+### Seguridad informática
+
+Wikipedia menciona que "implementaciones modernas de BAS enfrentan desafíos de ciberseguridad, con investigadores documentando vulnerabilidades en múltiples soluciones de proveedores" ([fuente](https://en.wikipedia.org/wiki/Building_automation)). Un BMS conectado a internet es superficie de ataque crítica:
+
+- Segmentación de red (VLAN dedicada, sin acceso directo desde corporativa).
+- VPN para acceso remoto, no exposición directa.
+- Credenciales rotadas, MFA en accesos administrativos.
+- Updates de firmware regulares.
+- Monitoreo de tráfico anómalo en BACnet/Modbus.
+
+## Conclusión
+
+Un edificio inteligente serio es un **proyecto de ingeniería**, no la suma de domótica residencial multiplicada. Combina HVAC, iluminación, accesos, energía y seguridad sobre protocolos estándar (BACnet, KNX, Modbus, MQTT) gestionados desde un BAS centralizado. El ahorro energético típico ronda el 20-40% del baseline cuando se hace bien, y las certificaciones LEED/BREEAM se vuelven alcanzables como subproducto de tener los datos. Lo que separa un proyecto exitoso de uno que se abandona en 6 meses no es la marca elegida, sino el **commissioning serio** y un **operador que use los datos**.
+
+## Fuentes y referencias
+
+- [Wikipedia — Building automation](https://en.wikipedia.org/wiki/Building_automation)
+- [Wikipedia — KNX](https://en.wikipedia.org/wiki/KNX_(standard))
+- [Wikipedia — BACnet](https://en.wikipedia.org/wiki/BACnet)
+- [ASHRAE Standards](https://www.ashrae.org/technical-resources/standards-and-guidelines)

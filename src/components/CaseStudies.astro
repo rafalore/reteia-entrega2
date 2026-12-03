@@ -1,0 +1,757 @@
+---
+/**
+ * CaseStudies.astro
+ *
+ * Grid de 6 casos de éxito con filtrado por sector (Gobierno, Educación,
+ * Empresa, Hogar, Telco). Datos varían según país (ar / py).
+ *
+ * Las imágenes referenciadas (/img/cases/{slug}.svg) son placeholders
+ * propios (SVG con branding Comway); el cliente puede reemplazarlas por
+ * fotos finales .webp con el slug correspondiente si quiere.
+ *
+ * Filtrado: JS vanilla con data-attributes (sin frameworks), accesible
+ * por teclado (botones aria-pressed).
+ *
+ * i18n: 4 idiomas (es/en/zh/pt) — copy embebido en el componente porque
+ * los datos de casos no se reusan en otra parte y no justifican poblar
+ * ui.ts con 6×4 entradas adicionales.
+ */
+import { getLangFromUrl, getCountryFromPath } from '../i18n/utils';
+import AnimatedBackground from './AnimatedBackground.astro';
+
+type Lang = 'es' | 'en' | 'zh' | 'pt';
+type Sector = 'gov' | 'edu' | 'biz' | 'home' | 'telco';
+
+interface I18nString { es: string; en: string; zh: string; pt: string; }
+
+interface Case {
+  slug: string;
+  sector: Sector;
+  title: I18nString;
+  problem: I18nString;
+  solution: I18nString;
+  metric: I18nString;
+  alt: I18nString;
+  tags: string[];
+}
+
+const lang = (getLangFromUrl(Astro.url) as Lang) ?? 'es';
+const country = getCountryFromPath(Astro.url);
+
+// === UI labels =============================================================
+
+const UI: Record<Lang, {
+  chip: string;
+  heading: string;
+  intro: string;
+  filterAll: string;
+  filterLabel: string;
+  problem: string;
+  solution: string;
+  result: string;
+  noMatch: string;
+  sectors: Record<Sector, string>;
+}> = {
+  es: {
+    chip: 'Casos de éxito',
+    heading: 'Proyectos que dejan huella',
+    intro: 'Una selección representativa de despliegues recientes. Datos publicados con consentimiento del cliente o presentados de forma anonimizada.',
+    filterAll: 'Todos',
+    filterLabel: 'Filtrar por sector',
+    problem: 'Desafío',
+    solution: 'Solución',
+    result: 'Resultado',
+    noMatch: 'Sin casos en este sector todavía.',
+    sectors: {
+      gov: 'Gobierno',
+      edu: 'Educación',
+      biz: 'Empresa',
+      home: 'Hogar',
+      telco: 'Telco',
+    },
+  },
+  en: {
+    chip: 'Case studies',
+    heading: 'Projects that leave a mark',
+    intro: 'A representative selection of recent deployments. Data published with client consent or presented anonymously.',
+    filterAll: 'All',
+    filterLabel: 'Filter by sector',
+    problem: 'Challenge',
+    solution: 'Solution',
+    result: 'Outcome',
+    noMatch: 'No cases in this sector yet.',
+    sectors: {
+      gov: 'Government',
+      edu: 'Education',
+      biz: 'Enterprise',
+      home: 'Home',
+      telco: 'Telco',
+    },
+  },
+  zh: {
+    chip: '成功案例',
+    heading: '留下印记的项目',
+    intro: '近期部署的代表性精选。数据经客户授权公开，或以匿名方式呈现。',
+    filterAll: '全部',
+    filterLabel: '按行业筛选',
+    problem: '挑战',
+    solution: '方案',
+    result: '成果',
+    noMatch: '此行业暂无案例。',
+    sectors: {
+      gov: '政府',
+      edu: '教育',
+      biz: '企业',
+      home: '住宅',
+      telco: '电信',
+    },
+  },
+  pt: {
+    chip: 'Casos de sucesso',
+    heading: 'Projetos que deixam marca',
+    intro: 'Uma seleção representativa de implantações recentes. Dados publicados com consentimento do cliente ou apresentados de forma anônima.',
+    filterAll: 'Todos',
+    filterLabel: 'Filtrar por setor',
+    problem: 'Desafio',
+    solution: 'Solução',
+    result: 'Resultado',
+    noMatch: 'Sem casos neste setor ainda.',
+    sectors: {
+      gov: 'Governo',
+      edu: 'Educação',
+      biz: 'Empresa',
+      home: 'Residencial',
+      telco: 'Telco',
+    },
+  },
+};
+
+const t = UI[lang];
+
+// === Datos de casos =========================================================
+
+const CASES_AR: Case[] = [
+  {
+    slug: 'salta-gobierno-sedes',
+    sector: 'gov',
+    title: {
+      es: 'Gobierno de Salta — interconexión de sedes',
+      en: 'Salta Province — multi-site interconnection',
+      zh: '萨尔塔省政府——多址互联',
+      pt: 'Governo de Salta — interconexão de sedes',
+    },
+    problem: {
+      es: 'Edificios públicos dispersos sin red unificada, dependiendo de enlaces residenciales con cortes recurrentes.',
+      en: 'Distributed public buildings without a unified network, relying on residential links with recurring outages.',
+      zh: '分散的公共建筑缺乏统一网络，依赖经常中断的住宅级线路。',
+      pt: 'Edifícios públicos dispersos sem rede unificada, dependendo de enlaces residenciais com quedas recorrentes.',
+    },
+    solution: {
+      es: 'Anillo de fibra óptica propia entre sedes con redundancia por radioenlace y NOC con monitoreo 24/7.',
+      en: 'Own fiber-optic ring between sites with radio-link redundancy and 24/7 NOC monitoring.',
+      zh: '自有光纤环网连接各址，配备微波链路冗余与 24/7 NOC 监控。',
+      pt: 'Anel de fibra óptica próprio entre sedes com redundância por radioenlace e NOC 24/7.',
+    },
+    metric: {
+      es: '+99.9% uptime',
+      en: '+99.9% uptime',
+      zh: '+99.9% 可用率',
+      pt: '+99.9% uptime',
+    },
+    alt: {
+      es: 'Edificio público de Salta con cableado de fibra óptica y rack de comunicaciones en sala técnica.',
+      en: 'Salta public building with fiber-optic cabling and a communications rack in the technical room.',
+      zh: '萨尔塔市政厅，光纤布线与机房机柜。',
+      pt: 'Edifício público de Salta com cabeamento de fibra óptica e rack de comunicações.',
+    },
+    tags: ['Fibra óptica', 'NOC', 'Redundancia'],
+  },
+  {
+    slug: 'refsa-formosa-radioenlaces',
+    sector: 'telco',
+    title: {
+      es: 'REFSA Formosa — radioenlaces zona norte',
+      en: 'REFSA Formosa — northern-zone radio links',
+      zh: 'REFSA 福尔摩沙——北部微波链路',
+      pt: 'REFSA Formosa — radioenlaces zona norte',
+    },
+    problem: {
+      es: 'Localidades aisladas del cableado troncal sin conectividad estable para sistemas de gestión y telemetría energética.',
+      en: 'Towns isolated from the backbone, lacking stable connectivity for energy-management and telemetry systems.',
+      zh: '远离骨干网的乡镇缺乏稳定网络，影响能源管理与遥测系统。',
+      pt: 'Localidades isoladas do backbone sem conectividade estável para gestão energética e telemetria.',
+    },
+    solution: {
+      es: 'Despliegue de radioenlaces punto a multipunto con torres autoportantes y energización híbrida solar.',
+      en: 'Point-to-multipoint radio-link rollout with self-supporting towers and hybrid solar power.',
+      zh: '部署点对多点微波链路，配备自立塔与太阳能混合供电。',
+      pt: 'Implantação de radioenlaces ponto a multiponto com torres autoportantes e energização híbrida solar.',
+    },
+    metric: {
+      es: '12 nodos remotos',
+      en: '12 remote nodes',
+      zh: '12 个远端节点',
+      pt: '12 nós remotos',
+    },
+    alt: {
+      es: 'Torre de telecomunicaciones con antenas de radioenlace y panel solar en la provincia de Formosa.',
+      en: 'Telecom tower with radio-link antennas and a solar panel in Formosa province.',
+      zh: '福尔摩沙省的电信塔，带微波链路天线与太阳能板。',
+      pt: 'Torre de telecomunicações com antenas de radioenlace e painel solar na província de Formosa.',
+    },
+    tags: ['Radioenlaces', 'Energía solar', 'Última milla'],
+  },
+  {
+    slug: 'jujuy-digital-ftth',
+    sector: 'telco',
+    title: {
+      es: 'Jujuy Digital — última milla FTTH',
+      en: 'Jujuy Digital — FTTH last mile',
+      zh: 'Jujuy Digital——FTTH 最后一公里',
+      pt: 'Jujuy Digital — última milha FTTH',
+    },
+    problem: {
+      es: 'Barrios urbanos sin acceso a fibra y con planes de inclusión digital que requerían despliegue acelerado.',
+      en: 'Urban neighborhoods without fiber access and digital-inclusion plans demanding fast rollout.',
+      zh: '尚无光纤覆盖的城区，数字化普惠计划要求快速部署。',
+      pt: 'Bairros urbanos sem acesso a fibra com planos de inclusão digital que exigiam implantação acelerada.',
+    },
+    solution: {
+      es: 'Tendido de fibra GPON, splicing certificado y pruebas OTDR. Integración con OLT y plataforma de gestión existente.',
+      en: 'GPON fiber pull, certified splicing and OTDR testing. Integration with the existing OLT and management platform.',
+      zh: 'GPON 光纤敷设、认证熔接与 OTDR 测试，并与现有 OLT 与管理平台对接。',
+      pt: 'Lançamento de fibra GPON, splicing certificado e testes OTDR. Integração com a OLT e plataforma existentes.',
+    },
+    metric: {
+      es: '3 ciudades conectadas',
+      en: '3 cities connected',
+      zh: '联通 3 座城市',
+      pt: '3 cidades conectadas',
+    },
+    alt: {
+      es: 'Equipo técnico realizando empalme de fibra óptica en caja de distribución en barrio de San Salvador de Jujuy.',
+      en: 'Technicians splicing fiber optics inside a distribution box in a San Salvador de Jujuy neighborhood.',
+      zh: '在胡胡伊街区分纤盒内进行光纤熔接的技术团队。',
+      pt: 'Equipa técnica realizando emenda de fibra óptica em caixa de distribuição em bairro de San Salvador de Jujuy.',
+    },
+    tags: ['FTTH', 'GPON', 'Última milla'],
+  },
+  {
+    slug: 'cliente-noa-internet-dedicado',
+    sector: 'biz',
+    title: {
+      es: 'Empresa industrial NOA — internet dedicado redundante',
+      en: 'NOA industrial enterprise — redundant dedicated internet',
+      zh: '阿根廷西北工业企业——冗余专线接入',
+      pt: 'Empresa industrial NOA — internet dedicada redundante',
+    },
+    problem: {
+      es: 'Operación 24/7 con ERP en la nube. Cualquier corte significaba parar línea de producción.',
+      en: '24/7 operation with cloud ERP. Any outage meant stopping the production line.',
+      zh: '云端 ERP 支撑的 24/7 运营，任何中断都会导致产线停摆。',
+      pt: 'Operação 24/7 com ERP em nuvem. Qualquer queda significava parar a linha de produção.',
+    },
+    solution: {
+      es: 'Internet dedicado simétrico con dos proveedores físicamente separados, BGP failover y SLA de restitución bajo 4 hs.',
+      en: 'Symmetrical dedicated internet via two physically diverse carriers, BGP failover and a 4-hour restoration SLA.',
+      zh: '对称专线接入，双物理路径运营商，BGP 故障切换，4 小时恢复 SLA。',
+      pt: 'Internet dedicada simétrica com dois provedores fisicamente separados, BGP failover e SLA de restituição de 4 h.',
+    },
+    metric: {
+      es: '0 paradas por red en 18 meses',
+      en: 'Zero network downtime in 18 months',
+      zh: '18 个月零网络故障',
+      pt: '0 paradas por rede em 18 meses',
+    },
+    alt: {
+      es: 'Sala de servidores corporativa con gabinete de red doble proveedor y conexión BGP redundante.',
+      en: 'Corporate server room with dual-carrier network cabinet and redundant BGP connection.',
+      zh: '企业服务器机房，双运营商网络机柜与冗余 BGP 连接。',
+      pt: 'Sala de servidores corporativa com rack de rede com dois provedores e conexão BGP redundante.',
+    },
+    tags: ['Internet dedicado', 'BGP', 'Industria'],
+  },
+  {
+    slug: 'barrio-pre-andino-ftth',
+    sector: 'home',
+    title: {
+      es: 'Barrio cerrado pre-andino — FTTH 38 lotes',
+      en: 'Pre-Andean gated community — FTTH 38 lots',
+      zh: '安第斯山麓封闭社区——38 户 FTTH',
+      pt: 'Condomínio pré-andino — FTTH 38 lotes',
+    },
+    problem: {
+      es: 'Barrio nuevo a 18 km del nodo más cercano, sin proveedor dispuesto a ingresar y portería sin operación 24 hs.',
+      en: 'New community 18 km from the nearest node, no carrier willing to enter and a gatehouse with no 24-hour staffing.',
+      zh: '新建社区距最近节点 18 公里，无运营商愿意进入；门岗无 24 小时人员。',
+      pt: 'Bairro novo a 18 km do nó mais próximo, sem operadora disposta a entrar e portaria sem operação 24 h.',
+    },
+    solution: {
+      es: 'FTTH llave en mano para 38 lotes, portería remota con CCTV IA y reconocimiento de patentes, operada por Comway.',
+      en: 'Turn-key FTTH for 38 lots, remote gatehouse with AI CCTV and license-plate recognition, operated by Comway.',
+      zh: '38 户 FTTH 交钥匙工程，远程门岗带 AI CCTV 与车牌识别，由 Comway 运营。',
+      pt: 'FTTH turn-key para 38 lotes, portaria remota com CCTV IA e leitura de placas, operada pela Comway.',
+    },
+    metric: {
+      es: '38 hogares conectados',
+      en: '38 homes connected',
+      zh: '联通 38 户',
+      pt: '38 lares conectados',
+    },
+    alt: {
+      es: 'Acceso a barrio cerrado en zona pre-andina con cámara de reconocimiento de patente y barrera automatizada.',
+      en: 'Gated-community entrance in a pre-Andean area with license-plate camera and automated barrier.',
+      zh: '安第斯山麓封闭社区入口，配备车牌识别摄像机与自动栏杆。',
+      pt: 'Acesso a condomínio pré-andino com câmera de leitura de placas e cancela automatizada.',
+    },
+    tags: ['FTTH', 'CCTV IA', 'Hogar'],
+  },
+  {
+    slug: 'casa-rural-control4-solar',
+    sector: 'home',
+    title: {
+      es: 'Casa rural — domótica Control4 + energía solar',
+      en: 'Rural home — Control4 automation + solar power',
+      zh: '乡村住宅——Control4 自动化 + 太阳能',
+      pt: 'Casa rural — automação Control4 + energia solar',
+    },
+    problem: {
+      es: 'Vivienda fuera de red eléctrica con cortes frecuentes y sin operador local de domótica de gama alta.',
+      en: 'Off-grid home with frequent outages and no local high-end home-automation provider.',
+      zh: '离网住宅，停电频繁，本地缺少高端智能家居服务商。',
+      pt: 'Residência fora da rede com quedas frequentes e sem operador local de automação de alto padrão.',
+    },
+    solution: {
+      es: 'Sistema solar híbrido con respaldo en baterías y domótica Control4 con escenas integradas a clima y energía disponible.',
+      en: 'Hybrid solar system with battery backup and Control4 automation with scenes tied to climate and available power.',
+      zh: '太阳能混合系统配电池备份，Control4 自动化场景联动气候与可用电力。',
+      pt: 'Sistema solar híbrido com baterias e automação Control4 com cenas integradas ao clima e à energia disponível.',
+    },
+    metric: {
+      es: '100% off-grid',
+      en: '100% off-grid',
+      zh: '100% 离网',
+      pt: '100% off-grid',
+    },
+    alt: {
+      es: 'Casa rural con paneles solares en techo, baterías de respaldo y panel de control Control4 en interior.',
+      en: 'Rural home with rooftop solar panels, battery backup and a Control4 keypad indoors.',
+      zh: '乡村住宅屋顶太阳能板、备用电池组及室内 Control4 控制面板。',
+      pt: 'Casa rural com painéis solares no telhado, baterias de backup e painel Control4 no interior.',
+    },
+    tags: ['Control4', 'Solar', 'Off-grid'],
+  },
+];
+
+const CASES_PY: Case[] = [
+  {
+    slug: 'residencia-premium-control4',
+    sector: 'home',
+    title: {
+      es: 'Residencia premium — Control4 38 puntos',
+      en: 'Premium residence — Control4 with 38 control points',
+      zh: '高端住宅——Control4 38 个控制点',
+      pt: 'Residência premium — Control4 com 38 pontos',
+    },
+    problem: {
+      es: 'Vivienda de tres niveles con sistemas dispersos: audio, climatización, iluminación y persianas sin coordinación.',
+      en: 'Three-story home with siloed systems: audio, climate, lighting and shades operating without coordination.',
+      zh: '三层住宅，音频、空调、照明与窗帘各自为政，缺乏统一控制。',
+      pt: 'Residência de três pavimentos com sistemas dispersos: áudio, climatização, iluminação e persianas sem coordenação.',
+    },
+    solution: {
+      es: 'Domótica Control4 unificada con 38 puntos de control, escenas por horario y voz, e integración con asistentes.',
+      en: 'Unified Control4 automation with 38 control points, scheduled and voice scenes, plus assistant integration.',
+      zh: '统一 Control4 自动化，38 个控制点，定时与语音场景，对接智能助理。',
+      pt: 'Automação Control4 unificada com 38 pontos, cenas por horário e voz, e integração com assistentes.',
+    },
+    metric: {
+      es: '38 puntos integrados',
+      en: '38 integrated points',
+      zh: '38 个集成点',
+      pt: '38 pontos integrados',
+    },
+    alt: {
+      es: 'Living de residencia premium con panel táctil Control4 y luces dimerizadas en escena nocturna.',
+      en: 'Premium residence living room with Control4 touch panel and dimmed lights in evening scene.',
+      zh: '高端住宅客厅，Control4 触摸屏与夜间场景调光灯具。',
+      pt: 'Sala de residência premium com painel táctil Control4 e iluminação dimerizada em cena noturna.',
+    },
+    tags: ['Control4', 'Domótica', 'Residencial'],
+  },
+  {
+    slug: 'apartamento-smart-sonos',
+    sector: 'home',
+    title: {
+      es: 'Apartamento smart — Sonos multiroom',
+      en: 'Smart apartment — Sonos multiroom',
+      zh: '智能公寓——Sonos 多房间音频',
+      pt: 'Apartamento smart — Sonos multiroom',
+    },
+    problem: {
+      es: 'Departamento con limitaciones de obra para cablear y necesidad de audio de calidad en 5 ambientes.',
+      en: 'Apartment with construction constraints on cabling and a need for quality audio in 5 rooms.',
+      zh: '公寓布线受限，5 个空间需要高品质音频。',
+      pt: 'Apartamento com restrições de obra para cabeamento e necessidade de áudio de qualidade em 5 ambientes.',
+    },
+    solution: {
+      es: 'Sonos multiroom con sincronización por Wi-Fi mesh, app única y compatibilidad con servicios de streaming.',
+      en: 'Sonos multiroom synced over Wi-Fi mesh, single app and compatibility with major streaming services.',
+      zh: 'Sonos 多房间方案，基于 Wi-Fi mesh 同步，统一 App，兼容主流流媒体。',
+      pt: 'Sonos multiroom com sincronização via Wi-Fi mesh, app único e compatibilidade com serviços de streaming.',
+    },
+    metric: {
+      es: '5 zonas sincronizadas',
+      en: '5 zones in sync',
+      zh: '5 区同步',
+      pt: '5 zonas sincronizadas',
+    },
+    alt: {
+      es: 'Apartamento con parlantes Sonos integrados en estantería de living y celular mostrando la app de control.',
+      en: 'Apartment with Sonos speakers built into the living-room shelving and a phone showing the control app.',
+      zh: '公寓客厅书架内嵌 Sonos 音箱，手机显示控制 App。',
+      pt: 'Apartamento com caixas Sonos integradas à estante da sala e celular exibindo o app de controle.',
+    },
+    tags: ['Sonos', 'Audio', 'Wi-Fi mesh'],
+  },
+  {
+    slug: 'casa-campo-cctv-acceso',
+    sector: 'home',
+    title: {
+      es: 'Casa de campo — 16 cámaras IA + control de acceso',
+      en: 'Country house — 16 AI cameras + access control',
+      zh: '乡村别墅——16 路 AI 摄像机 + 门禁控制',
+      pt: 'Casa de campo — 16 câmeras IA + controle de acesso',
+    },
+    problem: {
+      es: 'Propiedad rural extensa, sin presencia permanente del propietario y con accesos múltiples sin control.',
+      en: 'Large rural property without permanent owner presence and multiple uncontrolled access points.',
+      zh: '大型乡村庄园，业主无常驻，多处出入口无管控。',
+      pt: 'Propriedade rural extensa, sem presença permanente do proprietário e múltiplos acessos sem controle.',
+    },
+    solution: {
+      es: '16 cámaras IP con analítica IA (detección de personas y vehículos), control de acceso biométrico y alertas push.',
+      en: '16 IP cameras with AI analytics (people and vehicle detection), biometric access control and push alerts.',
+      zh: '16 路 IP 摄像机搭载 AI 分析（人/车识别）、生物识别门禁与推送告警。',
+      pt: '16 câmeras IP com analítica IA (detecção de pessoas e veículos), controle de acesso biométrico e alertas push.',
+    },
+    metric: {
+      es: '16 cám integradas',
+      en: '16 cameras integrated',
+      zh: '集成 16 路摄像机',
+      pt: '16 câmeras integradas',
+    },
+    alt: {
+      es: 'Casa de campo con cámara IP en alero, lector biométrico en portón y celular mostrando alerta de detección.',
+      en: 'Country house with IP camera under the eaves, biometric reader at the gate and phone showing detection alert.',
+      zh: '乡村别墅屋檐下的 IP 摄像机、大门生物识别读卡器与手机检测告警。',
+      pt: 'Casa de campo com câmera IP no beiral, leitor biométrico no portão e celular exibindo alerta de detecção.',
+    },
+    tags: ['CCTV IA', 'Biometría', 'Rural'],
+  },
+  {
+    slug: 'corporativo-asuncion-redes',
+    sector: 'biz',
+    title: {
+      es: 'Corporativo Asunción — red interna de alta densidad',
+      en: 'Asunción corporate office — high-density internal network',
+      zh: '亚松森企业——高密度内部网络',
+      pt: 'Corporativo Assunção — rede interna de alta densidade',
+    },
+    problem: {
+      es: 'Edificio corporativo en remodelación con 200+ puestos y demanda creciente de videoconferencias y colaboración.',
+      en: 'Corporate building in renovation with 200+ desks and growing demand for video calls and collaboration.',
+      zh: '企业大厦改造，200+ 工位，视频会议与协作需求快速增长。',
+      pt: 'Edifício corporativo em reforma com 200+ postos e demanda crescente por videoconferências e colaboração.',
+    },
+    solution: {
+      es: 'Cableado estructurado Cat6A, switches gestionables con QoS y Wi-Fi 6 con 14 APs y roaming sin caídas.',
+      en: 'Cat6A structured cabling, managed switches with QoS and Wi-Fi 6 with 14 APs and seamless roaming.',
+      zh: 'Cat6A 综合布线，QoS 可管理交换机与 14 个 Wi-Fi 6 接入点的无缝漫游。',
+      pt: 'Cabeamento estruturado Cat6A, switches gerenciáveis com QoS e Wi-Fi 6 com 14 APs e roaming sem quedas.',
+    },
+    metric: {
+      es: '200+ puestos',
+      en: '200+ workstations',
+      zh: '200+ 工位',
+      pt: '200+ postos',
+    },
+    alt: {
+      es: 'Oficina corporativa moderna en Asunción con cableado estructurado certificado y access points Wi-Fi 6 en cielorraso.',
+      en: 'Modern corporate office in Asunción with certified structured cabling and Wi-Fi 6 access points on the ceiling.',
+      zh: '亚松森现代化企业办公室，认证综合布线与吊顶 Wi-Fi 6 接入点。',
+      pt: 'Escritório corporativo moderno em Assunção com cabeamento estruturado certificado e access points Wi-Fi 6 no teto.',
+    },
+    tags: ['Cableado', 'Wi-Fi 6', 'QoS'],
+  },
+  {
+    slug: 'colegio-bilingue-aulas-conectadas',
+    sector: 'edu',
+    title: {
+      es: 'Colegio bilingüe — aulas conectadas',
+      en: 'Bilingual school — connected classrooms',
+      zh: '双语学校——联网教室',
+      pt: 'Colégio bilíngue — salas conectadas',
+    },
+    problem: {
+      es: 'Institución con 24 aulas, paneles interactivos sin red dedicada y caídas durante exámenes online.',
+      en: 'School with 24 classrooms, interactive panels without a dedicated network and outages during online exams.',
+      zh: '24 间教室的学校，互动屏未配备专用网络，在线考试时频繁掉线。',
+      pt: 'Instituição com 24 salas, painéis interativos sem rede dedicada e quedas durante provas online.',
+    },
+    solution: {
+      es: 'VLAN dedicada por nivel educativo, AP por aula, filtrado de contenido y monitoreo centralizado para TI escolar.',
+      en: 'Per-grade dedicated VLAN, one AP per classroom, content filtering and centralized monitoring for school IT.',
+      zh: '按年级划分独立 VLAN，每教室一台 AP，内容过滤与集中监控供校方 IT 使用。',
+      pt: 'VLAN dedicada por nível, AP por sala, filtragem de conteúdo e monitoramento centralizado para o TI escolar.',
+    },
+    metric: {
+      es: '24 aulas online',
+      en: '24 classrooms online',
+      zh: '24 间教室上线',
+      pt: '24 salas online',
+    },
+    alt: {
+      es: 'Aula con panel interactivo, alumnos con tablets y access point Wi-Fi 6 en techo con chequeo de cobertura.',
+      en: 'Classroom with interactive panel, students on tablets and a Wi-Fi 6 access point on the ceiling.',
+      zh: '教室内的互动屏、使用平板的学生与吊顶 Wi-Fi 6 接入点。',
+      pt: 'Sala de aula com painel interativo, alunos com tablets e access point Wi-Fi 6 no teto.',
+    },
+    tags: ['VLAN', 'Wi-Fi 6', 'Educación'],
+  },
+  {
+    slug: 'club-privado-acceso-biometrico',
+    sector: 'gov',
+    title: {
+      es: 'Centro cívico — control de acceso ciudadano',
+      en: 'Civic center — citizen access control',
+      zh: '市民中心——公众进出控制',
+      pt: 'Centro cívico — controle de acesso ao cidadão',
+    },
+    problem: {
+      es: 'Edificio público con alta rotación diaria de visitantes y registro manual lento que generaba colas.',
+      en: 'Public building with high daily visitor turnover and slow manual logging that produced queues.',
+      zh: '公共建筑日均访客量大，手工登记缓慢导致排队。',
+      pt: 'Edifício público com alta rotatividade diária de visitantes e registro manual lento, gerando filas.',
+    },
+    solution: {
+      es: 'Tótems de auto-registro con lectura de cédula y trazabilidad por hora, integrados con CCTV IA en accesos.',
+      en: 'Self-check-in totems with ID reading and time-stamped traceability, integrated with AI CCTV at entrances.',
+      zh: '自助登记终端，证件读取与时间戳追踪，与入口 AI CCTV 联动。',
+      pt: 'Totens de autoatendimento com leitura de cédula e rastreabilidade por horário, integrados a CCTV IA nos acessos.',
+    },
+    metric: {
+      es: '−70% espera',
+      en: '−70% wait time',
+      zh: '−70% 等待时间',
+      pt: '−70% espera',
+    },
+    alt: {
+      es: 'Hall de centro cívico con tótem de auto-registro, lector de cédula y cámara IP de control de acceso.',
+      en: 'Civic-center lobby with self-check-in totem, ID reader and IP camera for access control.',
+      zh: '市民中心大厅，自助登记终端、证件读取器与门禁 IP 摄像机。',
+      pt: 'Saguão de centro cívico com totem de autoatendimento, leitor de cédula e câmera IP de controle de acesso.',
+    },
+    tags: ['Acceso', 'CCTV IA', 'Sector público'],
+  },
+];
+
+const cases: Case[] = country === 'py' ? CASES_PY : CASES_AR;
+
+// Sectors actually present (filtra los que no se usan en este país)
+const presentSectors: Sector[] = Array.from(new Set(cases.map((c) => c.sector))) as Sector[];
+
+const SECTOR_ORDER: Sector[] = ['gov', 'edu', 'biz', 'home', 'telco'];
+const orderedSectors = SECTOR_ORDER.filter((s) => presentSectors.includes(s));
+---
+
+<section class="relative overflow-hidden py-24 sm:py-28">
+  <AnimatedBackground variant="hero" tint="cyan" />
+  <div class="absolute inset-0 -z-10" aria-hidden="true"
+       style="background: linear-gradient(180deg, transparent 0%, rgba(0,21,43,0.55) 100%);"></div>
+
+  <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl">
+      <span class="cw-chip">{t.chip}</span>
+      <h1 class="cw-section-h2 mt-4 text-4xl font-bold sm:text-5xl">{t.heading}</h1>
+      <p class="mt-4 text-lg cw-muted" style="text-wrap: pretty;">{t.intro}</p>
+    </div>
+
+    {/* Filtros */}
+    <div class="mt-10" role="group" aria-label={t.filterLabel}>
+      <p class="mb-3 text-xs uppercase tracking-widest" style="color: var(--color-text-dim);">
+        {t.filterLabel}
+      </p>
+      <div class="flex flex-wrap gap-2" data-cases-filters>
+        <button
+          type="button"
+          class="cw-filter-btn is-active"
+          data-filter="all"
+          aria-pressed="true"
+        >
+          {t.filterAll}
+        </button>
+        {orderedSectors.map((s) => (
+          <button
+            type="button"
+            class="cw-filter-btn"
+            data-filter={s}
+            aria-pressed="false"
+          >
+            {t.sectors[s]}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    {/* Grid */}
+    <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-cases-grid>
+      {cases.map((c) => (
+        <article
+          class="cw-case cw-card overflow-hidden flex flex-col"
+          data-sector={c.sector}
+        >
+          <div class="cw-case-img" aria-hidden={c.alt[lang] ? undefined : 'true'}>
+            <img
+              src={`/img/cases/${c.slug}.svg`}
+              alt={c.alt[lang]}
+              loading="lazy"
+              decoding="async"
+              width="640"
+              height="360"
+              onerror="this.style.display='none'; this.parentElement?.classList.add('cw-case-img--fallback');"
+            />
+            <span class="cw-case-sector">{t.sectors[c.sector]}</span>
+          </div>
+          <div class="flex flex-col gap-3 p-6 flex-1">
+            <h2 class="text-lg font-semibold" style="color:#FFFFFF; letter-spacing:-0.01em;">
+              {c.title[lang]}
+            </h2>
+            <p class="text-3xl font-bold" style="color: var(--color-accent-cyan); font-variant-numeric: tabular-nums; letter-spacing:-0.02em;">
+              {c.metric[lang]}
+            </p>
+            <dl class="text-sm space-y-2 cw-muted leading-relaxed">
+              <div>
+                <dt class="font-semibold" style="color:#E6F8FF;">{t.problem}</dt>
+                <dd>{c.problem[lang]}</dd>
+              </div>
+              <div>
+                <dt class="font-semibold" style="color:#E6F8FF;">{t.solution}</dt>
+                <dd>{c.solution[lang]}</dd>
+              </div>
+            </dl>
+            <ul class="mt-auto flex flex-wrap gap-1.5 pt-2" aria-label="tags">
+              {c.tags.map((tag) => (
+                <li class="cw-case-tag">{tag}</li>
+              ))}
+            </ul>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <p class="mt-8 hidden text-center cw-muted" data-cases-empty>{t.noMatch}</p>
+  </div>
+</section>
+
+<style>
+  .cw-section-h2 { letter-spacing: -0.02em; text-wrap: balance; }
+
+  .cw-case {
+    background: linear-gradient(180deg, rgba(0,42,85,0.55) 0%, rgba(0,21,43,0.55) 100%);
+    transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s, opacity 0.25s;
+  }
+  .cw-case[hidden] { display: none; }
+
+  .cw-case-img {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: linear-gradient(135deg, rgba(0,255,255,0.10) 0%, rgba(0,21,43,0.95) 100%);
+    overflow: hidden;
+  }
+  .cw-case-img img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .cw-case-img--fallback::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 30% 30%, rgba(0,255,255,0.20), transparent 60%),
+      linear-gradient(135deg, #001F3F 0%, #00081A 100%);
+  }
+  .cw-case-sector {
+    position: absolute; top: 0.75rem; left: 0.75rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 9999px;
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-accent-cyan);
+    background: rgba(0,8,26,0.78);
+    border: 1px solid rgba(0,255,255,0.32);
+    backdrop-filter: blur(4px);
+  }
+
+  .cw-case-tag {
+    font-size: 0.7rem; font-weight: 500;
+    padding: 0.2rem 0.55rem;
+    border-radius: 9999px;
+    color: var(--color-text-muted);
+    background: rgba(0,255,255,0.06);
+    border: 1px solid rgba(0,255,255,0.18);
+  }
+
+  .cw-filter-btn {
+    padding: 0.5rem 1rem;
+    border-radius: 9999px;
+    font-size: 0.85rem; font-weight: 500;
+    color: var(--color-text-muted);
+    background: rgba(0,255,255,0.04);
+    border: 1px solid rgba(0,255,255,0.18);
+    transition: background 0.18s, border-color 0.18s, color 0.18s;
+    cursor: pointer;
+  }
+  .cw-filter-btn:hover { background: rgba(0,255,255,0.10); border-color: rgba(0,255,255,0.4); color: #fff; }
+  .cw-filter-btn:focus-visible { outline: 2px solid var(--color-accent-cyan); outline-offset: 2px; }
+  .cw-filter-btn.is-active {
+    background: rgba(0,255,255,0.16);
+    border-color: var(--color-accent-cyan);
+    color: #fff;
+  }
+</style>
+
+<script>
+  const initCaseFilters = () => {
+    const root = document.querySelector<HTMLElement>('[data-cases-filters]');
+    const grid = document.querySelector<HTMLElement>('[data-cases-grid]');
+    const empty = document.querySelector<HTMLElement>('[data-cases-empty]');
+    if (!root || !grid) return;
+    if ((root as any)._cwBound) return;
+    (root as any)._cwBound = true;
+
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('button[data-filter]'));
+    const cards = Array.from(grid.querySelectorAll<HTMLElement>('article[data-sector]'));
+
+    const apply = (filter: string) => {
+      let visible = 0;
+      cards.forEach((card) => {
+        const match = filter === 'all' || card.dataset.sector === filter;
+        card.hidden = !match;
+        if (match) visible++;
+      });
+      if (empty) empty.classList.toggle('hidden', visible !== 0);
+    };
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        buttons.forEach((b) => {
+          b.classList.toggle('is-active', b === btn);
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+        });
+        apply(btn.dataset.filter || 'all');
+      });
+    });
+  };
+
+  initCaseFilters();
+  document.addEventListener('astro:page-load', initCaseFilters);
+</script>

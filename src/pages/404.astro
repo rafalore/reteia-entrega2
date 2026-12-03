@@ -1,0 +1,66 @@
+---
+/**
+ * 404.astro — Página de error 404 personalizada (CW-149).
+ *
+ * Servida por Apache vía `ErrorDocument 404 /404.html` (public/.htaccess).
+ * Página autocontenida: sin layouts ni JS para no depender de rutas que
+ * pueden ser las que fallaron.
+ */
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Página no encontrada — Comway</title>
+    <meta name="description" content="La página que buscás no existe o fue movida. Encontrá los servicios de Comway para Argentina y Paraguay." />
+    <meta name="robots" content="noindex, follow" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="any" />
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1.5rem;
+        padding: 2rem;
+        text-align: center;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        color: #E2E8F0;
+        background: radial-gradient(circle at 50% 0%, #0B2A4A 0%, #00081A 60%);
+      }
+      .code { font-size: clamp(4rem, 12vw, 7rem); font-weight: 800; color: #38BDF8; line-height: 1; }
+      h1 { font-size: clamp(1.25rem, 3vw, 1.75rem); font-weight: 700; color: #F8FAFC; }
+      p { max-width: 34rem; color: #94A3B8; line-height: 1.6; }
+      nav { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; margin-top: .5rem; }
+      a {
+        padding: .65rem 1.25rem;
+        border-radius: .5rem;
+        border: 1px solid rgba(56, 189, 248, .5);
+        color: #38BDF8;
+        text-decoration: none;
+        font-weight: 600;
+        transition: background .2s ease;
+      }
+      a:hover { background: rgba(56, 189, 248, .12); }
+      a.primary { background: linear-gradient(135deg, #2563EB, #7C3AED); color: #fff; border-color: transparent; }
+      a.primary:hover { filter: brightness(1.1); }
+      footer { margin-top: 2rem; font-size: .8rem; color: #64748B; }
+    </style>
+  </head>
+  <body>
+    <div class="code" aria-hidden="true">404</div>
+    <h1>Página no encontrada</h1>
+    <p>La dirección que buscás no existe o fue movida. Probá desde el inicio o contactanos directamente.</p>
+    <nav aria-label="Enlaces principales">
+      <a class="primary" href="/">Inicio — Argentina</a>
+      <a href="https://comway.com.py/">Inicio — Paraguay</a>
+      <a href="/blog/">Blog</a>
+      <a href="/contacto/">Contacto</a>
+    </nav>
+    <footer>&copy; {year} Comway SRL</footer>
+  </body>
+</html>

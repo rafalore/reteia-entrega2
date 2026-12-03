@@ -1,0 +1,19 @@
+[Unit]
+Description=Comway Panel Watchdog
+After=network.target comway-panel.service
+Wants=comway-panel.service
+
+[Service]
+Type=simple
+# IMPORTANTE: ajustar WorkingDirectory a la ruta real donde se clonó el proyecto.
+WorkingDirectory=%h/comway-FINAL/panel
+ExecStart=%h/.bun/bin/bun run scripts/watchdog.ts
+Restart=always
+RestartSec=5
+Environment="PATH=%h/.bun/bin:/usr/local/bin:/usr/bin:/bin"
+Environment="WATCHDOG_INTERVAL_MS=15000"
+Environment="WATCHDOG_FAILURE_THRESHOLD=3"
+Environment="WATCHDOG_BACKOFF_MS=120000"
+
+[Install]
+WantedBy=default.target

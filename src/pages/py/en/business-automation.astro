@@ -1,0 +1,226 @@
+---
+/**
+ * Landing EN (CW-152-PY): Business Automation — Asunción, Paraguay.
+ * EN version of /py/automatizacion-asuncion (approved PY content):
+ * industrial automation, business domotics, IoT, AI consulting, telco works.
+ * PY: no ISP license — no Internet service sale, no prices, no ENACOM/CUIT.
+ */
+import CountryLayout from '../../../layouts/CountryLayout.astro';
+import { COMPANIES, yearsInBusiness } from '../../../i18n/companies';
+const YEARS = yearsInBusiness();
+
+const company = COMPANIES.py;
+
+const title = 'Business Automation Paraguay · Industrial domotics, IoT & AI consulting | Comway';
+const description =
+  'Industrial automation, business domotics and IoT in Asunción, Paraguay: access control, AI-powered CCTV and autonomous AI agents. Base in Asunción covering the whole metro area. Request a quote for your project.';
+
+const keywords = [
+  'business automation Asunción Paraguay',
+  'industrial automation Paraguay',
+  'business domotics Asunción',
+  'access control Paraguay',
+  'AI consulting Asunción',
+  'industrial IoT Paraguay',
+  'AI CCTV Paraguay',
+];
+
+const schemaCities = [
+  'Asunción',
+  'Fernando de la Mora',
+  'San Lorenzo',
+  'Luque',
+  'Lambaré',
+  'Mariano Roque Alonso',
+  'Ñemby',
+];
+
+const faqs = [
+  {
+    question: 'What is industrial automation and what can be automated in Asunción?',
+    answer:
+      'Industrial automation integrates sensors, controllers (PLC, SCADA), connectivity (LoRaWAN, NB-IoT, fiber) and management software so machines and processes run without human intervention. In Asunción and the metro area it applies to industrial plants, agroindustry, cold storage, logistics warehouses, corporate buildings, retail and medical centers.',
+  },
+  {
+    question: 'Do you work with specific brands or are you multi-vendor?',
+    answer:
+      'Multi-vendor. We work with Siemens, Schneider, Allen-Bradley, Loxone, Crestron, KNX, Z-Wave, Zigbee, Matter and open-source platforms (Home Assistant, Node-RED). Stack choice depends on the project, budget and compatibility with the client\'s legacy systems.',
+  },
+  {
+    question: 'Can you integrate with the SCADA or ERP systems I already have?',
+    answer:
+      'Yes. Integration with SCADA, ERP (SAP, Microsoft Dynamics, Bejerman, Hyper, local systems) and PLM or custom systems is central to our projects. We use REST APIs, MQTT, OPC-UA or native connectors as appropriate.',
+  },
+  {
+    question: 'How much does an automation project cost for a mid-sized company?',
+    answer:
+      'It depends on scope. A basic business domotics project (smart lighting, centralized HVAC, access control) is affordable for mid-sized offices; full industrial automation with SCADA, IoT and dashboards requires a larger investment. We do a free site visit and build a custom quote in guaraníes (PYG).',
+  },
+  {
+    question: 'Do you have an office in Asunción?',
+    answer:
+      'Yes, our operations base in Paraguay is at Ruta Transchaco 1753 km 11,5, Asunción. Our technical team covers the Gran Asunción corridor (Lambaré, San Lorenzo, Fernando de la Mora, Mariano Roque Alonso, Luque) and interior projects when applicable, with 24/7 post-installation support.',
+  },
+];
+---
+
+<CountryLayout
+  country="py"
+  title={title}
+  description={description}
+  keywords={keywords}
+  faqs={faqs}
+  schemaCities={schemaCities}
+>
+  <section class="relative overflow-hidden">
+    <div class="absolute inset-0 -z-10" aria-hidden="true"
+         style="background: linear-gradient(135deg, #00081A 0%, #001F3F 60%, #00152B 100%);"></div>
+    <div class="absolute inset-0 -z-10 opacity-30" aria-hidden="true"
+         style="background:
+           radial-gradient(ellipse at 25% 30%, rgba(30,144,255,0.30), transparent 60%),
+           radial-gradient(ellipse at 75% 60%, rgba(0,255,255,0.22), transparent 60%);"></div>
+
+    <div class="mx-auto max-w-5xl px-4 py-24 sm:px-6 sm:py-28 lg:px-8 lg:py-32">
+      <span class="cw-chip">
+        <span class="inline-block h-1.5 w-1.5 rounded-full" style="background:#00FFFF;box-shadow:0 0 8px #00FFFF;"></span>
+        B2B · ASUNCIÓN · PARAGUAY
+      </span>
+      <nav aria-label="Breadcrumb" class="mt-4 text-sm cw-muted">
+        <a href="/py/en/">Home</a> · <a href="/py/en/services/business">Services</a> · <span>Business Automation Asunción</span>
+      </nav>
+      <h1 class="cw-bigh1 mt-6">Business automation in Asunción, Paraguay · Industrial domotics & IoT</h1>
+      <p class="mt-6 max-w-3xl text-lg leading-relaxed sm:text-xl cw-muted" style="text-wrap: pretty;">
+        Sensors, telemetry, access control, AI-powered CCTV and autonomous AI agents for companies in
+        Asunción, Lambaré, San Lorenzo and the metro area. Multi-vendor stack with 24/7 support.
+      </p>
+      <div class="mt-10 flex flex-wrap gap-4">
+        <a href="/py/en/contact?ref=business-automation" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-primary">
+          Get a project quote in Asunción
+          <svg class="ml-2 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+        <a href={`https://wa.me/${company.salesWhatsapp}?text=Hi%20Comway%20Paraguay%2C%20I%20want%20to%20automate%20my%20business%20in%20Asuncion`} target="_blank" rel="noopener" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-secondary">
+          Direct WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-20 sm:py-24" style="background: linear-gradient(180deg, #00081A 0%, #001025 100%);">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 prose-cw">
+      <h2 class="cw-h2">Why Comway in Asunción?</h2>
+      <p>
+        Comway has spent more than {YEARS} years deploying telecommunications, automation and IoT
+        projects in the region. In Paraguay we work with industrial, agroindustrial, wholesale,
+        corporate building and medical center clients across the
+        <strong>Asunción – Lambaré – San Lorenzo – Fernando de la Mora – Mariano Roque Alonso</strong>
+        corridor. We bring something few companies in the field have: field engineering + AI consulting
+        + ongoing support, all under a single contract.
+      </p>
+      <p>
+        We operate from our local base in Asunción (Ruta Transchaco 1753 km 11,5).
+        <strong>Comway Paraguay S.A.</strong> is registered with RUC 80129634-0 and Commercial Patent
+        0138484. For interior projects we mobilize technical staff from the Asunción base and, on large
+        projects, assign resident personnel during implementation.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Automation services for businesses in Asunción</h2>
+      <p>
+        The portfolio covers the full cycle from sensor to executive dashboard. We combine industrial
+        domotics with AI consulting and implementation to differentiate ourselves from traditional
+        installers:
+      </p>
+      <ul class="cw-list">
+        <li><strong>Business domotics:</strong> smart lighting, centralized HVAC, motorized blinds and curtains, multiroom audio, scenes scheduled by time or occupancy.</li>
+        <li><strong>Access control:</strong> fingerprint and facial biometrics, RFID readers, role-based management, HR and camera integration.</li>
+        <li><strong>AI-powered CCTV:</strong> people counting, anomalous behavior detection, ANPR (license plate reading), attribute-based forensic search.</li>
+        <li><strong>Industrial and agroindustrial IoT:</strong> LoRaWAN / NB-IoT / 4G sensors for telemetry of plants, warehouses, cold storage, silos and smart irrigation. Integration with existing SCADA/ERP.</li>
+        <li><strong>Business solar energy:</strong> design and construction of on-grid and hybrid photovoltaic installations with remote monitoring.</li>
+        <li><strong>AI consulting and implementation:</strong> autonomous WhatsApp agents, process automation, predictive models on client data.</li>
+        <li><strong>Corporate networks:</strong> LAN/WAN/WiFi 6/6E with VLAN segmentation, firewall and proactive monitoring.</li>
+        <li><strong>OT cybersecurity:</strong> industrial network protection, segmentation, PLC hardening and traffic monitoring.</li>
+        <li><strong>Telco works B2B:</strong> fiber optic builds and radio links for carriers and integrators that need quality civil works in Paraguay.</li>
+      </ul>
+
+      <h2 class="cw-h2 mt-12">Real use cases in Asunción and the metro area</h2>
+      <h3 class="cw-h3">Agroindustry in the production zone</h3>
+      <p>
+        Industrial IoT deployment across a processing plant and silos: temperature and humidity sensors
+        in chambers and warehouses, motor and scale telemetry, RFID stock control and live dashboards
+        for management. Integration with the existing ERP. Documented ROI in under 8 months through
+        reduced losses and better traceability.
+      </p>
+      <h3 class="cw-h3">Corporate building in Asunción</h3>
+      <p>
+        Full domotics in an 8-floor office building: DALI lighting with presence and daylight sensors,
+        centralized HVAC with independent zones, biometric access control for more than 200 employees,
+        AI-powered CCTV over entrances and common areas. Power consumption cut by 28% in the first year.
+      </p>
+      <h3 class="cw-h3">Multi-specialty medical center</h3>
+      <p>
+        Integrated access control system, AI CCTV for waiting-room people counting and crowding alerts,
+        per-consultory lighting and HVAC automation, plus a WhatsApp AI agent for 24/7 appointment
+        management integrated with the existing clinical system. Full-stack delivery in 4 months.
+      </p>
+      <h3 class="cw-h3">Logistics warehouse</h3>
+      <p>
+        Warehouse automation with RFID pallet tracking, industrial door telemetry, ANPR CCTV over the
+        loading dock and a real-time executive dashboard. Redundant connectivity combining a primary
+        link contracted from the local carrier and our own backup radio link.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Operational coverage in Gran Asunción</h2>
+      <p>
+        We keep active operations with our own field crews in the following areas of the metropolitan area:
+      </p>
+      <ul class="cw-list">
+        <li><strong>Asunción capital:</strong> microcentro, Villa Morra, Las Mercedes, Carmelitas, Recoleta, industrial park.</li>
+        <li><strong>Lambaré and Ñemby:</strong> commercial and industrial zones south of the city.</li>
+        <li><strong>San Lorenzo:</strong> downtown, university area and residential neighborhoods.</li>
+        <li><strong>Fernando de la Mora, Luque, Mariano Roque Alonso:</strong> industrial and commercial zones of the metro ring.</li>
+        <li><strong>Interior:</strong> Ciudad del Este, Encarnación and Coronel Oviedo (specific projects evaluated case by case).</li>
+      </ul>
+
+      <p>
+        Related: <a href="/py/en/industrial-iot">industrial IoT in Asunción</a>,
+        <a href="/py/en/security-cameras">security cameras</a> and
+        <a href="/py/en/fiber-optic">fiber optic builds</a> (civil works for carriers).
+      </p>
+
+      <h2 class="cw-h2 mt-12">Frequently asked questions</h2>
+      {faqs.map((f) => (
+        <details class="cw-faq">
+          <summary>{f.question}</summary>
+          <p>{f.answer}</p>
+        </details>
+      ))}
+
+      <div class="mt-16 rounded-2xl p-8 sm:p-10" style="background: linear-gradient(135deg, rgba(30,144,255,0.18), rgba(0,255,255,0.10)); border: 1px solid rgba(0,255,255,0.30);">
+        <h2 class="cw-h2" style="margin-top:0;">Ready to automate your business in Asunción?</h2>
+        <p>
+          Free site visit, full proposal in 24-48 hours and a single partner responsible for the whole
+          stack. No hidden subcontracting.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-4">
+          <a href="/py/en/contact?ref=business-automation" class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-primary">Request a quote</a>
+          <a href={`tel:+${company.salesWhatsapp}`} class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-secondary">Call {company.salesPhone}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .cw-bigh1 { font-size: clamp(2.25rem, 5vw, 4rem); font-weight: 800; line-height: 1.06; letter-spacing: -0.025em; text-wrap: balance; background: linear-gradient(135deg, #FFFFFF 0%, #00FFFF 60%, #1E90FF 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .cw-h2 { font-size: clamp(1.6rem, 3vw, 2.25rem); font-weight: 800; letter-spacing: -0.02em; margin-top: 2.5rem; margin-bottom: 1rem; }
+    .cw-h3 { font-size: 1.25rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.5rem; color: var(--color-accent-cyan, #00FFFF); }
+    .prose-cw p { line-height: 1.75; margin: 0.75rem 0; color: rgba(230, 240, 255, 0.85); text-wrap: pretty; }
+    .prose-cw strong { color: #FFFFFF; }
+    .prose-cw a { color: #00FFFF; text-decoration: underline; }
+    .cw-list { margin: 1rem 0; padding-left: 1.25rem; line-height: 1.85; color: rgba(230,240,255,0.85); }
+    .cw-list li { margin: 0.4rem 0; list-style: disc; }
+    .cw-faq { margin: 0.75rem 0; padding: 1rem 1.25rem; border-radius: 12px; border: 1px solid rgba(0,255,255,0.18); background: linear-gradient(135deg, rgba(0,42,85,0.45), rgba(0,21,43,0.45)); }
+    .cw-faq summary { cursor: pointer; font-weight: 600; color: #FFFFFF; list-style: none; }
+    .cw-faq summary::-webkit-details-marker { display: none; }
+    .cw-faq[open] summary { color: var(--color-accent-cyan, #00FFFF); }
+    .cw-faq p { margin-top: 0.75rem; line-height: 1.7; color: rgba(230,240,255,0.82); }
+  </style>
+</CountryLayout>

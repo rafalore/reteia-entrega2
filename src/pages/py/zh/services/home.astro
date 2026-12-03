@@ -1,0 +1,9 @@
+---
+import CountryLayout from '../../../../layouts/CountryLayout.astro';
+import HomeServices from '../../../../components/HomeServices.astro';
+import { useTranslations } from '../../../../i18n/utils';
+const t = useTranslations('zh');
+---
+<CountryLayout country="py" title={t('home.title') + ' — Comway Paraguay'} description="Comway 家庭服务：光纤宽带、企业级 Wi-Fi、安防摄像头、智能家居与太阳能解决方案，覆盖巴拉圭亚松森及周边地区。从方案设计、安装调试到长期维护一站式完成，全部由本地团队提供，并提供快速响应的售后支持，让您的家更舒适、互联、安全，新用户可预约免费上门勘察与方案咨询，全程无忧。">
+  <HomeServices />
+</CountryLayout>

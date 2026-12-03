@@ -1,0 +1,63 @@
+/* Launch wizard styles (extracted from launchPage inline <style>) */
+.wiz-progress { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+      .wiz-progress-step { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--border); border-radius: var(--radius-btn); color: var(--muted); font-size: 0.85rem; flex: 1; min-width: 120px; justify-content: center; }
+      .wiz-progress-step.active { border-color: var(--cyan); color: var(--cyan-strong); font-weight: 600; background: var(--cyan-soft); }
+      .wiz-progress-step.done { border-color: var(--success); color: var(--success); }
+      .wiz-progress-num { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid currentColor; font-size: 0.75rem; flex-shrink: 0; }
+      .wiz-step h2 { margin-top: 0; }
+      .wiz-hint { color: var(--muted); font-size: 0.85rem; margin: 6px 0; }
+      .wiz-error { color: var(--danger); font-size: 0.85rem; margin-top: 8px; }
+      .wiz-nav { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 18px; }
+      .wiz-dest { margin: 0; }
+
+      /* Preview cards, one visual style per network */
+      .wiz-card { border: 1px solid var(--border); border-radius: var(--radius-btn); padding: 14px; margin-bottom: 16px; background: var(--card); }
+      .wiz-card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+      .wiz-avatar { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: var(--cyan-soft); color: var(--cyan-strong); font-weight: 700; flex-shrink: 0; }
+      .wiz-card-id { min-width: 0; flex: 1; }
+      .wiz-card-user { font-weight: 600; }
+      .wiz-card-net { color: var(--muted); font-size: 0.78rem; }
+      .wiz-char-count { color: var(--muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+      .wiz-char-count.over { color: var(--danger); font-weight: 700; }
+      .wiz-card-imgwrap { margin-bottom: 10px; }
+      .wiz-card-img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); display: block; }
+      .wiz-card-img-empty { display: flex; align-items: center; justify-content: center; min-height: 90px; color: var(--muted); font-size: 0.85rem; background: var(--bg2); }
+      .wiz-card .wiz-content { width: 100%; resize: vertical; }
+      .wiz-img-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+      .wiz-img-controls select { flex: 1; min-width: 180px; }
+      .wiz-upload-btn { margin: 0; cursor: pointer; }
+      .wiz-card-linkedin { border-left: 4px solid #0a66c2; }
+      .wiz-card-twitter { border-left: 4px solid #1d9bf0; }
+      .wiz-card-facebook { border-left: 4px solid #1877f2; }
+      .wiz-card-instagram { border-left: 4px solid #e1306c; }
+      .wiz-card-blog { border-left: 4px solid #10b981; }
+      .wiz-card-generic { border-left: 4px solid var(--border); }
+
+      /* Mini calendar */
+      .wiz-cal-wrap { margin-top: 16px; }
+      .wiz-cal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; text-transform: capitalize; }
+      .wiz-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+      .wiz-cal-head-cell { text-align: center; font-weight: 600; color: var(--muted); font-size: 0.75rem; text-transform: uppercase; padding: 4px 2px; }
+      .wiz-cal-cell { min-height: 86px; border: 1px solid var(--border); border-radius: var(--radius-btn); padding: 6px; background: var(--bg2); display: flex; flex-direction: column; }
+      .wiz-cal-cell-empty { background: transparent; border-color: transparent; }
+      .wiz-cal-cell-today { border-color: var(--cyan); box-shadow: inset 0 0 0 1px var(--cyan); }
+      .wiz-cal-cell-over { border: 2px dashed var(--cyan); background: var(--cyan-soft); }
+      .wiz-cal-daynum { font-weight: 700; font-size: 0.8rem; margin-bottom: 4px; }
+      .wiz-cal-items { display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+      .wiz-cal-item { display: flex; align-items: center; gap: 5px; font-size: 0.72rem; background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 3px 5px; cursor: grab; min-width: 0; }
+      .wiz-cal-item[draggable="false"] { cursor: default; opacity: 0.75; }
+      .wiz-cal-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+      .wiz-cal-item-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .wiz-legend-item { display: inline-flex; align-items: center; gap: 5px; margin-right: 12px; }
+
+      /* Summary + results */
+      .wiz-sum-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+      .wiz-sum-row span { color: var(--muted); }
+      .wiz-sum-item { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
+      .wiz-sum-ok { color: var(--success); font-weight: 700; }
+      .wiz-res-row { margin-bottom: 8px; }
+
+      @media (max-width: 900px) {
+        .wiz-cal-cell { min-height: 64px; }
+        .wiz-cal-item-title { display: none; }
+      }

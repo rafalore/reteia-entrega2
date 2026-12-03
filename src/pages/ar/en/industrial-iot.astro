@@ -1,0 +1,211 @@
+---
+/**
+ * Landing EN (CW-152): Industrial IoT — Salta, Argentina.
+ * EN version of /ar/iot-industrial-salta (sensors, telemetry, LoRaWAN, traceability).
+ */
+import CountryLayout from '../../../layouts/CountryLayout.astro';
+import { COMPANIES } from '../../../i18n/companies';
+
+const company = COMPANIES.ar;
+
+const title = 'Industrial IoT Argentina · Sensors, telemetry & traceability for the NOA | Comway';
+const description =
+  'Industrial IoT in Salta, Argentina: environmental sensors, remote telemetry, LoRaWAN, fleet monitoring, predictive maintenance and dashboards. Applied to mining, wine production, tobacco and agroindustry in the NOA region.';
+
+const keywords = [
+  'industrial IoT Salta Argentina',
+  'IoT sensors Salta',
+  'telemetry Argentina',
+  'LoRaWAN Salta',
+  'predictive maintenance Salta',
+  'traceability Argentina',
+  'Milesight Thingsboard Salta',
+];
+
+const faqs = [
+  {
+    question: 'What is industrial IoT and how can it apply to my company in Salta?',
+    answer:
+      'Industrial IoT means installing sensors on machines, silos, tanks, fleets or critical infrastructure and streaming those readings to a dashboard for decision-making. In Salta we apply it to Cafayate wineries (barrel temperature and humidity), tobacco farms (soil moisture), mines on the northern corridor (pump and pipeline pressure monitoring) and logistics (GPS fleet tracking).',
+  },
+  {
+    question: 'What types of sensors do you install in Salta?',
+    answer:
+      'Environmental sensors (temperature, humidity, CO2, VOC), pressure, liquid flow, tank level, electrical current, vibration (for predictive maintenance of motors), accelerometers and GPS. We work with Milesight, Dragino, Adeunis, Sensirion and integrated Modbus/4-20mA sensors.',
+  },
+  {
+    question: 'Do I need Internet at the sensor location?',
+    answer:
+      'Not always. With LoRaWAN the sensor transmits up to 10-15 km to a gateway (which does need Internet). For remote sites we use NB-IoT or LTE-M over cellular. When there is no signal at all, we do store-and-forward over satellite or local buffering with sync once the network is back.',
+  },
+  {
+    question: 'Which NOA industries use industrial IoT with Comway?',
+    answer:
+      'Wine production (wineries and vineyards in Cafayate and the Calchaquí Valleys), tobacco (farms in Salta and Jujuy), agroindustry (beans, quinoa, grains), mining (lithium and borax in the Puna) and fleet logistics operating from Salta city across the NOA and into Chile/Bolivia.',
+  },
+  {
+    question: 'Which platform do sensor data show up in?',
+    answer:
+      'It depends on the project. We use Thingsboard (open source, self-hosted), Node-RED for logic and automation, Grafana dashboards, AWS IoT Core for large scale and Home Assistant for hybrid cases. All data stays under the Salta client\'s control — not in some opaque third-party cloud.',
+  },
+  {
+    question: 'Do you offer predictive maintenance with IoT in Salta?',
+    answer:
+      'Yes. We install vibration and current sensors on critical motors, process them with anomaly-detection models and alert before failure. In Salta this applies to irrigation pumps, industrial compressors, silo fans and production line motors.',
+  },
+];
+---
+
+<CountryLayout
+  country="ar"
+  title={title}
+  description={description}
+  keywords={keywords}
+  faqs={faqs}
+  ogImage="/og/iot-industrial-salta.jpg"
+>
+  <section class="relative overflow-hidden">
+    <div class="absolute inset-0 -z-10" aria-hidden="true"
+         style="background: linear-gradient(135deg, #00081A 0%, #001F3F 60%, #00152B 100%);"></div>
+    <div class="absolute inset-0 -z-10 opacity-30" aria-hidden="true"
+         style="background:
+           radial-gradient(ellipse at 15% 20%, rgba(30,144,255,0.35), transparent 60%),
+           radial-gradient(ellipse at 85% 60%, rgba(0,255,255,0.25), transparent 60%);"></div>
+
+    <div class="mx-auto max-w-5xl px-4 py-24 sm:px-6 sm:py-28 lg:px-8 lg:py-32">
+      <span class="cw-chip">
+        <span class="inline-block h-1.5 w-1.5 rounded-full" style="background:#00FFFF;box-shadow:0 0 8px #00FFFF;"></span>
+        B2B · SALTA · ARGENTINA
+      </span>
+      <nav aria-label="Breadcrumb" class="mt-4 text-sm cw-muted">
+        <a href="/ar/en/">Home</a> · <a href="/ar/en/services/business">Services</a> · <span>Industrial IoT Salta</span>
+      </nav>
+      <h1 class="cw-bigh1 mt-6">Industrial IoT in Salta, Argentina — sensors, telemetry & traceability</h1>
+      <p class="mt-6 max-w-3xl text-lg leading-relaxed sm:text-xl cw-muted" style="text-wrap: pretty;">
+        Environmental sensors, remote telemetry, LoRaWAN, fleet monitoring, predictive maintenance and
+        real-time dashboards. Applied to wine production, tobacco, agroindustry and mining across the
+        NOA region, with operations based in Salta.
+      </p>
+      <div class="mt-10 flex flex-wrap gap-4">
+        <a href="/ar/en/contact?ref=industrial-iot" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-primary">
+          Design your IoT project
+          <svg class="ml-2 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+        <a href={`https://wa.me/${company.salesWhatsapp}?text=Hi%20Comway%2C%20I%20want%20an%20industrial%20IoT%20project%20in%20Salta`} target="_blank" rel="noopener" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-secondary">
+          Direct WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-20 sm:py-24" style="background: linear-gradient(180deg, #00081A 0%, #001025 100%);">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 prose-cw">
+      <h2 class="cw-h2">IoT that delivers real value to NOA industries</h2>
+      <p>
+        Salta and the NOA have industries with unique challenges: Cafayate wineries that need to control
+        barrel temperature and humidity, tobacco farms that depend on optimized irrigation, lithium
+        mines in the Puna with assets spread over hundreds of kilometers, and logistics fleets crossing
+        into Chile through the Sico pass. For each one we design a specific IoT solution — not generic
+        templates.
+      </p>
+      <p>
+        Comway designs, installs and operates <strong>industrial IoT projects in Salta</strong> with
+        sensor integration, field networks (LoRaWAN, NB-IoT, LTE-M, Zigbee), gateways, platforms
+        (Thingsboard, AWS IoT, Node-RED) and custom dashboards. Data stays under the client's control,
+        with no lock-in.
+      </p>
+
+      <h2 class="cw-h2 mt-12">IoT services we offer in Salta</h2>
+      <ul class="cw-list">
+        <li><strong>Environmental sensors:</strong> temperature, humidity, CO2, VOC, pressure, light. Milesight, Dragino, Sensirion brands.</li>
+        <li><strong>Industrial telemetry:</strong> tank level, liquid flow, pipeline pressure, pump monitoring.</li>
+        <li><strong>Private LoRaWAN networks:</strong> The Things Network, ChirpStack gateways. Up to 15 km coverage with line of sight.</li>
+        <li><strong>Cellular connectivity:</strong> NB-IoT, LTE-M, LTE Cat 1 for areas without LoRaWAN.</li>
+        <li><strong>Fleet monitoring:</strong> GPS tracking, truck telemetry, driving alerts, geofences on the Salta-Chile corridor.</li>
+        <li><strong>Predictive maintenance:</strong> vibration and current sensors on motors, ML anomaly detection.</li>
+        <li><strong>Dashboards and platforms:</strong> Thingsboard, Grafana, Node-RED, AWS IoT Core, Home Assistant in industrial mode.</li>
+        <li><strong>ERP/SCADA integration:</strong> Modbus, OPC-UA, MQTT, REST APIs.</li>
+      </ul>
+
+      <h2 class="cw-h2 mt-12">Use cases across NOA industries</h2>
+      <h3 class="cw-h3">Wineries and wine production</h3>
+      <p>
+        LoRaWAN temperature and humidity sensors in the barrel-aging cellars of wineries in Cafayate
+        and the Calchaquí Valleys. Automatic alerts to the winemaker if a range drifts off setpoint.
+        Full traceability from harvest to bottling, exportable as reports for certifications.
+      </p>
+      <h3 class="cw-h3">Tobacco and agroindustry</h3>
+      <p>
+        Soil moisture, ET0 and local weather station monitoring on tobacco farms in Salta. Irrigation
+        optimized per crop and weather. Documented savings of 15-25% in water consumption.
+      </p>
+      <h3 class="cw-h3">Lithium mining in the Puna</h3>
+      <p>
+        Remote telemetry of brine pumps, level sensors in evaporation ponds, water quality monitoring
+        and early detection of anomalous events. Hybrid LoRaWAN + Starlink satellite connectivity.
+      </p>
+      <h3 class="cw-h3">Logistics and fleets from Salta</h3>
+      <p>
+        GPS tracking and telemetry for fleets operating from Salta city to Jujuy, Tucumán, Buenos Aires
+        and Chile. Dashboard with position, consumption, refrigerated cargo temperature and harsh-driving
+        alerts.
+      </p>
+      <h3 class="cw-h3">Buildings and facility management</h3>
+      <p>
+        Per-circuit power consumption monitoring, indoor air quality in Grand Bourg and Tres Cerritos
+        offices, water leak detection and real meeting-room occupancy.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Platforms and brands we integrate in Salta</h2>
+      <p>
+        <strong>Sensors:</strong> Milesight, Dragino, Adeunis, Sensirion, Bosch.<br>
+        <strong>LoRaWAN gateways:</strong> Kerlink, Mikrotik LR9, Dragino LPS8.<br>
+        <strong>Platforms:</strong> Thingsboard, ChirpStack, AWS IoT Core, Node-RED, Home Assistant (industrial).<br>
+        <strong>Dashboards:</strong> Grafana, Metabase, custom Vue/React.<br>
+        <strong>Connectivity:</strong> LoRaWAN, NB-IoT, LTE-M, WiFi, Starlink/Iridium satellite.
+      </p>
+
+      <h2 class="cw-h2 mt-12">How we work</h2>
+      <p>
+        1) Discovery meeting at your plant or farm in Salta. 2) Solution architecture design.
+        3) POC (proof of concept) on one concrete asset. 4) Field deployment. 5) Dashboard + integration
+        with existing systems. 6) Operation and maintenance with support from our Salta NOC.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Frequently asked questions</h2>
+      {faqs.map((f) => (
+        <details class="cw-faq">
+          <summary>{f.question}</summary>
+          <p>{f.answer}</p>
+        </details>
+      ))}
+
+      <div class="mt-16 rounded-2xl p-8 sm:p-10" style="background: linear-gradient(135deg, rgba(30,144,255,0.18), rgba(0,255,255,0.10)); border: 1px solid rgba(0,255,255,0.30);">
+        <h2 class="cw-h2" style="margin-top:0;">Start your IoT project in Salta</h2>
+        <p>
+          Free discovery meeting. POC in a few weeks.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-4">
+          <a href="/ar/en/contact?ref=industrial-iot" class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-primary">Request a meeting</a>
+          <a href={`tel:+${company.salesWhatsapp}`} class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-secondary">Call {company.salesPhone}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .cw-bigh1 { font-size: clamp(2.25rem, 5vw, 4rem); font-weight: 800; line-height: 1.06; letter-spacing: -0.025em; text-wrap: balance; background: linear-gradient(135deg, #FFFFFF 0%, #00FFFF 60%, #1E90FF 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .cw-h2 { font-size: clamp(1.6rem, 3vw, 2.25rem); font-weight: 800; letter-spacing: -0.02em; margin-top: 2.5rem; margin-bottom: 1rem; }
+    .cw-h3 { font-size: 1.25rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.5rem; color: var(--color-accent-cyan, #00FFFF); }
+    .prose-cw p { line-height: 1.75; margin: 0.75rem 0; color: rgba(230, 240, 255, 0.85); text-wrap: pretty; }
+    .prose-cw strong { color: #FFFFFF; }
+    .prose-cw a { color: #00FFFF; text-decoration: underline; }
+    .cw-list { margin: 1rem 0; padding-left: 1.25rem; line-height: 1.85; color: rgba(230,240,255,0.85); }
+    .cw-list li { margin: 0.4rem 0; list-style: disc; }
+    .cw-faq { margin: 0.75rem 0; padding: 1rem 1.25rem; border-radius: 12px; border: 1px solid rgba(0,255,255,0.18); background: linear-gradient(135deg, rgba(0,42,85,0.45), rgba(0,21,43,0.45)); }
+    .cw-faq summary { cursor: pointer; font-weight: 600; color: #FFFFFF; list-style: none; }
+    .cw-faq summary::-webkit-details-marker { display: none; }
+    .cw-faq[open] summary { color: var(--color-accent-cyan, #00FFFF); }
+    .cw-faq p { margin-top: 0.75rem; line-height: 1.7; color: rgba(230,240,255,0.82); }
+  </style>
+</CountryLayout>

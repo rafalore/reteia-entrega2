@@ -1,0 +1,1438 @@
+---
+/**
+ * Veneia landing (ES) — /veneia
+ *
+ * Static product landing for Veneia, mirroring the /reteia landing pattern
+ * (same layout family, CTA and footer conventions). Copy is based on the
+ * canonical Veneia product brief (mailbox 2026-09-23T151022Z): only
+ * capabilities NOT tagged [ROADMAP] there are claimed as shipping; roadmap
+ * items are explicitly marked "en camino".
+ */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { siWhatsapp, siTelegram, siMessenger, siInstagram } from 'simple-icons';
+import VeneiaLayout from '../../layouts/VeneiaLayout.astro';
+import { veneiaSoftwareApplication } from '../../data/product-schema';
+
+const title = 'Veneia — Tu asistente de IA que atiende clientes y no deja escapar leads';
+const description =
+  'Veneia es tu asistente de IA omnicanal: atiende a tus clientes donde te escriban, las 24 horas, con atención especializada basada en tu propio conocimiento, califica interesados y los carga directo en tu CRM, sin duplicados. Todo con tu marca, sin código y bajo tu control. Pedí una demo.';
+const ogImage = '/veneia/og-image.png';
+const demoHref = 'mailto:info@comway.com.ar?subject=Veneia%20demo%20request&body=Hola%2C%20quiero%20pedir%20una%20demo%20de%20Veneia.';
+const enterpriseHref = 'mailto:info@comway.com.ar?subject=Veneia%20Enterprise%20inquiry&body=Hola%2C%20quiero%20hablar%20sobre%20Veneia%20Enterprise.';
+
+// Heroicon-style stroke paths (24x24), keyed by feature icon name.
+const iconPaths: Record<string, string> = {
+  chat: 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z',
+  sms: 'M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-4l-4 4v-4H9z',
+  agent: 'M13 10V3L4 14h7v7l9-11h-7z',
+  plug: 'M11 4a1 1 0 10-2 0v2a1 1 0 102 0V4zM15 4a1 1 0 10-2 0v2a1 1 0 102 0V4zM7 8h10v3a5 5 0 01-5 5 5 5 0 01-5-5V8zM12 16v4m-3 0h6',
+  funnel: 'M3 4h18l-7 8v6l-4 2v-8L3 4z',
+  lock: 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z',
+  key: 'M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z',
+  book: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253',
+  eye: 'M15 12a3 3 0 11-6 0 3 3 0 016 0zM2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z',
+  sliders: 'M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4',
+  tag: 'M7 7h.01M7 3h5a2 2 0 011.414.586l7 7a2 2 0 010 2.828l-5 5a2 2 0 01-2.828 0l-7-7A2 2 0 015 10V5a2 2 0 012-2z',
+  window: 'M3 7a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7zM3 7h18',
+  code: 'M8 9l-4 3 4 3m8-6l4 3-4 3M13 5l-2 14',
+  database: 'M4 7v10c0 2 3.582 3 8 3s8-1 8-3V7M4 7c0 2 3.582 3 8 3s8-1 8-3M4 7c0-2 3.582-3 8-3s8 1 8 3m-16 5c0 2 3.582 3 8 3s8-1 8-3',
+  cpu: 'M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z',
+  refresh: 'M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15',
+  shield: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z',
+  rocket: 'M12 19l9 2-9-18-9 18 9-2zm0 0v-8',
+  users: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z',
+  building: 'M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z',
+  globe: 'M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9',
+  check: 'M5 13l4 4L19 7',
+};
+
+const icon = (name: string) =>
+  `<svg class="h-6 w-6 lg:h-7 lg:w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="${iconPaths[name]}" /></svg>`;
+
+// Omnichannel strip icon (WhatsApp brand mark via simple-icons).
+const brandSvg = (svg: string, color: string, cls = 'h-5 w-5') =>
+  svg
+    .replace(/<svg\s+([^>]*)fill="[^"]*"\s*([^>]*)>/i, '<svg $1$2>')
+    .replace('<svg ', `<svg class="${cls}" fill="${color}" `);
+const whatsappIcon = brandSvg(siWhatsapp.svg, '#25D366');
+const telegramIcon = brandSvg(siTelegram.svg, '#26A5E4');
+const messengerIcon = brandSvg(siMessenger.svg, '#00A2FF');
+const instagramIcon = brandSvg(siInstagram.svg, '#FF0069');
+// Larger brand marks for the integrations grid cards.
+const whatsappIconLg = brandSvg(siWhatsapp.svg, '#25D366', 'h-7 w-7');
+const telegramIconLg = brandSvg(siTelegram.svg, '#26A5E4', 'h-7 w-7');
+const messengerIconLg = brandSvg(siMessenger.svg, '#00A2FF', 'h-7 w-7');
+const instagramIconLg = brandSvg(siInstagram.svg, '#FF0069', 'h-7 w-7');
+
+const channels: { title: string; body: string; icon?: string; brand?: string }[] = [
+  {
+    title: 'Tu sitio web',
+    body: 'El chat embebido en tu sitio, con la identidad de tu marca y listo en minutos.',
+    icon: 'window',
+  },
+  {
+    title: 'WhatsApp',
+    body: 'Tu propio número de WhatsApp atendido por el mismo asistente, con respuestas al instante.',
+    brand: whatsappIconLg,
+  },
+  {
+    title: 'Telegram',
+    body: 'El mismo asistente atiende en Telegram, con tu tono y tu conocimiento.',
+    brand: telegramIconLg,
+  },
+  {
+    title: 'SMS',
+    body: 'Respondé por SMS a quienes no usan apps de mensajería: nadie queda sin atención.',
+    icon: 'sms',
+  },
+  {
+    title: 'Messenger',
+    body: 'Atención automática en Facebook Messenger, conectada a tu página.',
+    brand: messengerIconLg,
+  },
+  {
+    title: 'Instagram',
+    body: 'Contestá las consultas que llegan a tu perfil de Instagram, las 24 horas.',
+    brand: instagramIconLg,
+  },
+  {
+    title: 'Microsoft Teams',
+    body: 'También atiende por Teams: ideal para clientes y proveedores corporativos.',
+    icon: 'users',
+  },
+  {
+    title: 'Integración por API',
+    body: '¿Tenés un producto propio? Integrá el asistente donde quieras. Un solo cerebro, todos los canales.',
+    icon: 'code',
+  },
+  {
+    title: 'CRM / ERP conectados',
+    body: 'Tus sistemas de negocio conectados al asistente: consulta datos, carga leads y actualiza registros.',
+    icon: 'database',
+  },
+  {
+    title: 'Modelos de IA a tu elección',
+    body: 'Usá los modelos que prefieras con tus propias claves: pagás directo al proveedor y controlás el gasto.',
+    icon: 'cpu',
+  },
+  {
+    title: 'Base de conocimiento',
+    body: 'El asistente responde con fundamento en tu propio material: web, documentos, FAQs y más.',
+    icon: 'book',
+  },
+];
+
+const features = [
+  {
+    title: 'Atención omnicanal',
+    body: 'Un mismo asistente atiende todos tus canales: tus clientes te escriben donde prefieren —web, WhatsApp, Telegram, redes sociales o cualquier sistema que conectes— y vos controlás todo desde un solo panel, con encendido y apagado por conversación.',
+    icon: 'chat',
+    gradient: 'from-blue-500/20 to-cyan-400/20',
+    iconColor: 'text-blue-400',
+    badge: '',
+  },
+  {
+    title: 'Actúa, no solo responde',
+    body: 'Activá el modo agente y el asistente ejecuta tareas reales —consultar tu CRM, agendar, enviar información— pidiéndote aprobación antes de cada acción sensible. Vos decidís cuánta autonomía tiene.',
+    icon: 'agent',
+    gradient: 'from-violet-500/20 to-fuchsia-400/20',
+    iconColor: 'text-violet-400',
+    badge: '',
+  },
+  {
+    title: 'Conectado a tus sistemas',
+    body: 'Enchufá tus herramientas —CRM, ERP, calendario— como herramientas del asistente, con controles de seguridad que limitan qué puede hacer y qué datos puede tocar.',
+    icon: 'plug',
+    gradient: 'from-emerald-500/20 to-teal-400/20',
+    iconColor: 'text-emerald-400',
+    badge: '',
+  },
+  {
+    title: 'Leads directo a tu CRM',
+    body: 'El asistente califica al interesado dentro de la conversación y lo carga en tu CRM automáticamente, sin duplicados y con el contexto completo del chat. Ventas recibe contactos listos para trabajar.',
+    icon: 'funnel',
+    gradient: 'from-amber-500/20 to-orange-400/20',
+    iconColor: 'text-amber-400',
+    badge: '',
+  },
+  {
+    title: 'Tus datos, bien guardados',
+    body: 'Tu información y la de tus clientes quedan aisladas y protegidas, con acceso por roles para tu equipo. Nada se cruza entre cuentas.',
+    icon: 'lock',
+    gradient: 'from-rose-500/20 to-pink-400/20',
+    iconColor: 'text-rose-400',
+    badge: '',
+  },
+  {
+    title: 'Tu IA, tus claves, tu gasto',
+    body: 'Usá tus propias claves de IA: quedan encriptadas, nunca se exponen, y un control de gasto revisa el saldo antes de cada llamada. Sin recargos ni créditos artificiales.',
+    icon: 'key',
+    gradient: 'from-cyan-500/20 to-sky-400/20',
+    iconColor: 'text-cyan-400',
+    badge: '',
+  },
+  {
+    title: 'Responde con tu conocimiento',
+    body: 'El asistente busca en tu propio contenido antes de responder: respuestas con fundamento en tus documentos, tu web y tus FAQs, no respuestas genéricas.',
+    icon: 'book',
+    gradient: 'from-indigo-500/20 to-blue-400/20',
+    iconColor: 'text-indigo-400',
+    badge: '',
+  },
+  {
+    title: 'Seguro y auditable',
+    body: 'Filtros de seguridad en cada conversación protegen contra abusos y filtraciones de datos, y podés revisar el detalle de lo que el asistente hizo en cada turno.',
+    icon: 'eye',
+    gradient: 'from-teal-500/20 to-emerald-400/20',
+    iconColor: 'text-teal-400',
+    badge: '',
+  },
+  {
+    title: 'Panel sin código',
+    body: 'Cada opción es un control de la interfaz con ayuda y ejemplos, wizards guiados y acceso desde cualquier dispositivo. Tu equipo de negocio lo configura sin depender de nadie.',
+    icon: 'sliders',
+    gradient: 'from-blue-500/20 to-violet-400/20',
+    iconColor: 'text-blue-400',
+    badge: '',
+  },
+];
+
+const whySgchat = [
+  {
+    title: 'Actúa, no solo responde',
+    body: 'El asistente usa herramientas reales —CRM, ERP, agenda, WhatsApp— para completar tareas, no para charlar sobre ellas.',
+  },
+  {
+    title: 'Cero cruces de datos',
+    body: 'Cada cuenta está aislada desde la base: tu información y la de tus clientes nunca se mezclan con las de otros.',
+  },
+  {
+    title: 'Tu IA, tus claves, tu gasto',
+    body: 'Claves encriptadas y un tope de gasto antes de cada llamada. Sin recargos ni créditos artificiales: pagás directamente a tu proveedor de IA.',
+  },
+  {
+    title: 'Seguro por capas',
+    body: 'Filtros de seguridad en cada conversación y controles estrictos en cada conexión con tus sistemas.',
+  },
+  {
+    title: 'Vos aprobás lo importante',
+    body: 'El modo agente es opt-in: el asistente planifica y ejecuta, pero las acciones sensibles esperan tu aprobación. La automatización escala sin perder el control.',
+  },
+  {
+    title: 'Negocio, no código',
+    body: 'Panel sin código con wizards y ayuda en cada paso: el equipo comercial lo configura y lo opera solo.',
+  },
+];
+
+const audience = [
+  {
+    title: 'Ventas y CRM',
+    body: 'El asistente califica leads en la conversación y los carga en tu CRM sin duplicados, con el contexto completo del chat. Tu equipo recibe contactos puntuados, sin carga manual.',
+    icon: 'funnel',
+  },
+  {
+    title: 'Atención al cliente',
+    body: 'Respondé al instante en todos tus canales, con respuestas basadas en tu base de conocimiento y escalado a una persona con el resumen listo cuando hace falta.',
+    icon: 'shield',
+  },
+  {
+    title: 'Dueños de negocio',
+    body: 'Un solo asistente que atiende, informa y ejecuta tareas: menos mensajes sin responder, menos horas operativas y todo bajo tu control.',
+    icon: 'building',
+  },
+  {
+    title: 'Equipos de marketing',
+    body: 'El asistente conversa con tu audiencia donde ya está y devuelve leads calificados a tu CRM: tus campañas no mueren en el inbox.',
+    icon: 'users',
+  },
+];
+
+const pricingPlans = [
+  {
+    name: 'Starter',
+    price: 'USD 49',
+    period: '/mes',
+    description: 'Para equipos que quieren su primer asistente omnicanal sin depender de desarrollo.',
+    cta: 'Pedir demo',
+    href: demoHref,
+    highlighted: false,
+    features: [
+      { label: '1 cuenta de trabajo', included: true },
+      { label: '2 usuarios', included: true },
+      { label: 'Sitio web + integración por API', included: true },
+      { label: '1 asistente', included: true },
+      { label: 'Base de conocimiento', included: true },
+      { label: 'Seguridad + registro de actividad', included: true },
+      { label: 'Usá tus propias claves de IA', included: true },
+      { label: 'Panel sin código con roles y permisos', included: true },
+      { label: 'WhatsApp', included: false },
+      { label: 'Modo agente + conexión con tus sistemas', included: false },
+      { label: 'Leads automáticos al CRM', included: false },
+    ],
+  },
+  {
+    name: 'Agency',
+    price: 'USD 149',
+    period: '/mes',
+    description: 'Para equipos que quieren automatización real en todos sus canales y sistemas.',
+    cta: 'Pedir demo',
+    href: demoHref,
+    highlighted: true,
+    features: [
+      { label: 'Hasta 10 cuentas de trabajo', included: true },
+      { label: '10 usuarios', included: true },
+      { label: 'Todos los canales (web, WhatsApp, Telegram, redes y más)', included: true },
+      { label: 'Asistentes ilimitados', included: true },
+      { label: 'Modo agente opt-in (con tu aprobación)', included: true },
+      { label: 'Conexión con tus sistemas (CRM, ERP)', included: true },
+      { label: 'Leads directo a tu CRM, sin duplicados', included: true },
+      { label: 'Seguridad + auditoría completa', included: true },
+      { label: 'Tus claves de IA + control de gasto', included: true },
+      { label: 'Facturación recurrente avanzada', included: false, soon: true },
+    ],
+  },
+  {
+    name: 'Enterprise',
+    price: 'A medida',
+    period: '',
+    description: 'Para organizaciones que necesitan escala total, control y soporte dedicado.',
+    cta: 'Hablar con ventas',
+    href: enterpriseHref,
+    highlighted: false,
+    features: [
+      { label: 'Cuentas ilimitadas', included: true },
+      { label: 'Usuarios ilimitados', included: true },
+      { label: 'Todos los canales y asistentes', included: true },
+      { label: 'Modo agente + conexión con sistemas', included: true },
+      { label: 'Instancia dedicada + SLA', included: true },
+      { label: 'Integraciones personalizadas', included: true },
+      { label: 'Onboarding y soporte dedicado', included: true },
+    ],
+  },
+];
+
+const panelToggles = [
+  {
+    icon: 'chat',
+    title: 'Canales de mensajería',
+    body: 'WhatsApp, Telegram, Messenger, SMS y más: cada canal con su propio interruptor.',
+    on: true,
+  },
+  {
+    icon: 'agent',
+    title: 'Asistentes',
+    body: 'Creá asistentes con tu tono, tu conocimiento y tus reglas de atención.',
+    on: true,
+  },
+  {
+    icon: 'cpu',
+    title: 'Modelos de IA',
+    body: 'Elegí el modelo para cada tarea: en la nube o en tu propia infraestructura.',
+    on: true,
+  },
+  {
+    icon: 'plug',
+    title: 'Integraciones',
+    body: 'Tu CRM, ERP o base de conocimiento conectados como herramientas del asistente.',
+    on: false,
+  },
+  {
+    icon: 'lock',
+    title: 'Seguridad y roles',
+    body: 'Accesos por rol y tu aprobación en cada acción sensible.',
+    on: true,
+  },
+  {
+    icon: 'refresh',
+    title: 'Automatizaciones',
+    body: 'Seguimiento de interesados y tareas repetitivas en piloto automático.',
+    on: false,
+  },
+];
+
+const integrations = [
+  {
+    title: 'Tu asistente también responde en tus redes sociales',
+    body: 'Con Reteia, tu asistente también sale a buscar clientes a tus redes sociales: cuando alguien te consulta por Instagram, Facebook o LinkedIn, tu asistente lo atiende con tu conocimiento y lo convierte en una conversación de venta. Publicás con Reteia, respondés y vendés con Veneia.',
+    badge: 'Junto a Reteia',
+  },
+  {
+    title: 'Cada interesado, directo en tu CRM',
+    body: 'Cuando el asistente califica a un interesado en la conversación, lo carga en tu CRM sin duplicados y sin copiar y pegar. Tu equipo de ventas lo ve como cualquier otro lead, con el historial de la charla.',
+    badge: '',
+  },
+  {
+    title: 'Un solo cerebro de IA para todo',
+    body: 'El mismo motor de IA responde en tu web, en WhatsApp y en tus redes: mismos modelos, misma seguridad, mismo conocimiento. Consistente en todos lados y más simple de operar.',
+    badge: '',
+  },
+  {
+    title: 'Misma experiencia, tu marca',
+    body: 'Ambos paneles funcionan igual: mismos colores, mismos asistentes de configuración y misma lógica. Tu equipo aprende una sola vez.',
+    badge: '',
+  },
+];
+
+const aiProviderSvgs = [
+  { name: 'OpenAI', svg: readFileSync(join(process.cwd(), 'public/reteia/logos/ai/openai.svg'), 'utf-8') },
+  { name: 'OpenRouter', svg: readFileSync(join(process.cwd(), 'public/reteia/logos/ai/openrouter.svg'), 'utf-8') },
+  { name: 'Ollama', svg: readFileSync(join(process.cwd(), 'public/reteia/logos/ai/ollama.svg'), 'utf-8') },
+  { name: 'Groq', svg: readFileSync(join(process.cwd(), 'public/reteia/logos/ai/groq.svg'), 'utf-8') },
+  { name: 'Cerebras', svg: readFileSync(join(process.cwd(), 'public/reteia/logos/ai/cerebras.svg'), 'utf-8') },
+  { name: 'DeepSeek', svg: readFileSync(join(process.cwd(), 'public/reteia/logos/ai/deepseek.svg'), 'utf-8') },
+  { name: 'Qwen', svg: readFileSync(join(process.cwd(), 'public/reteia/logos/ai/qwen.svg'), 'utf-8') },
+  { name: 'OpenAI-compatible APIs', svg: readFileSync(join(process.cwd(), 'public/reteia/logos/ai/openai_compatible.svg'), 'utf-8') },
+];
+
+const faqs = [
+  {
+    question: '¿Qué es Veneia exactamente?',
+    answer:
+      'Veneia es un asistente de IA omnicanal hecho por Comway: atiende a tus clientes donde te escriban, las 24 horas, con atención especializada basada en tu propio conocimiento —tus precios, tu catálogo, tus respuestas— y carga cada interesado directo en tu CRM sin duplicados. Todo se gestiona desde un panel visual, sin código.',
+  },
+  {
+    question: '¿Cuánto tarda en estar funcionando?',
+    answer:
+      'Un par de horas en la mayoría de los casos. Conectás los canales, cargás tu conocimiento y publicás. Si preferís, lo dejamos funcionando nosotros en la demo.',
+  },
+  {
+    question: '¿Qué necesito tener para empezar?',
+    answer:
+      'Un sitio web o un número de WhatsApp Business, las claves de la cuenta de IA que quieras usar y el conocimiento con el que querés que responda: documentos, preguntas frecuentes, precios, catálogo. Si ya usás Reteia, la conexión con tu CRM ya está.',
+  },
+  {
+    question: '¿Puedo probarlo antes de contratar?',
+    answer:
+      'Sí. Podés pedir una demo sin compromiso con nuestro equipo, ver un asistente funcionando sobre tu propio caso de uso y evaluarlo sin presiones. No necesitás tarjeta de crédito.',
+  },
+  {
+    question: '¿Qué pasa con WhatsApp y sus políticas?',
+    answer:
+      'Usás tu propio número de WhatsApp Business, a tu nombre. El asistente responde dentro de los límites oficiales y vos podés tomar la conversación a mano en cualquier momento. Mantenés el control total de tu línea y de tu lista de contactos.',
+  },
+  {
+    question: '¿Mis datos y los de mis clientes están seguros?',
+    answer:
+      'Sí. Cada cuenta de cliente está aislada: tu información, tus conversaciones y los datos de tus clientes solo son accesibles para tu equipo, con acceso por roles. Todo corre sobre infraestructura encriptada.',
+  },
+  {
+    question: '¿Puedo usar mis propias claves y modelos de IA?',
+    answer:
+      'Sí. Tus claves quedan guardadas encriptadas y nunca se comparten. Elegís el modelo que mejor se ajuste a tu presupuesto y definís un tope de gasto para que no haya sorpresas a fin de mes. Tu gasto en IA queda siempre bajo tu control.',
+  },
+  {
+    question: '¿Cómo se integra con Reteia?',
+    answer:
+      'Los dos productos trabajan en conjunto por diseño: cuando el asistente califica a un interesado, lo carga en el CRM de Reteia —mismo lead, sin duplicados. Pronto también vas a poder ver al asistente trabajar en vivo desde el panel de Reteia.',
+  },
+  {
+    question: '¿Ofrecen soporte en español?',
+    answer:
+      'Sí. Veneia está hecho por Comway, un equipo hispanohablante: demos, onboarding y soporte son en español, en tu horario.',
+  },
+  {
+    question: '¿Qué hay en camino?',
+    answer:
+      'La facturación recurrente avanzada y la conexión en vivo con Reteia, para seguir cada paso del asistente en tiempo real desde tu CRM. El lado de Reteia de ese visor ya está construido: llega en cuanto se active el cableado en vivo.',
+  },
+];
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: f.answer,
+    },
+  })),
+};
+---
+
+<VeneiaLayout
+  title={title}
+  description={description}
+  ogImage={ogImage}
+  productSchema={veneiaSoftwareApplication()}
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(faqLd)} />
+  </Fragment>
+
+  {/* Hero */}
+  <section class="relative isolate flex min-h-[92vh] items-center overflow-hidden py-12 sm:py-16 lg:py-16">
+    <canvas id="rt-neural-canvas" class="pointer-events-none absolute inset-0 -z-10 h-full w-full opacity-70" aria-hidden="true"></canvas>
+    <div class="rt-mesh-bg" aria-hidden="true"></div>
+    <div class="absolute inset-0 -z-10" aria-hidden="true">
+      <div class="rt-orb rt-orb--blue left-[10%] top-[5%] h-[22rem] w-[22rem] sm:h-[32rem] sm:w-[32rem] lg:h-[40rem] lg:w-[40rem]"></div>
+      <div class="rt-orb rt-orb--violet right-[5%] bottom-[5%] h-80 w-80 sm:h-[28rem] sm:w-[28rem] lg:h-[36rem] lg:w-[36rem]" style="animation-delay: -4s;"></div>
+      <div class="rt-orb rt-orb--amber left-1/2 top-1/2 h-[28rem] w-[28rem] -translate-x-1/2 -translate-y-1/2 sm:h-[44rem] sm:w-[44rem] lg:h-[52rem] lg:w-[52rem]" style="animation-delay: -8s;"></div>
+    </div>
+
+    <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col items-center text-center">
+        <span class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-slate-900/60 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-slate-300 backdrop-blur-sm sm:text-sm">
+          Veneia · Un producto de Comway
+        </span>
+        <div class="mt-3 flex items-center justify-center">
+          <span class="inline-flex items-center rounded-full border border-white/10 bg-slate-900/60 px-3 py-1.5 text-xs font-medium text-slate-300 backdrop-blur-sm sm:text-sm">
+            <svg class="mr-1.5 h-3.5 w-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span class="text-slate-400">Idioma:</span>
+            <span class="ml-1.5 font-semibold text-white">ES</span>
+            <span class="mx-1.5 text-slate-400">/</span>
+            <a href="/veneia/en" class="text-slate-400 transition hover:text-white">EN</a>
+          </span>
+        </div>
+
+        <h1 class="rt-gradient-title mx-auto mt-3 max-w-4xl text-3xl font-bold leading-tight text-white sm:text-4xl md:text-5xl lg:text-5xl">
+          <span id="rt-typewriter">Cada mensaje respondido. Ningún lead perdido.</span><span class="rt-cursor" aria-hidden="true"></span>
+        </h1>
+
+        <p class="mx-auto mt-3 max-w-3xl text-base leading-relaxed text-slate-300 sm:text-lg lg:text-lg">
+          Veneia es tu asistente de IA omnicanal: atiende a tus clientes donde te escriban, las 24 horas, con atención especializada basada en
+          tu propio conocimiento y carga cada interesado directo en tu CRM — sin duplicados, sin código y bajo tu control.
+        </p>
+
+        <div class="mt-3 flex w-full flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
+          <a href={demoHref} class="rt-btn-cta rt-btn-shimmer relative inline-flex w-full items-center justify-center overflow-hidden rounded-xl px-7 py-4 text-sm font-bold sm:w-auto sm:px-9 sm:py-5 sm:text-base">
+            <span class="relative z-10 inline-flex items-center">
+              Pedir demo
+              <svg class="ml-2 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </span>
+          </a>
+          <a href="#how-it-works" class="rt-btn-secondary inline-flex w-full items-center justify-center rounded-xl px-7 py-4 text-sm font-semibold sm:w-auto sm:px-9 sm:py-5 sm:text-base">
+            Ver cómo funciona
+          </a>
+        </div>
+        <p class="mt-3 text-xs text-slate-400 sm:text-sm">Omnicanal · Atención especializada · Sin código · Tus claves, tu gasto</p>
+
+        {/* Vista previa del panel */}
+        <div class="relative mt-8 w-full max-w-4xl" data-tilt-card>
+          <div class="rt-tilt">
+            <div class="rt-card rt-glow relative overflow-hidden rounded-2xl border border-white/10 bg-slate-900/80 p-3 shadow-2xl sm:p-4">
+              {/* Browser chrome */}
+              <div class="flex items-center gap-3 border-b border-white/10 pb-3">
+                <div class="flex gap-2">
+                  <span class="h-3 w-3 rounded-full bg-red-400/80"></span>
+                  <span class="h-3 w-3 rounded-full bg-amber-400/80"></span>
+                  <span class="h-3 w-3 rounded-full bg-emerald-400/80"></span>
+                </div>
+                <div class="ml-4 flex-1 rounded-lg bg-white/5 px-4 py-1.5 text-xs text-slate-400 sm:text-sm">Panel Veneia</div>
+                <div class="hidden h-8 w-8 rounded-md bg-white/5 sm:block"></div>
+              </div>
+              {/* Conversación real (mock ilustrativo del producto) */}
+              <div class="mt-3 rounded-xl border border-white/10 bg-slate-950/80 p-4 text-left sm:p-5">
+                <div class="flex items-center gap-3 border-b border-white/10 pb-3">
+                  <span class="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-violet-500 text-xs font-bold text-white">IA</span>
+                  <div>
+                    <div class="text-sm font-semibold text-white">Asistente de tu empresa</div>
+                    <div class="flex items-center gap-1.5 text-xs text-emerald-400">
+                      <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>En línea · responde al instante
+                    </div>
+                  </div>
+                  <span class="ml-auto hidden rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] font-semibold text-slate-400 sm:block">Tu marca, tus colores</span>
+                </div>
+                <div class="mt-4 space-y-3 text-sm">
+                  <div class="ml-auto max-w-[80%] rounded-2xl rounded-br-sm bg-blue-600 px-4 py-2.5 text-white">¿Tienen stock del modelo en azul? ¿Hacen envíos esta semana?</div>
+                  <div class="max-w-[85%] rounded-2xl rounded-bl-sm bg-white/10 px-4 py-2.5 leading-relaxed text-slate-200">Sí, hay stock en azul y los envíos salen el jueves. ¿Querés que te reserve una unidad y te pase el precio final con envío incluido?</div>
+                  <div class="ml-auto max-w-[80%] rounded-2xl rounded-br-sm bg-blue-600 px-4 py-2.5 text-white">Sí, por favor. Mi email es cliente@email.com</div>
+                  <div class="max-w-[85%] rounded-2xl rounded-bl-sm bg-white/10 px-4 py-2.5 leading-relaxed text-slate-200">Listo, te envié la cotización. Quedó reservada por 48 horas. ¿Te ayudo con algo más?</div>
+                </div>
+                <div class="mt-4 flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs font-semibold text-emerald-300">
+                  <svg class="h-4 w-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                  Lead calificado · cargado en tu CRM · sin duplicados
+                </div>
+              </div>
+            </div>
+            {/* Floating badges */}
+            <div class="absolute -left-3 top-16 hidden rounded-xl border border-white/10 bg-slate-900/90 px-3 py-2 text-xs font-semibold text-blue-300 shadow-xl backdrop-blur-sm sm:block lg:-left-8">Conectado a tu CRM</div>
+            <div class="absolute -right-3 top-32 hidden rounded-xl border border-white/10 bg-slate-900/90 px-3 py-2 text-xs font-semibold text-violet-300 shadow-xl backdrop-blur-sm sm:block lg:-right-8">Acciones con tu aprobación</div>
+            <div class="absolute -bottom-4 left-10 hidden rounded-xl border border-white/10 bg-slate-900/90 px-3 py-2 text-xs font-semibold text-emerald-300 shadow-xl backdrop-blur-sm sm:block">Datos aislados y protegidos</div>
+          </div>
+        </div>
+
+        {/* Stats row */}
+        <div class="mt-12 grid w-full max-w-4xl grid-cols-2 gap-4 text-center sm:grid-cols-4">
+          <div>
+            <div class="text-3xl font-bold text-white sm:text-4xl">24/7</div>
+            <p class="mt-1 text-xs text-slate-400 sm:text-sm">atención especializada</p>
+          </div>
+          <div>
+            <div class="text-3xl font-bold text-blue-400 sm:text-4xl">1</div>
+            <p class="mt-1 text-xs text-slate-400 sm:text-sm">asistente para todos tus canales</p>
+          </div>
+          <div>
+            <div class="text-3xl font-bold text-violet-400 sm:text-4xl">0</div>
+            <p class="mt-1 text-xs text-slate-400 sm:text-sm">leads duplicados en tu CRM</p>
+          </div>
+          <div>
+            <div class="text-3xl font-bold text-emerald-400 sm:text-4xl">100%</div>
+            <p class="mt-1 text-xs text-slate-400 sm:text-sm">configurable sin código</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* Franja omnicanal */}
+  <section class="border-y border-white/5 bg-slate-900/40 py-6 sm:py-8" aria-label="Canales de atención">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <p class="text-center text-xs font-semibold uppercase tracking-wider text-slate-400 sm:text-sm">Un solo asistente, todos tus canales</p>
+      <div class="mt-4 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+        <span class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-slate-900/60 px-4 py-2 text-sm font-semibold text-slate-200 backdrop-blur-sm">
+          <svg class="h-5 w-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+          Tu sitio web
+        </span>
+        <span class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-slate-900/60 px-4 py-2 text-sm font-semibold text-slate-200 backdrop-blur-sm">
+          <span class="inline-flex items-center justify-center" set:html={whatsappIcon} />
+          WhatsApp
+        </span>
+        <span class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-slate-900/60 px-4 py-2 text-sm font-semibold text-slate-200 backdrop-blur-sm">
+          <span class="inline-flex items-center justify-center" set:html={telegramIcon} />
+          Telegram
+        </span>
+        <span class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-slate-900/60 px-4 py-2 text-sm font-semibold text-slate-200 backdrop-blur-sm">
+          <svg class="h-5 w-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-4l-4 4v-4H9z"/></svg>
+          SMS
+        </span>
+        <span class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-slate-900/60 px-4 py-2 text-sm font-semibold text-slate-200 backdrop-blur-sm">
+          <span class="inline-flex items-center justify-center" set:html={messengerIcon} />
+          Messenger
+        </span>
+        <span class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-slate-900/60 px-4 py-2 text-sm font-semibold text-slate-200 backdrop-blur-sm">
+          <span class="inline-flex items-center justify-center" set:html={instagramIcon} />
+          Instagram
+        </span>
+        <span class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-slate-900/60 px-4 py-2 text-sm font-semibold text-slate-200 backdrop-blur-sm">
+          <svg class="h-5 w-5 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.467M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.867M7 20H2v-2a3 3 0 015.356-1.467M7 20v-2c0-.656.126-1.283.356-1.867m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          Microsoft Teams
+        </span>
+        <span class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-slate-900/60 px-4 py-2 text-sm font-semibold text-slate-200 backdrop-blur-sm">
+          <svg class="h-5 w-5 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 9l-4 3 4 3m8-6l4 3-4 3M13 5l-2 14"/></svg>
+          API e integraciones
+        </span>
+      </div>
+      <p class="mt-4 text-center text-xs text-slate-500 sm:text-sm">Web y WhatsApp activos desde el primer día; el resto se activa cuando lo necesites, sin tocar código.</p>
+    </div>
+  </section>
+
+  {/* Canales / Integraciones */}
+  <section class="rt-reveal relative isolate overflow-hidden border-y border-white/5 bg-slate-900/40 py-8 sm:py-10 lg:py-10" style="--rt-reveal-delay: 100ms;">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-3xl text-center">
+        <span class="text-sm font-semibold uppercase tracking-wider text-amber-400 sm:text-base">Integraciones</span>
+        <h2 class="mt-3 text-3xl font-bold text-white sm:text-5xl lg:text-6xl">Conectá el asistente con tu operación</h2>
+        <p class="mt-3 text-base text-slate-400 sm:text-lg lg:text-xl">Canales de atención y herramientas de negocio, desde un mismo asistente.</p>
+      </div>
+      <div class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        {channels.map((c, idx) => (
+          <div key={idx} class="rt-card rt-glass group flex flex-col items-center justify-center gap-2 rounded-xl p-4 text-center sm:p-5">
+            <span class="inline-flex h-10 w-10 items-center justify-center text-blue-400 transition duration-300 group-hover:scale-110 sm:h-12 sm:w-12" set:html={c.brand ?? icon(c.icon ?? 'window')} />
+            <span class="text-xs font-semibold text-slate-200 sm:text-sm">{c.title}</span>
+            <span class="text-[11px] leading-snug text-slate-400 sm:text-xs">{c.body}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* Problema */}
+  <section class="rt-reveal relative isolate py-8 sm:py-10 lg:py-10" style="--rt-reveal-delay: 100ms;">
+    <div class="rt-orb rt-orb--blue -left-32 top-1/2 h-96 w-96 -translate-y-1/2 opacity-25 lg:-left-48"></div>
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid items-center gap-5 lg:grid-cols-2 lg:gap-8">
+        <div>
+          <span class="text-sm font-semibold uppercase tracking-wider text-amber-400 sm:text-base lg:text-sm">El desafío</span>
+          <h2 class="mt-3 text-2xl font-bold leading-tight text-white sm:text-3xl lg:text-5xl">¿Te escriben clientes y nadie los responde a tiempo?</h2>
+          <p class="mt-3 text-base leading-relaxed text-slate-300 sm:text-lg lg:text-lg">
+            Los mensajes llegan fuera de horario, los interesados se enfrían esperando y tu equipo no da abasto. Cada conversación sin respuesta es una venta que se va con la competencia.
+          </p>
+          <p class="mt-3 text-base leading-relaxed text-slate-300 sm:text-lg lg:text-lg">
+            Y cuando hay un chatbot, suele quedarse corto: conversa, pero no carga nada en tu CRM, no agenda turnos y no cierra tareas. Además, los costos de IA crecen sin control y cada cambio depende de un desarrollador.
+          </p>
+
+          <ul class="mt-3 space-y-2 lg:mt-3">
+            {[
+              'Mensajes fuera de horario que quedan sin respuesta.',
+              'Interesados que se enfrían esperando por WhatsApp.',
+              'Chatbots que conversan pero no cargan nada en tu CRM.',
+              'Costos de IA que crecen sin control ni visibilidad.',
+              'Cada cambio de configuración depende de un dev.',
+            ].map((item) => (
+              <li class="flex items-start gap-3 text-base text-slate-300 sm:text-lg lg:text-base">
+                <svg class="mt-0.5 h-6 w-6 flex-shrink-0 text-emerald-400 lg:h-7 lg:w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="relative">
+          <div class="rt-card rt-glow rounded-2xl p-5 sm:p-6 lg:p-8">
+            <div class="mb-4 h-48 sm:h-56 lg:h-72">
+              <svg viewBox="0 0 240 160" class="h-full w-full" aria-hidden="true">
+                <defs>
+                  <linearGradient id="sg-grad-problem" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#64748B" />
+                    <stop offset="50%" stop-color="#94A3B8" />
+                    <stop offset="100%" stop-color="#64748B" />
+                  </linearGradient>
+                </defs>
+                <rect x="20" y="20" width="55" height="55" rx="8" fill="#1E293B" stroke="#475569" stroke-width="2" />
+                <rect x="95" y="10" width="55" height="55" rx="8" fill="#1E293B" stroke="#475569" stroke-width="2" />
+                <rect x="170" y="25" width="55" height="55" rx="8" fill="#1E293B" stroke="#475569" stroke-width="2" />
+                <rect x="35" y="90" width="55" height="55" rx="8" fill="#1E293B" stroke="#475569" stroke-width="2" />
+                <rect x="110" y="100" width="55" height="55" rx="8" fill="#1E293B" stroke="#475569" stroke-width="2" />
+                <path d="M75 47l20-17M150 37l20 8M60 90l50 10M165 80l-30 20" stroke="url(#sg-grad-problem)" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 4" fill="none" />
+                <circle cx="47" cy="47" r="6" fill="#F59E0B" />
+                <circle cx="122" cy="37" r="6" fill="#EF4444" />
+                <circle cx="197" cy="52" r="6" fill="#3B82F6" />
+                <circle cx="62" cy="117" r="6" fill="#8B5CF6" />
+                <circle cx="137" cy="127" r="6" fill="#10B981" />
+              </svg>
+            </div>
+            <div class="grid grid-cols-2 gap-4 sm:gap-6">
+              <div class="rounded-xl bg-white/5 p-4 text-center sm:p-6">
+                <div class="text-2xl font-bold text-rose-400 sm:text-3xl">0</div>
+                <div class="mt-1 text-sm text-slate-400">acciones ejecutadas</div>
+              </div>
+              <div class="rounded-xl bg-white/5 p-4 text-center sm:p-6">
+                <div class="text-2xl font-bold text-amber-400 sm:text-3xl">N</div>
+                <div class="mt-1 text-sm text-slate-400">herramientas sueltas</div>
+              </div>
+              <div class="rounded-xl bg-white/5 p-4 text-center sm:p-6">
+                <div class="text-2xl font-bold text-slate-300 sm:text-3xl">$$$</div>
+                <div class="mt-1 text-sm text-slate-400">tokens sin control</div>
+              </div>
+              <div class="rounded-xl bg-white/5 p-4 text-center sm:p-6">
+                <div class="text-2xl font-bold text-blue-400 sm:text-3xl">∞</div>
+                <div class="mt-1 text-sm text-slate-400">tickets para el dev</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* Solución */}
+  <section id="solution" class="rt-reveal relative isolate py-8 sm:py-10 lg:py-10" style="--rt-reveal-delay: 100ms;">
+    <div class="rt-orb rt-orb--violet -right-32 top-1/2 h-96 w-96 -translate-y-1/2 opacity-25 lg:-right-48"></div>
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid gap-5 lg:grid-cols-2 lg:items-center lg:gap-8">
+        <div>
+          <span class="text-sm font-semibold uppercase tracking-wider text-amber-400 sm:text-base lg:text-sm">La solución</span>
+          <h2 class="mt-3 text-2xl font-bold leading-tight text-white sm:text-3xl lg:text-5xl">Tu IA, tus herramientas, tus reglas</h2>
+          <p class="mt-3 text-base leading-relaxed text-slate-300 sm:text-lg lg:text-lg">
+            Veneia es un asistente que atiende a tus clientes y ejecuta trabajo real en tus sistemas: consulta tu CRM, carga leads, agenda turnos y actualiza registros — siempre bajo reglas claras y con tu aprobación en las acciones sensibles.
+          </p>
+          <p class="mt-3 text-base leading-relaxed text-slate-300 sm:text-lg lg:text-lg">
+            Usás tus propias claves de IA y pagás directo al proveedor, con tope de gasto para que no haya sorpresas. Todo se configura desde un panel visual, sin código, y tu equipo de negocio opera solo: sin tickets para desarrollo.
+          </p>
+
+          <ul class="mt-3 space-y-2 lg:mt-3">
+            {[
+              'Atiende clientes y ejecuta trabajo real: no solo responde, actúa.',
+              'Conectado a tus sistemas —CRM, ERP, WhatsApp— con permisos bien definidos.',
+              'Tus datos aislados, con acceso por roles para tu equipo.',
+              'Claves encriptadas y tope de gasto: tu IA sin sorpresas.',
+              'Modo agente con tu aprobación en cada acción sensible.',
+              'Panel visual sin código: configurás sin depender de desarrolladores.',
+            ].map((item) => (
+              <li class="flex items-start gap-3 text-base text-slate-300 sm:text-lg lg:text-base">
+                <svg class="mt-0.5 h-6 w-6 flex-shrink-0 text-emerald-400 lg:h-7 lg:w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                {item}
+              </li>
+            ))}
+          </ul>
+          <div class="mt-3 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+            <a href={demoHref} class="rt-btn-cta inline-flex w-full items-center justify-center rounded-xl px-7 py-4 text-sm font-bold sm:w-auto sm:text-base lg:px-10 lg:py-5 lg:text-lg">
+              Pedir demo
+            </a>
+          </div>
+        </div>
+
+        <div class="relative">
+          <div class="rt-card rt-glow rounded-2xl p-5 sm:p-6 lg:p-8">
+            <div class="mb-4 h-40 sm:h-48 lg:h-64">
+              <svg viewBox="0 0 240 160" class="h-full w-full" aria-hidden="true">
+                <defs>
+                  <linearGradient id="sg-grad-flow" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#2563EB" />
+                    <stop offset="50%" stop-color="#7C3AED" />
+                    <stop offset="100%" stop-color="#F59E0B" />
+                  </linearGradient>
+                </defs>
+                <circle cx="120" cy="80" r="28" fill="#2563EB" opacity="0.9" />
+                <path d="M108 80h24M120 68v24" stroke="white" stroke-width="3" stroke-linecap="round" />
+                <circle cx="40" cy="40" r="14" fill="#0A66C2" />
+                <circle cx="200" cy="40" r="14" fill="#25D366" />
+                <circle cx="40" cy="120" r="14" fill="#8B5CF6" />
+                <circle cx="200" cy="120" r="14" fill="#F59E0B" />
+                <circle cx="120" cy="30" r="12" fill="#10B981" />
+                <circle cx="120" cy="130" r="12" fill="#06B6D4" />
+                <path d="M62 50l42 18M138 62l42-18M62 110l42-18M138 98l42 18M120 58v-8M120 102v8" stroke="url(#sg-grad-flow)" stroke-width="2" stroke-linecap="round" fill="none" />
+              </svg>
+            </div>
+            <div class="grid grid-cols-2 gap-4 sm:gap-6">
+              <div class="rounded-xl bg-white/5 p-4 text-center sm:p-6">
+                <div class="text-2xl font-bold text-white sm:text-3xl">24/7</div>
+                <div class="mt-1 text-sm text-slate-400">atención automática</div>
+              </div>
+              <div class="rounded-xl bg-white/5 p-4 text-center sm:p-6">
+                <div class="text-2xl font-bold text-blue-400 sm:text-3xl">CRM</div>
+                <div class="mt-1 text-sm text-slate-400">sistemas conectados</div>
+              </div>
+              <div class="rounded-xl bg-white/5 p-4 text-center sm:p-6">
+                <div class="text-2xl font-bold text-violet-400 sm:text-3xl">Roles</div>
+                <div class="mt-1 text-sm text-slate-400">y permisos</div>
+              </div>
+              <div class="rounded-xl bg-white/5 p-4 text-center sm:p-6">
+                <div class="text-2xl font-bold text-amber-400 sm:text-3xl">0</div>
+                <div class="mt-1 text-sm text-slate-400">Markup de IA</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* Cómo funciona — timeline visual */}
+  <section id="how-it-works" class="rt-reveal relative isolate overflow-hidden py-6 sm:py-8 lg:py-8" style="--rt-reveal-delay: 100ms;">
+    <div class="rt-orb rt-orb--violet -left-40 top-1/4 h-96 w-96 opacity-20 lg:-left-56"></div>
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-3xl text-center">
+        <span class="text-sm font-semibold uppercase tracking-wider text-amber-400 sm:text-base lg:text-sm">Cómo funciona</span>
+        <h2 class="mt-3 text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-5xl xl:text-6xl">De la conversación a la acción</h2>
+        <p class="mt-3 text-base text-slate-400 sm:text-lg lg:text-xl">Cuatro pasos. Un panel. Sin cambiar de herramientas.</p>
+      </div>
+
+      <div class="relative mt-6 lg:mt-6">
+        {/* Desktop connecting line */}
+        <div class="absolute left-0 right-0 top-24 hidden h-1 lg:block">
+          <div class="rt-timeline-line mx-auto h-full w-full max-w-5xl rounded-full bg-gradient-to-r from-blue-500/30 via-violet-500/30 via-amber-500/30 to-emerald-500/30"></div>
+          <div class="rt-timeline-progress absolute top-0 left-1/2 h-full w-0 -translate-x-1/2 rounded-full bg-gradient-to-r from-blue-500 via-violet-500 via-amber-500 to-emerald-500 transition-all duration-1000"></div>
+        </div>
+
+        <div class="relative grid gap-5 lg:grid-cols-4 lg:gap-6">
+          {[
+            {
+              step: '01',
+              title: 'Conectá',
+              subtitle: 'Todos tus canales en minutos',
+              desc: 'Activá el chat en tu sitio, conectá tus canales de mensajería —WhatsApp, Telegram, Messenger y más— y sumá los sistemas que uses: un solo asistente atiende todo, listo en minutos.',
+              color: 'from-blue-500 to-cyan-400',
+              glow: 'shadow-blue-500/30',
+            },
+            {
+              step: '02',
+              title: 'Cargá',
+              subtitle: 'Tu conocimiento y tus sistemas',
+              desc: 'Subí tus documentos, FAQs, precios y catálogo, y conectá tu CRM o ERP: el asistente responde con tu información y trabaja sobre tus sistemas.',
+              color: 'from-violet-500 to-fuchsia-400',
+              glow: 'shadow-violet-500/30',
+            },
+            {
+              step: '03',
+              title: 'Activá',
+              subtitle: 'Publicá con tus modelos',
+              desc: 'Elegí el modelo de IA que prefieras con tus propias claves y publicá. El modo agente es opcional: si lo activás, el asistente actúa con tu aprobación.',
+              color: 'from-amber-500 to-orange-400',
+              glow: 'shadow-amber-500/30',
+            },
+            {
+              step: '04',
+              title: 'Operá',
+              subtitle: 'Supervisá y aprobá',
+              desc: 'Seguí cada conversación y cada acción desde el panel: una bandeja de aprobaciones para lo sensible y visibilidad total de qué hizo y por qué.',
+              color: 'from-emerald-500 to-teal-400',
+              glow: 'shadow-emerald-500/30',
+            },
+          ].map((s, idx) => (
+            <div class="rt-reveal group relative flex flex-col items-center text-center" style={`--rt-reveal-delay: ${idx * 120}ms;`} key={idx}>
+              <div class={`relative z-10 flex h-28 w-28 items-center justify-center rounded-full bg-gradient-to-br ${s.color} p-4 shadow-2xl ${s.glow} transition duration-500 group-hover:scale-110 sm:h-32 sm:w-32 lg:h-32 lg:w-32 lg:p-5`}>
+                <div class="flex h-full w-full items-center justify-center rounded-full bg-slate-900/30 p-2">
+                  <span class="text-3xl font-bold text-white sm:text-4xl">{s.step}</span>
+                </div>
+                <span class="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-white ring-2 ring-white/20 sm:h-8 sm:w-8 sm:text-sm">
+                  <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </span>
+              </div>
+
+              <div class="rt-card rt-glass mt-3 w-full rounded-2xl p-4 sm:p-5 lg:p-6">
+                <h3 class="text-xl font-bold text-white sm:text-2xl">{s.title}</h3>
+                <p class="mt-1.5 text-sm font-semibold text-blue-300 sm:text-base">{s.subtitle}</p>
+                <p class="mt-2 text-sm leading-relaxed text-slate-400 sm:text-base">{s.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* Por qué Veneia */}
+  <section id="why-sgchat" class="rt-reveal relative isolate py-6 sm:py-8 lg:py-8" style="--rt-reveal-delay: 100ms;">
+    <div class="rt-orb rt-orb--blue -right-40 top-1/3 h-96 w-96 opacity-20 lg:-right-56"></div>
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-3xl text-center">
+        <span class="text-sm font-semibold uppercase tracking-wider text-amber-400 sm:text-base lg:text-sm">Por qué Veneia</span>
+        <h2 class="mt-3 text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-5xl xl:text-6xl">Asistentes con las reglas de tu negocio</h2>
+        <p class="mt-3 text-base text-slate-400 sm:text-lg lg:text-xl">Tu IA, tus herramientas, tus reglas — siempre bajo tu control.</p>
+      </div>
+
+      <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {whySgchat.map((d, idx) => (
+          <div class="rt-card rt-glass rounded-2xl p-5 sm:p-6 lg:p-8" style={`--rt-reveal-delay: ${idx * 80}ms;`} key={idx}>
+            <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500/20 to-violet-500/20 text-blue-400 lg:h-16 lg:w-16">
+              <svg class="h-8 w-8 lg:h-10 lg:w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-white sm:text-xl lg:text-2xl">{d.title}</h3>
+            <p class="mt-2 text-base leading-relaxed text-slate-400 sm:text-lg lg:text-base">{d.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* Carrusel de proveedores de IA */}
+  <section id="ai-providers" class="rt-reveal relative isolate overflow-hidden py-6 sm:py-8 lg:py-8" style="--rt-reveal-delay: 100ms;">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-3xl text-center">
+        <span class="text-sm font-semibold uppercase tracking-wider text-amber-400 sm:text-base lg:text-sm">Integraciones</span>
+        <h2 class="mt-3 text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-5xl xl:text-6xl">Conectá las mejores IA del mercado</h2>
+        <p class="mt-3 text-base text-slate-400 sm:text-lg lg:text-xl">Traé tus propias claves y pagá directamente a cada proveedor. Sin recargos ni créditos artificiales.</p>
+      </div>
+
+      <div class="relative mt-6 overflow-hidden lg:mt-6">
+        <div class="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-slate-950 to-transparent sm:w-16"></div>
+        <div class="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-slate-950 to-transparent sm:w-16"></div>
+
+        <div class="rt-marquee flex w-max gap-4 sm:gap-6">
+          {[...aiProviderSvgs, ...aiProviderSvgs].map((p, idx) => (
+            <div
+              class="flex h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 backdrop-blur-sm transition hover:scale-105 hover:border-white/20 hover:bg-white/10 sm:h-16 sm:gap-3 sm:rounded-2xl sm:px-5 lg:h-20 lg:gap-4 lg:px-8"
+              key={`${p.name}-${idx}`}
+            >
+              <span class="ai-logo inline-flex h-5 w-auto items-center justify-center sm:h-6 lg:h-8" set:html={p.svg} />
+              <span class="whitespace-nowrap text-sm font-semibold text-white sm:text-base lg:text-lg">{p.name}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style is:global>
+    @keyframes rt-marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .rt-marquee {
+      animation: rt-marquee 35s linear infinite;
+    }
+    .rt-marquee:hover {
+      animation-play-state: paused;
+    }
+    .ai-logo svg {
+      height: 100%;
+      width: auto;
+      filter: invert(1) brightness(2);
+    }
+    /* The layout guard disables .rt-marquee__track, but this page-level
+       animation runs on the .rt-marquee container itself — guard it too. */
+    @media (prefers-reduced-motion: reduce) {
+      .rt-marquee { animation: none; }
+    }
+  </style>
+
+  {/* Audiencia */}
+  <section id="audience" class="rt-reveal relative isolate py-6 sm:py-8 lg:py-8" style="--rt-reveal-delay: 100ms;">
+    <div class="rt-orb rt-orb--blue -left-40 top-1/3 h-96 w-96 opacity-20 lg:-left-56"></div>
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-3xl text-center">
+        <span class="text-sm font-semibold uppercase tracking-wider text-amber-400 sm:text-base lg:text-sm">Para quién es</span>
+        <h2 class="mt-3 text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-5xl xl:text-6xl">Hecho para operaciones que escalan</h2>
+        <p class="mt-3 text-base text-slate-400 sm:text-lg lg:text-xl">Ventas, agencias, multi-marca y soporte: el mismo motor, tus reglas.</p>
+      </div>
+
+      <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {audience.map((u, idx) => (
+          <div class="rt-card rt-glass group relative overflow-hidden rounded-2xl p-5 sm:p-6 lg:p-8" style={`--rt-reveal-delay: ${idx * 80}ms;`} key={idx}>
+            <div class="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-gradient-to-br from-blue-500/10 to-violet-500/10 opacity-0 blur-2xl transition-opacity group-hover:opacity-100"></div>
+            <div class="relative mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500/20 to-violet-500/20 text-blue-400 shadow-lg transition duration-300 group-hover:scale-110 group-hover:shadow-xl lg:h-16 lg:w-16" set:html={icon(u.icon)} />
+            <h3 class="relative text-lg font-bold text-white sm:text-xl lg:text-2xl">{u.title}</h3>
+            <p class="relative mt-2 text-base leading-relaxed text-slate-400 sm:text-base">{u.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* Capacidades */}
+  <section id="features" class="rt-reveal relative isolate py-8 sm:py-10 lg:py-12" style="--rt-reveal-delay: 100ms;">
+    <div class="rt-orb rt-orb--amber -left-40 top-1/3 h-96 w-96 opacity-20 lg:-left-56"></div>
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-3xl text-center">
+        <span class="text-sm font-semibold uppercase tracking-wider text-amber-400">Funciones</span>
+        <h2 class="mt-3 text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-5xl">Una plataforma que conversa y ejecuta</h2>
+        <p class="mt-3 text-base text-slate-400 sm:text-lg">Todo lo que ves acá está disponible hoy; lo que falta está marcado como en camino.</p>
+      </div>
+
+      <div class="mt-10 grid auto-rows-fr gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {features.map((f, idx) => (
+          <div class="rt-card rt-glass group relative flex h-full flex-col overflow-hidden rounded-2xl p-5 sm:p-6 lg:p-7" style={`--rt-reveal-delay: ${idx * 60}ms;`} key={idx}>
+            <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-500/60 via-violet-500/60 to-blue-500/60 opacity-0 transition-opacity group-hover:opacity-100"></div>
+            <div class={`absolute -right-8 -top-8 h-24 w-24 rounded-full bg-gradient-to-br ${f.gradient} opacity-40 blur-2xl transition-opacity group-hover:opacity-70`}></div>
+            <div class={`relative mb-4 flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${f.gradient} ${f.iconColor} shadow-lg transition duration-300 group-hover:scale-110 group-hover:shadow-xl lg:h-14 lg:w-14`} set:html={icon(f.icon)} />
+            <h3 class="relative text-lg font-bold text-white sm:text-xl">{f.title}</h3>
+            <p class="relative mt-2 flex-grow text-sm leading-relaxed text-slate-400 sm:text-base">{f.body}</p>
+            {f.badge && (
+              <span class="relative mt-4 inline-flex w-fit items-center rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-300">{f.badge}</span>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* Panel: todo por interruptores, sin código */}
+  <section id="screenshots" class="rt-reveal relative isolate py-8 sm:py-10 lg:py-12" style="--rt-reveal-delay: 100ms;">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-3xl text-center">
+        <span class="text-sm font-semibold uppercase tracking-wider text-amber-400">Sin código</span>
+        <h2 class="mt-3 text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-5xl">Todo se configura desde el panel</h2>
+        <p class="mt-3 text-base text-slate-400 sm:text-lg">Activá lo que necesitás con un interruptor: canales, modelos de IA, integraciones y permisos. Sin código, sin técnicos, a tu ritmo.</p>
+      </div>
+
+      <div class="mx-auto mt-10 max-w-3xl">
+        <div class="rt-card rt-glass rt-reveal overflow-hidden rounded-2xl">
+          {/* Barra de ventana */}
+          <div class="flex items-center gap-2 border-b border-white/10 bg-white/5 px-4 py-3 sm:px-5">
+            <span class="h-3 w-3 rounded-full bg-rose-400/80"></span>
+            <span class="h-3 w-3 rounded-full bg-amber-400/80"></span>
+            <span class="h-3 w-3 rounded-full bg-emerald-400/80"></span>
+            <span class="ml-3 rounded-md bg-white/5 px-3 py-1 font-mono text-xs text-slate-400">Panel Veneia</span>
+          </div>
+          <ul class="divide-y divide-white/5">
+            {panelToggles.map((row, idx) => (
+              <li class="flex items-center gap-4 px-4 py-4 sm:gap-5 sm:px-6" style={`--rt-reveal-delay: ${idx * 50}ms;`} key={idx}>
+                <span class="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-blue-400/10 text-blue-400 sm:h-11 sm:w-11" set:html={icon(row.icon)} />
+                <span class="min-w-0 flex-1">
+                  <span class="block text-sm font-semibold text-white sm:text-base">{row.title}</span>
+                  <span class="mt-0.5 block text-xs leading-snug text-slate-400 sm:text-sm">{row.body}</span>
+                </span>
+                <span
+                  class={`flex h-6 w-11 flex-shrink-0 items-center rounded-full px-0.5 transition-colors ${row.on ? 'justify-end bg-emerald-500/90' : 'justify-start bg-slate-600/80'}`}
+                  aria-hidden="true"
+                >
+                  <span class="h-5 w-5 rounded-full bg-white shadow"></span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p class="mt-4 text-center text-xs text-slate-500 sm:text-sm">Web y WhatsApp activos desde el primer día; todo lo demás se enciende cuando lo necesites.</p>
+      </div>
+    </div>
+  </section>
+
+  {/* Integración con Reteia */}
+  <section id="reteia" class="rt-reveal relative isolate py-8 sm:py-10 lg:py-12" style="--rt-reveal-delay: 100ms;">
+    <div class="rt-orb rt-orb--blue -right-40 top-1/3 h-96 w-96 opacity-20 lg:-right-56"></div>
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-3xl text-center">
+        <span class="text-sm font-semibold uppercase tracking-wider text-amber-400">Integración</span>
+        <h2 class="mt-3 text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-5xl">Tu asistente, también en tus redes sociales</h2>
+        <p class="mt-3 text-base text-slate-400 sm:text-lg">
+          Publicás en redes con Reteia. Cuando alguien pregunta, tu asistente de Veneia lo atiende y lo convierte en cliente. Sin duplicados, sin copiar y pegar.
+        </p>
+      </div>
+
+      <div class="mt-10 grid auto-rows-fr gap-5 sm:grid-cols-2">
+        {integrations.map((it, idx) => (
+          <div class="rt-card rt-glass rt-reveal relative flex h-full flex-col rounded-2xl p-5 sm:p-6 lg:p-7" style={`--rt-reveal-delay: ${idx * 60}ms;`} key={idx}>
+            <h3 class="text-lg font-bold text-white sm:text-xl">{it.title}</h3>
+            <p class="mt-2 flex-grow text-sm leading-relaxed text-slate-400 sm:text-base">{it.body}</p>
+            {it.badge && (
+              <span class="mt-4 inline-flex w-fit items-center rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-300">{it.badge}</span>
+            )}
+          </div>
+        ))}
+      </div>
+
+      <p class="rt-reveal mx-auto mt-8 max-w-3xl text-center text-sm text-slate-400 sm:text-base" style="--rt-reveal-delay: 200ms;">
+        ¿Querés que tu asistente también responda en tus redes sociales? Eso lo hace Reteia.
+        <a href="/reteia" class="font-semibold text-blue-300 transition hover:text-blue-200"> Conocé Reteia →</a>
+      </p>
+    </div>
+  </section>
+
+  {/* Precios */}
+  <section id="pricing" class="rt-reveal relative isolate overflow-hidden py-12 sm:py-16 lg:py-16" style="--rt-reveal-delay: 100ms;">
+    <div class="rt-orb rt-orb--violet -left-40 top-1/3 h-96 w-96 opacity-20 lg:-left-56"></div>
+    <div class="rt-orb rt-orb--blue -right-40 top-2/3 h-96 w-96 opacity-20 lg:-right-56"></div>
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-3xl text-center">
+        <span class="text-sm font-semibold uppercase tracking-wider text-amber-400 sm:text-base lg:text-sm">Precios</span>
+        <h2 class="mt-3 text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-5xl xl:text-6xl">Precios simples. Control total.</h2>
+        <p class="mt-3 text-base text-slate-400 sm:text-lg lg:text-xl">Pagá por la plataforma. Traé tus propias claves de IA.</p>
+        <p class="mt-2 text-sm text-slate-400 sm:text-base">Menos que tener una persona contestando mensajes todo el día.</p>
+      </div>
+
+      <div class="mt-6 grid gap-6 lg:grid-cols-3">
+        {pricingPlans.map((plan, idx) => (
+          <div class={`rt-pricing-card rt-card relative flex flex-col overflow-hidden rounded-2xl p-5 sm:p-6 lg:p-8 ${plan.highlighted ? 'rt-pricing-popular border-amber-400/40 bg-slate-900/80' : 'rt-glass border-white/10'}`} style={`--rt-reveal-delay: ${idx * 100}ms;`} key={idx}>
+            {plan.highlighted && (
+              <span class="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-4 py-1 text-xs font-bold text-slate-900 shadow-lg lg:text-sm">Más popular</span>
+            )}
+            <div class="text-center">
+              <h3 class="text-xl font-bold text-white sm:text-2xl lg:text-2xl">{plan.name}</h3>
+              <div class="mt-3 flex items-baseline justify-center">
+                <span class={`text-4xl font-bold sm:text-5xl lg:text-5xl xl:text-6xl ${plan.highlighted ? 'text-amber-300' : 'text-white'}`}>{plan.price}</span>
+                {plan.period && <span class="ml-1 text-base text-slate-400 sm:text-lg">{plan.period}</span>}
+              </div>
+              <p class="mt-3 text-sm text-slate-400 sm:text-base lg:text-lg">{plan.description}</p>
+            </div>
+
+            <ul class="mt-3 flex-1 space-y-2 lg:space-y-3">
+              {plan.features.map((feat, fidx) => (
+                <li class="flex items-start gap-3 text-sm text-slate-300 sm:text-base lg:text-base" key={fidx}>
+                  {feat.included ? (
+                    <svg class="mt-0.5 h-5 w-5 flex-shrink-0 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                  ) : (
+                    <svg class="mt-0.5 h-5 w-5 flex-shrink-0 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  )}
+                  <span class={feat.included ? '' : 'text-slate-400'}>{feat.label}</span>
+                </li>
+              ))}
+            </ul>
+
+            <a href={plan.href} class={`mt-6 inline-flex w-full items-center justify-center rounded-xl px-6 py-3.5 text-sm font-bold transition sm:text-base lg:text-lg ${plan.highlighted ? 'rt-btn-cta' : 'rt-btn-secondary'}`}>
+              {plan.cta}
+            </a>
+          </div>
+        ))}
+      </div>
+
+      <div class="mt-3 flex flex-col items-center justify-center gap-4 text-center">
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <span class="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 px-3 py-1 text-sm font-semibold text-emerald-300">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Garantía de 30 días
+          </span>
+          <span class="inline-flex items-center gap-2 rounded-full bg-blue-500/10 px-3 py-1 text-sm font-semibold text-blue-300">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            Sin tarjeta de crédito
+          </span>
+        </div>
+        <p class="max-w-2xl text-sm text-slate-400 sm:text-base">
+          Todos los planes requieren tus propias claves API de IA. Vos controlás lo que gastás. Sin recargo oculto.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  {/* FAQ */}
+  <section id="faq" class="rt-reveal relative isolate py-8 sm:py-10 lg:py-12" style="--rt-reveal-delay: 100ms;">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+      <div class="text-center">
+        <h2 class="text-2xl font-bold leading-tight text-white sm:text-3xl lg:text-5xl">Preguntas frecuentes</h2>
+      </div>
+      <div class="mt-6 space-y-2">
+        {faqs.map((f, idx) => (
+          <details class="rt-card rt-glass rounded-2xl group" style={`--rt-reveal-delay: ${idx * 60}ms;`} key={idx}>
+            <summary class="flex cursor-pointer list-none items-center justify-between rounded-2xl px-6 py-4 text-base font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F172A] sm:px-8 sm:py-5 sm:text-lg lg:px-8 lg:py-4 lg:text-lg">
+              {f.question}
+              <svg class="h-5 w-5 flex-shrink-0 text-slate-400 transition group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </summary>
+            <div class="px-6 pb-5 text-sm leading-relaxed text-slate-400 sm:px-8 sm:pb-6 sm:text-base">
+              {f.answer}
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* Para tu equipo técnico */}
+  <section id="tecnico" class="rt-reveal relative isolate py-8 sm:py-10 lg:py-12" style="--rt-reveal-delay: 100ms;">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-3xl text-center">
+        <span class="text-sm font-semibold uppercase tracking-wider text-slate-500">Para tu equipo técnico</span>
+        <h2 class="mt-3 text-2xl font-bold leading-tight text-white sm:text-3xl lg:text-4xl">La parte que no se ve, hecha bien</h2>
+        <p class="mt-3 text-sm text-slate-400 sm:text-base">
+          Todo lo anterior funciona sobre una base técnica sólida. Si tu equipo quiere evaluarla, esto es lo que hay detrás.
+        </p>
+      </div>
+
+      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {[
+          {
+            title: 'MCP universal',
+            body: 'Conectá todos tus sistemas a la vez —CRM, ERP, base de conocimiento, hojas de cálculo— como herramientas del asistente, con firewall de argumentos y descubrimiento de capacidades. No uno por vez: todos los que necesites.',
+          },
+          {
+            title: 'API propia y A2A',
+            body: 'Integrá el asistente donde quieras vía API REST y dejá que agentes de otros sistemas (A2A) colaboren con el tuyo bajo las mismas reglas y aprobaciones.',
+          },
+          {
+            title: 'Aislamiento estricto de datos',
+            body: 'Cada cuenta vive separada a nivel de base de datos (row-level security forzada) con roles y permisos. Los datos de un cliente nunca se cruzan con otro.',
+          },
+          {
+            title: 'Guardrails en capas',
+            body: 'Defensas contra inyección de prompts, filtrado de datos sensibles y control de fuga de información en la entrada y la salida de cada conversación.',
+          },
+          {
+            title: 'BYOK: tus claves, cifradas',
+            body: 'Traé las claves del proveedor de IA que prefieras (OpenAI, OpenRouter, Groq, Ollama y más). Se guardan cifradas, nunca se exponen, y hay un tope de gasto antes de cada llamada.',
+          },
+          {
+            title: 'RAG sobre tu conocimiento',
+            body: 'Recuperación vectorial + agentic sobre tus documentos: el asistente responde con tu contenido real y cita de dónde sacó cada dato.',
+          },
+        ].map((t, idx) => (
+          <div class="rt-card rt-glass rt-reveal flex h-full flex-col rounded-2xl p-5" style={`--rt-reveal-delay: ${idx * 50}ms;`} key={idx}>
+            <h3 class="text-base font-bold text-white sm:text-lg">{t.title}</h3>
+            <p class="mt-2 flex-grow text-sm leading-relaxed text-slate-400">{t.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* Final CTA */}
+  <section class="relative isolate overflow-hidden py-10 sm:py-12 lg:py-16">
+    <div class="rt-mesh-bg" aria-hidden="true"></div>
+    <div class="absolute inset-0 -z-10" aria-hidden="true">
+      <div class="absolute inset-0 bg-gradient-to-br from-[#2563EB]/20 via-[#0F172A]/80 to-[#7C3AED]/20"></div>
+      <div class="absolute left-1/2 top-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#2563EB]/20 blur-3xl lg:h-[700px] lg:w-[700px]"></div>
+      <div class="absolute right-1/4 top-1/3 h-80 w-80 rounded-full bg-[#7C3AED]/15 blur-3xl lg:h-96 lg:w-96"></div>
+    </div>
+    <div class="rt-reveal relative isolate mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8" style="--rt-reveal-delay: 100ms;">
+      <h2 class="text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-5xl xl:text-6xl">Tu próximo asistente puede hacer más que charlar</h2>
+      <p class="mt-4 text-base text-slate-300 sm:text-lg lg:text-xl">
+        Contanos qué querés automatizar y te mostramos Veneia funcionando con tus herramientas, bajo tus reglas y con tu marca.
+      </p>
+      <div class="mt-8 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row sm:gap-4">
+        <a href={demoHref} class="rt-btn-cta rt-glow inline-flex w-full items-center justify-center rounded-xl px-7 py-4 text-sm font-bold sm:w-auto sm:text-base lg:px-10 lg:py-5 lg:text-lg">
+          Pedir demo
+          <svg class="ml-2 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+        </a>
+        <a href="https://wa.me/5493876050860?text=Hola%20Comway%2C%20quiero%20pedir%20una%20demo%20de%20Veneia." target="_blank" rel="noopener" class="rt-btn-secondary inline-flex w-full items-center justify-center rounded-xl px-7 py-4 text-sm font-semibold sm:w-auto sm:text-base lg:px-10 lg:py-5 lg:text-lg">
+          Escribinos por WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    details summary::-webkit-details-marker { display: none; }
+
+    .rt-pricing-card {
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .rt-pricing-card:hover {
+      transform: translateY(-6px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .rt-pricing-card { transition: none; }
+      .rt-pricing-card:hover { transform: none; }
+    }
+  </style>
+
+  <script is:inline>
+    (function () {
+      // Typewriter effect for hero tagline
+      const typewriter = document.getElementById('rt-typewriter');
+      if (typewriter) {
+        const text = typewriter.textContent || '';
+        typewriter.textContent = '';
+        typewriter.style.opacity = '1';
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced) {
+          typewriter.textContent = text;
+        } else {
+          let i = 0;
+          const speed = 35;
+          function type() {
+            if (i < text.length) {
+              typewriter.textContent += text.charAt(i);
+              i++;
+              setTimeout(type, speed);
+            }
+          }
+          setTimeout(type, 400);
+        }
+      }
+
+      // Scroll reveal
+      const revealEls = document.querySelectorAll('.rt-reveal');
+      if (revealEls.length && 'IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+        revealEls.forEach((el) => observer.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add('is-visible'));
+      }
+
+      // 3D tilt effect for hero panel preview
+      const tiltCard = document.querySelector('[data-tilt-card]');
+      const tiltInner = tiltCard?.querySelector('.rt-tilt');
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const isCoarse = window.matchMedia('(pointer: coarse)').matches;
+      if (tiltCard && tiltInner && !prefersReducedMotion && !isCoarse) {
+        tiltCard.addEventListener('mousemove', (e) => {
+          const rect = tiltCard.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          tiltInner.style.transform = `perspective(1200px) rotateY(${x * 18}deg) rotateX(${-y * 18}deg) scale3d(1.01, 1.01, 1.01)`;
+        });
+        tiltCard.addEventListener('mouseleave', () => {
+          tiltInner.style.transform = 'perspective(1200px) rotateY(0deg) rotateX(0deg) scale3d(1, 1, 1)';
+        });
+      }
+
+      // Neural particle network with mouse interaction
+      const canvas = document.getElementById('rt-neural-canvas');
+      if (!canvas || !(canvas instanceof HTMLCanvasElement)) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      let width, height;
+      let particles = [];
+      let mouse = { x: -9999, y: -9999 };
+      const particleCount = isCoarse ? 35 : 70;
+      const connectionDistance = 120;
+      const maxConnections = 3;
+      const mouseRepelRadius = 140;
+      const mouseRepelForce = 0.6;
+
+      function resize() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        width = rect.width;
+        height = rect.height;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function createParticles() {
+        particles = [];
+        for (let i = 0; i < particleCount; i++) {
+          particles.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5) * 0.35,
+            vy: (Math.random() - 0.5) * 0.35,
+            r: Math.random() * 1.8 + 1,
+            alpha: Math.random() * 0.5 + 0.3,
+          });
+        }
+      }
+
+      canvas.parentElement.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        mouse.x = e.clientX - rect.left;
+        mouse.y = e.clientY - rect.top;
+      });
+      canvas.parentElement.addEventListener('mouseleave', () => {
+        mouse.x = -9999;
+        mouse.y = -9999;
+      });
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+
+          // Mouse repulsion
+          const mdx = p.x - mouse.x;
+          const mdy = p.y - mouse.y;
+          const mDist = Math.sqrt(mdx * mdx + mdy * mdy);
+          if (mDist < mouseRepelRadius && mDist > 0) {
+            const force = (mouseRepelRadius - mDist) / mouseRepelRadius * mouseRepelForce;
+            p.vx += (mdx / mDist) * force;
+            p.vy += (mdy / mDist) * force;
+          }
+
+          // Dampen velocity
+          p.vx *= 0.99;
+          p.vy *= 0.99;
+
+          // Keep minimum movement
+          const speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+          if (speed < 0.08) {
+            p.vx += (Math.random() - 0.5) * 0.04;
+            p.vy += (Math.random() - 0.5) * 0.04;
+          }
+
+          p.x += p.vx;
+          p.y += p.vy;
+
+          if (p.x < 0 || p.x > width) p.vx *= -1;
+          if (p.y < 0 || p.y > height) p.vy *= -1;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(96, 165, 250, ${p.alpha})`;
+          ctx.fill();
+
+          let connections = 0;
+          for (let j = i + 1; j < particles.length; j++) {
+            const q = particles[j];
+            const dx = p.x - q.x;
+            const dy = p.y - q.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < connectionDistance && connections < maxConnections) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.strokeStyle = `rgba(37, 99, 235, ${0.22 * (1 - dist / connectionDistance)})`;
+              ctx.lineWidth = 0.8;
+              ctx.stroke();
+              connections++;
+            }
+          }
+        }
+
+        requestAnimationFrame(draw);
+      }
+
+      resize();
+      createParticles();
+      draw();
+
+      let resizeTimeout;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(() => {
+          resize();
+          createParticles();
+        }, 200);
+      });
+    })();
+  </script>
+</VeneiaLayout>

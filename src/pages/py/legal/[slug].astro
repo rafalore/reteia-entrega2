@@ -1,0 +1,90 @@
+---
+/**
+ * /py/legal/[slug] — renderiza cada documento legal PY (markdown).
+ *
+ * IMPORTANTE: NO existe /py/legal/contrato. Comway Paraguay SA aún no tiene
+ * contrato de prestación de servicios publicado.
+ *
+ * Slugs disponibles (sin contrato):
+ *   privacidad, terminos, cookies, aviso-legal, baja, reclamos, sla, aup,
+ *   bot-justo, aviso-formularios, banner-cookies, footer-links
+ */
+import { getCollection, render } from 'astro:content';
+import LegalDocLayout from '../../../layouts/LegalDocLayout.astro';
+
+export async function getStaticPaths() {
+  const docs = await getCollection('legal-py');
+  return docs.map((doc) => ({
+    params: { slug: doc.id },
+    props: { doc },
+  }));
+}
+
+const { doc } = Astro.props;
+const { Content } = await render(doc);
+
+const TITLES: Record<string, { title: string; description: string }> = {
+  'privacidad': {
+    title: 'Política de Privacidad — Comway Paraguay',
+    description: 'Política de Privacidad de Comway Paraguay SA: cómo recopilamos y protegemos tus datos personales en comway.com.py, conforme a la Ley 6534/2020 de Protección de Datos.',
+  },
+  'terminos': {
+    title: 'Términos y Condiciones — Comway Paraguay',
+    description: 'Términos y Condiciones del servicio de Comway Paraguay SA: marco contractual de los servicios de telecomunicaciones y soluciones tecnológicas de comway.com.py.',
+  },
+  'cookies': {
+    title: 'Política de Cookies — Comway Paraguay',
+    description: 'Política de Cookies de Comway Paraguay SA: qué cookies usa comway.com.py, con qué finalidad, por cuánto tiempo y cómo gestionarlas. Complementa la Política de Privacidad.',
+  },
+  'aviso-legal': {
+    title: 'Aviso Legal — Comway Paraguay',
+    description: 'Aviso Legal de Comway Paraguay SA, titular de comway.com.py: identificación del prestador y condiciones de uso, conforme a la normativa paraguaya de telecomunicaciones.',
+  },
+  'baja': {
+    title: 'Procedimiento de Baja — Comway Paraguay',
+    description: 'Procedimiento de baja del servicio Comway Paraguay SA: pasos, plazos y efectos de la baja, conforme a la Ley 4868/2013 de Comercio Electrónico y Defensa del Consumidor.',
+  },
+  'reclamos': {
+    title: 'Procedimiento de Reclamos — Comway Paraguay',
+    description: 'Procedimiento de Reclamos de Comway Paraguay SA: cómo presentar un reclamo, plazos máximos de respuesta y vías de escalamiento ante CONATEL y SEDECO.',
+  },
+  'sla': {
+    title: 'SLA y Calidad de Servicio — Comway Paraguay',
+    description: 'Política de Calidad del Servicio (SLA) de Comway Paraguay SA: parámetros de calidad comprometidos en sus servicios de internet y telecomunicaciones en Paraguay.',
+  },
+  'aup': {
+    title: 'Política de Uso Aceptable — Comway Paraguay',
+    description: 'Política de Uso Aceptable (AUP) de Comway Paraguay SA: usos permitidos y prohibidos; forma parte del contrato y su incumplimiento puede derivar en la baja.',
+  },
+  'bot-justo': {
+    title: 'Aviso de Bot Justo — Comway Paraguay',
+    description: 'Aviso sobre Justo, el asistente automatizado de Comway Paraguay SA: en qué puede ayudarte (servicio, facturación, visitas técnicas) y cómo hablar con un operador humano.',
+  },
+  'aviso-formularios': {
+    title: 'Aviso en Formularios — Comway Paraguay',
+    description: 'Aviso bajo formularios web de Comway Paraguay SA (Ley 6534/2020): texto que acompaña a cada formulario que recolecte datos personales y sus condiciones de tratamiento.',
+  },
+  'banner-cookies': {
+    title: 'Banner de Cookies — Comway Paraguay',
+    description: 'Texto e instrucciones del banner de cookies de comway.com.py: cuándo es obligatorio (si el sitio usa tracking de terceros) y cuándo las cookies técnicas no lo requieren.',
+  },
+  'footer-links': {
+    title: 'Footer Legal — Comway Paraguay',
+    description: 'Pie de página de comway.com.py: links legales obligatorios y deberes de información del prestador y de transparencia hacia el consumidor en Paraguay.',
+  },
+};
+
+const meta = TITLES[doc.id] ?? {
+  title: `${doc.id} — Comway Paraguay`,
+  description: `Documento legal ${doc.id} de Comway Paraguay SA.`,
+};
+---
+
+<LegalDocLayout
+  country="py"
+  title={meta.title}
+  description={meta.description}
+  slug={doc.id}
+>
+  <Content />
+</LegalDocLayout>

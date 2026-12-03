@@ -1,0 +1,1024 @@
+---
+/**
+ * AiFirstWidget.astro — Experiencia AI-First "Nébula" (CW-145 F1, redesign 2026-10-05)
+ *
+ * Reemplazo completo del chatbot flotante original. La premisa: la web NO es
+ * un chat al costado — la web SE CONSTRUYE con la consulta del usuario.
+ *
+ * Arquitectura (todo client-side, cero dependencias):
+ *
+ *  1. GATE de primer visita: overlay a pantalla completa con dos caminos —
+ *     "Experiencia AI-First" (canvas generativo) o "Sitio clásico" (el sitio
+ *     actual, intacto). La elección persiste en localStorage
+ *     `cw-assistant-choice`; se puede cambiar cuando se quiera desde el orbe.
+ *  2. ORBE flotante: esfera animada (gradientes + anillo cónic) que reemplaza
+ *     al FAB. Abre la experiencia; si no hay elección guardada abre el gate.
+ *  3. CANVAS AI-First: capa full-screen (fixed inset-0) con fondo aurora,
+ *     stream central de bloques generados según el contrato del backend
+ *     (component_key: card | lista | tabla | formulario | vacío + fuentes),
+ *     chips de sugerencias y barra de input. Salida permanente al sitio
+ *     clásico en el header y dentro del bloque "vacío".
+ *
+ *  Health check duro: el widget entero SOLO existe si `/health` reporta
+ *  status ok + enabled + provider_healthy + indexed_pages>0. Si no, el sitio
+ *  queda 100% clásico (sin orbe, sin gate, link del header oculto).
+ *
+ *  Contrato API (sin cambios): POST /api/chat {message} → {ok, session_id,
+ *  answer:{component_key, texto, fuentes, intencion, payload}}; POST
+ *  /api/leads para el formulario de contacto (honeypot anti-spam).
+ */
+
+interface Props {
+  assistantUrl?: string;
+}
+
+const { assistantUrl = '' } = Astro.props;
+---
+
+<div id="cw-ai-widget" data-assistant-url={assistantUrl} hidden>
+  <!-- ══ Orbe flotante ══ -->
+  <button id="cw-ai-orb" type="button" aria-label="Abrir la experiencia AI-First de Comway" hidden>
+    <span class="cw-orb-halo" aria-hidden="true"></span>
+    <span class="cw-orb-ring" aria-hidden="true"></span>
+    <span class="cw-orb-core" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round"
+          d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4L12 3z" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z" />
+      </svg>
+    </span>
+  </button>
+
+  <!-- ══ Gate de primer visita: dos caminos ══ -->
+  <div id="cw-ai-gate" role="dialog" aria-modal="true" aria-label="Elegí cómo conocer Comway" hidden>
+    <div class="cw-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="cw-gate-inner">
+      <p class="cw-eyebrow">COMWAY · SALTA &amp; JUJUY</p>
+      <h2 class="cw-gate-title">¿Cómo querés conocer Comway?</h2>
+      <p class="cw-gate-sub">Dos formas de llegar a lo mismo. Cambiás cuando quieras.</p>
+
+      <div class="cw-gate-cards">
+        <button type="button" class="cw-gate-card cw-gate-card-ai" data-choice="assistant">
+          <span class="cw-gate-card-glow" aria-hidden="true"></span>
+          <span class="cw-gate-orb-mini" aria-hidden="true">
+            <span class="cw-orb-ring"></span>
+            <span class="cw-orb-core">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4L12 3z" />
+              </svg>
+            </span>
+          </span>
+          <span class="cw-gate-card-title">Experiencia AI-First</span>
+          <span class="cw-gate-card-desc">Escribí qué necesitás y la página se genera a tu medida: servicios, precios, casos y contacto, en una sola conversación.</span>
+          <span class="cw-gate-cta">Entrar a la experiencia <b aria-hidden="true">→</b></span>
+        </button>
+
+        <button type="button" class="cw-gate-card cw-gate-card-classic" data-choice="classic">
+          <span class="cw-gate-wireframe" aria-hidden="true">
+            <i class="wf-bar"></i><i class="wf-hero"></i><i class="wf-col"></i><i class="wf-col"></i><i class="wf-col"></i>
+          </span>
+          <span class="cw-gate-card-title">Sitio clásico</span>
+          <span class="cw-gate-card-desc">La web de siempre: menú, secciones y toda la información detallada para recorrer a tu ritmo.</span>
+          <span class="cw-gate-cta">Explorar el sitio <b aria-hidden="true">→</b></span>
+        </button>
+      </div>
+
+      <p class="cw-gate-foot">Internet · Fibra óptica · Redes · WiFi empresarial · Cámaras · IoT · Domótica</p>
+    </div>
+  </div>
+
+  <!-- ══ Canvas AI-First ══ -->
+  <section id="cw-ai-canvas" role="dialog" aria-modal="true" aria-label="Experiencia AI-First de Comway" hidden>
+    <div class="cw-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+
+    <header class="cw-canvas-head">
+      <div class="cw-canvas-brand">
+        <span class="cw-head-orb" aria-hidden="true">
+          <span class="cw-orb-ring"></span>
+          <span class="cw-orb-core">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4L12 3z" />
+            </svg>
+          </span>
+        </span>
+        <div>
+          <p class="cw-canvas-title">Comway AI</p>
+          <p class="cw-canvas-status"><span class="cw-dot" id="cw-ai-dot"></span><span id="cw-ai-status">En línea</span></p>
+        </div>
+      </div>
+      <div class="cw-canvas-actions">
+        <button type="button" id="cw-ai-classic-link" class="cw-classic-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.5 5.5h17v13h-17zM3.5 9.5h17M9.5 9.5v9" />
+          </svg>
+          Sitio clásico
+        </button>
+        <button type="button" id="cw-ai-close" class="cw-ghost-btn" aria-label="Cerrar y volver al sitio">✕</button>
+      </div>
+    </header>
+
+    <div id="cw-ai-stream" class="cw-stream" aria-live="polite"></div>
+
+    <footer class="cw-canvas-foot">
+      <div id="cw-ai-chips" class="cw-chips" role="group" aria-label="Sugerencias"></div>
+      <form id="cw-ai-form" class="cw-inputbar">
+        <input
+          id="cw-ai-input"
+          type="text"
+          autocomplete="off"
+          maxlength="2000"
+          placeholder="Escribí qué necesitás… (ej: internet dedicado para mi empresa)"
+          aria-label="Escribí qué necesitás"
+        />
+        <button type="submit" class="cw-send-btn" aria-label="Enviar consulta">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </button>
+      </form>
+    </footer>
+  </section>
+</div>
+
+<style is:inline>
+  #cw-ai-widget {
+    --cw-bg: #020b1a;
+    --cw-cyan: #00e5ff;
+    --cw-violet: #7c5cff;
+    --cw-ink: #eaf6ff;
+    --cw-ink-dim: rgba(234, 246, 255, 0.62);
+    --cw-glass: rgba(10, 24, 46, 0.55);
+    --cw-line: rgba(0, 229, 255, 0.22);
+    --cw-font-h: var(--font-heading, "Montserrat", system-ui, sans-serif);
+    --cw-font-b: var(--font-body, "Inter", system-ui, sans-serif);
+    font-family: var(--cw-font-b);
+    color: var(--cw-ink);
+  }
+  #cw-ai-widget [hidden] { display: none !important; }
+
+  /* ══ Aurora de fondo ══ */
+  .cw-aurora {
+    position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0;
+  }
+  .cw-aurora i {
+    position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.5;
+    animation: cw-drift 26s ease-in-out infinite alternate;
+  }
+  .cw-aurora i:nth-child(1) {
+    width: 55vmax; height: 55vmax; left: -18vmax; top: -20vmax;
+    background: radial-gradient(circle, rgba(0, 229, 255, 0.32), transparent 65%);
+  }
+  .cw-aurora i:nth-child(2) {
+    width: 48vmax; height: 48vmax; right: -16vmax; top: 8vmax;
+    background: radial-gradient(circle, rgba(124, 92, 255, 0.3), transparent 65%);
+    animation-delay: -9s; animation-duration: 32s;
+  }
+  .cw-aurora i:nth-child(3) {
+    width: 42vmax; height: 42vmax; left: 22vw; bottom: -24vmax;
+    background: radial-gradient(circle, rgba(0, 120, 255, 0.26), transparent 65%);
+    animation-delay: -17s; animation-duration: 38s;
+  }
+  @keyframes cw-drift {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to   { transform: translate3d(6vmax, -4vmax, 0) scale(1.15); }
+  }
+
+  /* ══ Orbe flotante ══ */
+  #cw-ai-orb {
+    position: fixed; right: 1.4rem; bottom: 1.4rem; z-index: 950;
+    width: 64px; height: 64px; border-radius: 50%;
+    border: none; background: transparent; cursor: pointer; padding: 0;
+    animation: cw-levitate 5.2s ease-in-out infinite;
+  }
+  @keyframes cw-levitate {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+  }
+  .cw-orb-core {
+    position: absolute; inset: 14%; border-radius: 50%;
+    display: grid; place-items: center; color: #032030;
+    background:
+      radial-gradient(circle at 32% 28%, #ffffff 0%, rgba(255,255,255,0) 34%),
+      radial-gradient(circle at 50% 55%, var(--cw-cyan) 0%, #0891b2 78%);
+    box-shadow:
+      inset 0 -6px 14px rgba(2, 32, 48, 0.55),
+      0 4px 18px rgba(0, 229, 255, 0.45);
+  }
+  .cw-orb-core svg { width: 46%; height: 46%; }
+  .cw-orb-ring {
+    position: absolute; inset: 0; border-radius: 50%;
+    background: conic-gradient(from 0deg, transparent 0 40%, var(--cw-cyan) 50%, var(--cw-violet) 62%, transparent 72% 100%);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+    animation: cw-spin 6s linear infinite;
+    opacity: 0.9;
+  }
+  @keyframes cw-spin { to { transform: rotate(360deg); } }
+  .cw-orb-halo {
+    position: absolute; inset: -22%; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0, 229, 255, 0.35), transparent 68%);
+    animation: cw-pulse 3.4s ease-in-out infinite;
+  }
+  @keyframes cw-pulse { 0%, 100% { opacity: 0.5; transform: scale(0.92); } 50% { opacity: 1; transform: scale(1.08); } }
+  #cw-ai-orb:hover .cw-orb-core, #cw-ai-orb:focus-visible .cw-orb-core {
+    box-shadow:
+      inset 0 -6px 14px rgba(2, 32, 48, 0.55),
+      0 4px 30px rgba(0, 229, 255, 0.75);
+  }
+  #cw-ai-orb:focus-visible { outline: 2px solid var(--cw-cyan); outline-offset: 6px; border-radius: 50%; }
+
+  /* ══ Gate ══ */
+  #cw-ai-gate {
+    position: fixed; inset: 0; z-index: 960;
+    background: color-mix(in srgb, var(--cw-bg) 88%, #000 12%);
+    display: grid; place-items: center; padding: 1.2rem;
+    overflow-y: auto;
+  }
+  .cw-gate-inner {
+    position: relative; z-index: 1; text-align: center;
+    max-width: 980px; width: 100%;
+    animation: cw-rise 0.7s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  }
+  @keyframes cw-rise {
+    from { opacity: 0; transform: translateY(26px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .cw-eyebrow {
+    font-family: var(--cw-font-h); font-size: 0.72rem; letter-spacing: 0.32em;
+    color: var(--cw-cyan); margin: 0 0 0.9rem; text-transform: uppercase;
+  }
+  .cw-gate-title {
+    font-family: var(--cw-font-h); font-weight: 800;
+    font-size: clamp(1.7rem, 4.6vw, 3rem); line-height: 1.12;
+    margin: 0 0 0.6rem;
+    background: linear-gradient(115deg, #fff 30%, var(--cw-cyan) 70%, var(--cw-violet));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .cw-gate-sub { color: var(--cw-ink-dim); margin: 0 0 2.2rem; font-size: clamp(0.9rem, 1.6vw, 1.05rem); }
+
+  .cw-gate-cards {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.1rem; text-align: left;
+  }
+  .cw-gate-card {
+    position: relative; overflow: hidden;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem;
+    padding: 1.6rem 1.5rem 1.4rem; border-radius: 20px; cursor: pointer;
+    background: var(--cw-glass);
+    border: 1px solid var(--cw-line);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    color: var(--cw-ink); font-family: var(--cw-font-b); text-align: left;
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .cw-gate-card:hover, .cw-gate-card:focus-visible {
+    transform: translateY(-5px);
+    border-color: color-mix(in srgb, var(--cw-cyan) 60%, transparent);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5), 0 0 32px rgba(0, 229, 255, 0.14);
+    outline: none;
+  }
+  .cw-gate-card-glow {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: radial-gradient(420px 200px at 20% 0%, rgba(0, 229, 255, 0.16), transparent 70%);
+    transition: opacity 0.3s ease;
+  }
+  .cw-gate-card-ai:hover .cw-gate-card-glow { opacity: 1; }
+  .cw-gate-card-title { font-family: var(--cw-font-h); font-weight: 700; font-size: 1.25rem; }
+  .cw-gate-card-desc { color: var(--cw-ink-dim); font-size: 0.88rem; line-height: 1.55; }
+  .cw-gate-cta {
+    margin-top: 0.35rem; font-weight: 600; font-size: 0.9rem; color: var(--cw-cyan);
+    display: inline-flex; align-items: center; gap: 0.4rem;
+  }
+  .cw-gate-cta b { transition: transform 0.2s ease; }
+  .cw-gate-card:hover .cw-gate-cta b { transform: translateX(4px); }
+
+  .cw-gate-orb-mini {
+    position: relative; width: 54px; height: 54px; display: inline-block;
+    animation: cw-levitate 4.4s ease-in-out infinite;
+  }
+  .cw-gate-orb-mini .cw-orb-core { color: #032030; }
+  .cw-gate-orb-mini .cw-orb-core svg { width: 46%; height: 46%; }
+
+  .cw-gate-wireframe {
+    width: 54px; height: 54px; border-radius: 12px;
+    border: 1px solid var(--cw-line); background: rgba(0, 20, 40, 0.5);
+    display: grid; grid-template-rows: 8px 16px 1fr; gap: 4px; padding: 7px;
+    box-sizing: border-box;
+  }
+  .cw-gate-wireframe i { display: block; border-radius: 3px; background: rgba(0, 229, 255, 0.28); }
+  .cw-gate-wireframe .wf-bar { width: 55%; }
+  .cw-gate-wireframe .wf-hero { background: rgba(124, 92, 255, 0.34); }
+  .cw-gate-wireframe .wf-col { align-self: stretch; }
+  .cw-gate-wireframe { grid-template-columns: repeat(3, 1fr); }
+  .cw-gate-wireframe .wf-bar, .cw-gate-wireframe .wf-hero { grid-column: 1 / -1; }
+
+  .cw-gate-foot {
+    margin: 2rem 0 0; font-size: 0.72rem; letter-spacing: 0.14em;
+    color: var(--cw-ink-dim); text-transform: uppercase;
+  }
+
+  /* ══ Canvas AI-First ══ */
+  #cw-ai-canvas {
+    position: fixed; inset: 0; z-index: 970;
+    background: color-mix(in srgb, var(--cw-bg) 90%, #000 10%);
+    display: flex; flex-direction: column;
+    animation: cw-fadein 0.35s ease both;
+  }
+  @keyframes cw-fadein { from { opacity: 0; } to { opacity: 1; } }
+
+  .cw-canvas-head {
+    position: relative; z-index: 2;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.9rem clamp(1rem, 3vw, 2rem);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    background: rgba(2, 11, 26, 0.6);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  .cw-canvas-brand { display: flex; align-items: center; gap: 0.8rem; }
+  .cw-head-orb { position: relative; width: 40px; height: 40px; display: inline-block; }
+  .cw-head-orb .cw-orb-core { color: #032030; }
+  .cw-head-orb .cw-orb-core svg { width: 46%; height: 46%; }
+  .cw-head-orb .cw-orb-ring { animation-duration: 4s; }
+  .cw-canvas-title { margin: 0; font-family: var(--cw-font-h); font-weight: 700; font-size: 1rem; }
+  .cw-canvas-status {
+    margin: 0.1rem 0 0; font-size: 0.72rem; color: var(--cw-ink-dim);
+    display: flex; align-items: center; gap: 0.4rem;
+  }
+  .cw-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #34e39a;
+    box-shadow: 0 0 8px rgba(52, 227, 154, 0.8);
+  }
+  .cw-dot.cw-dot-degraded { background: #ffb02e; box-shadow: 0 0 8px rgba(255, 176, 46, 0.8); }
+  .cw-canvas-actions { display: flex; align-items: center; gap: 0.5rem; }
+  .cw-classic-btn {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    font-family: var(--cw-font-b); font-size: 0.8rem; font-weight: 600;
+    color: #eaf6ff;
+    background: rgba(0, 229, 255, 0.1);
+    border: 1px solid rgba(0, 229, 255, 0.5);
+    border-radius: 999px; padding: 0.45rem 1rem; cursor: pointer;
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.18);
+    transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  }
+  .cw-classic-btn svg { width: 14px; height: 14px; flex: none; }
+  .cw-classic-btn:hover {
+    background: rgba(0, 229, 255, 0.22);
+    border-color: var(--cw-cyan);
+    color: #ffffff;
+    box-shadow: 0 0 18px rgba(0, 229, 255, 0.35);
+  }
+  .cw-ghost-btn {
+    font-family: var(--cw-font-b); font-size: 0.78rem; color: var(--cw-ink-dim);
+    background: transparent; border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px; padding: 0.42rem 0.9rem; cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+  .cw-ghost-btn:hover { color: var(--cw-cyan); border-color: var(--cw-line); }
+
+  /* Stream */
+  .cw-stream {
+    position: relative; z-index: 1;
+    flex: 1; overflow-y: auto; padding: clamp(1.2rem, 3vw, 2.4rem) 1rem 1.6rem;
+    display: flex; flex-direction: column; gap: 1.1rem;
+    scroll-behavior: smooth;
+  }
+  .cw-stream-inner { max-width: 860px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 1.1rem; }
+
+  @keyframes cw-block-in {
+    from { opacity: 0; transform: translateY(18px) scale(0.985); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .cw-block { animation: cw-block-in 0.55s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+
+  .cw-user-line {
+    align-self: flex-end; max-width: min(560px, 88%);
+    padding: 0.6rem 1.05rem; border-radius: 18px 18px 4px 18px;
+    background: linear-gradient(120deg, rgba(0, 229, 255, 0.2), rgba(124, 92, 255, 0.18));
+    border: 1px solid rgba(0, 229, 255, 0.35);
+    font-size: 0.92rem; line-height: 1.5;
+  }
+
+  .cw-answer {
+    align-self: stretch;
+    border-radius: 20px; padding: clamp(1.1rem, 2.6vw, 1.7rem);
+    background: var(--cw-glass);
+    border: 1px solid var(--cw-line);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 14px 44px rgba(0, 0, 0, 0.35);
+  }
+  .cw-answer-eyebrow {
+    font-family: var(--cw-font-h); font-size: 0.66rem; letter-spacing: 0.26em;
+    text-transform: uppercase; color: var(--cw-cyan); margin: 0 0 0.55rem;
+  }
+  .cw-answer-title {
+    font-family: var(--cw-font-h); font-weight: 700;
+    font-size: clamp(1.15rem, 2.6vw, 1.55rem); margin: 0 0 0.6rem; line-height: 1.25;
+  }
+  .cw-answer-text { margin: 0; font-size: clamp(0.92rem, 1.7vw, 1rem); line-height: 1.65; color: color-mix(in srgb, var(--cw-ink) 92%, transparent); white-space: pre-wrap; overflow-wrap: break-word; }
+
+  .cw-answer-cta {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    margin-top: 1rem; padding: 0.6rem 1.15rem; border-radius: 999px;
+    background: linear-gradient(115deg, var(--cw-cyan), #4cc9f0);
+    color: #032030; font-weight: 700; font-size: 0.88rem; text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .cw-answer-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0, 229, 255, 0.4); }
+
+  .cw-list { list-style: none; margin: 0.9rem 0 0; padding: 0; display: grid; gap: 0.55rem; }
+  .cw-list li {
+    position: relative; padding-left: 1.7rem; line-height: 1.5; font-size: 0.94rem;
+  }
+  .cw-list li::before {
+    content: ""; position: absolute; left: 0; top: 0.32em;
+    width: 0.95rem; height: 0.95rem; border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 50%, var(--cw-cyan) 0 34%, transparent 40%),
+      rgba(0, 229, 255, 0.16);
+    border: 1px solid rgba(0, 229, 255, 0.5);
+  }
+
+  .cw-table-wrap { margin-top: 0.9rem; overflow-x: auto; }
+  .cw-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  .cw-table th {
+    font-family: var(--cw-font-h); font-size: 0.72rem; letter-spacing: 0.12em;
+    text-transform: uppercase; text-align: left; color: var(--cw-cyan);
+    padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--cw-line);
+  }
+  .cw-table td { padding: 0.6rem 0.8rem; border-bottom: 1px solid rgba(255, 255, 255, 0.07); line-height: 1.45; }
+  .cw-table tr:last-child td { border-bottom: none; }
+
+  .cw-fuentes {
+    margin-top: 1rem; padding-top: 0.75rem;
+    border-top: 1px dashed rgba(255, 255, 255, 0.12);
+    display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center;
+    font-size: 0.72rem; color: var(--cw-ink-dim);
+  }
+  .cw-fuentes a {
+    color: var(--cw-cyan); text-decoration: none;
+    border: 1px solid rgba(0, 229, 255, 0.3); border-radius: 999px;
+    padding: 0.18rem 0.6rem; max-width: 260px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .cw-fuentes a:hover { background: rgba(0, 229, 255, 0.1); }
+
+  /* Card rica con imagen destacada */
+  .cw-rich-card {
+    display: block; margin-top: 1rem; border-radius: 14px; overflow: hidden;
+    border: 1px solid rgba(0, 229, 255, 0.25); background: rgba(0, 25, 50, 0.5);
+    text-decoration: none; transition: border-color 0.2s, transform 0.2s;
+  }
+  .cw-rich-card:hover { border-color: var(--cw-cyan); transform: translateY(-2px); }
+  .cw-rich-card-img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .cw-rich-card-title {
+    display: block; padding: 0.7rem 0.9rem 0.15rem; font-weight: 600; font-size: 0.95rem;
+    color: #fff; line-height: 1.3;
+  }
+  .cw-rich-card-cta {
+    display: block; padding: 0 0.9rem 0.75rem; font-size: 0.78rem; color: var(--cw-cyan);
+  }
+
+  /* Relacionados */
+  .cw-related { margin-top: 0.9rem; display: flex; flex-direction: column; gap: 0.4rem; }
+  .cw-related-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--cw-ink-dim); }
+  .cw-related-item {
+    display: block; padding: 0.5rem 0.75rem; border-radius: 10px; font-size: 0.85rem;
+    border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.03);
+    color: var(--cw-ink); text-decoration: none; line-height: 1.35;
+  }
+  .cw-related-item:hover { border-color: rgba(0, 229, 255, 0.45); color: var(--cw-cyan); }
+
+  /* Formulario lead */
+  .cw-lead-form { margin-top: 1rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.6rem; }
+  .cw-lead-form textarea, .cw-lead-form .cw-lead-submit { grid-column: 1 / -1; }
+  .cw-lead-form input, .cw-lead-form textarea {
+    font-family: var(--cw-font-b); font-size: 0.88rem; width: 100%; box-sizing: border-box;
+    background: rgba(2, 14, 30, 0.7); border: 1px solid rgba(0, 229, 255, 0.25);
+    border-radius: 12px; color: var(--cw-ink); padding: 0.62rem 0.8rem;
+    transition: border-color 0.2s ease;
+  }
+  .cw-lead-form input:focus, .cw-lead-form textarea:focus { outline: none; border-color: var(--cw-cyan); }
+  .cw-lead-submit {
+    font-family: var(--cw-font-b); font-weight: 700; font-size: 0.9rem;
+    border: none; border-radius: 12px; padding: 0.7rem 1rem; cursor: pointer;
+    background: linear-gradient(115deg, var(--cw-cyan), #4cc9f0); color: #032030;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .cw-lead-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0, 229, 255, 0.35); }
+  .cw-lead-ok { margin: 0.8rem 0 0; color: #7dffb0; font-size: 0.9rem; }
+  .cw-lead-err { margin: 0.8rem 0 0; color: #ff9c9c; font-size: 0.88rem; }
+
+  /* Thinking */
+  .cw-thinking { display: inline-flex; align-items: center; gap: 0.7rem; color: var(--cw-ink-dim); font-size: 0.88rem; }
+  .cw-thinking-dots { display: inline-flex; gap: 5px; }
+  .cw-thinking-dots i {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--cw-cyan);
+    animation: cw-blink 1.2s ease-in-out infinite;
+  }
+  .cw-thinking-dots i:nth-child(2) { animation-delay: 0.18s; }
+  .cw-thinking-dots i:nth-child(3) { animation-delay: 0.36s; }
+  @keyframes cw-blink { 0%, 100% { opacity: 0.25; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.1); } }
+
+  /* Cursor del render incremental (streaming) */
+  .cw-cursor { display: inline-block; color: var(--cw-cyan); margin-left: 2px; animation: cw-fadein 0.3s ease both; }
+  [hidden] { display: none !important; }
+
+  .cw-hero-welcome { text-align: center; padding: clamp(1rem, 4vh, 3rem) 0.5rem 0.4rem; }
+  .cw-hero-welcome h3 {
+    font-family: var(--cw-font-h); font-weight: 800;
+    font-size: clamp(1.5rem, 4vw, 2.4rem); margin: 0 0 0.7rem; line-height: 1.15;
+    background: linear-gradient(115deg, #fff 35%, var(--cw-cyan) 75%, var(--cw-violet));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .cw-hero-welcome p { color: var(--cw-ink-dim); margin: 0 auto; max-width: 560px; line-height: 1.6; font-size: 0.95rem; }
+
+  /* Footer: chips + input */
+  .cw-canvas-foot {
+    position: relative; z-index: 2;
+    padding: 0.7rem clamp(1rem, 3vw, 2rem) 1.1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    background: rgba(2, 11, 26, 0.6);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    display: flex; flex-direction: column; gap: 0.65rem;
+  }
+  .cw-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; max-width: 860px; margin: 0 auto; width: 100%; }
+  .cw-chip {
+    font-family: var(--cw-font-b); font-size: 0.78rem; color: var(--cw-ink-dim);
+    background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px; padding: 0.4rem 0.85rem; cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  }
+  .cw-chip:hover { color: var(--cw-cyan); border-color: var(--cw-line); background: rgba(0, 229, 255, 0.07); }
+
+  .cw-inputbar {
+    display: flex; gap: 0.6rem; max-width: 860px; margin: 0 auto; width: 100%;
+  }
+  #cw-ai-input {
+    flex: 1; font-family: var(--cw-font-b); font-size: 0.95rem;
+    background: rgba(2, 14, 30, 0.75); border: 1px solid rgba(0, 229, 255, 0.28);
+    border-radius: 999px; color: var(--cw-ink); padding: 0.8rem 1.3rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  #cw-ai-input:focus {
+    outline: none; border-color: var(--cw-cyan);
+    box-shadow: 0 0 0 4px rgba(0, 229, 255, 0.12);
+  }
+  .cw-send-btn {
+    width: 52px; height: 52px; flex: none; border-radius: 50%; border: none;
+    display: grid; place-items: center; cursor: pointer; color: #032030;
+    background: linear-gradient(115deg, var(--cw-cyan), #4cc9f0);
+    box-shadow: 0 6px 20px rgba(0, 229, 255, 0.4);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .cw-send-btn:hover { transform: scale(1.07); box-shadow: 0 8px 28px rgba(0, 229, 255, 0.6); }
+  .cw-send-btn svg { width: 22px; height: 22px; }
+
+  .cw-msg-error { border-color: rgba(255, 120, 120, 0.45); }
+
+  @media (max-width: 560px) {
+    #cw-ai-orb { right: 1rem; bottom: 1rem; width: 56px; height: 56px; }
+    .cw-gate-cards { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #cw-ai-orb, .cw-aurora i, .cw-orb-ring, .cw-orb-halo, .cw-gate-orb-mini,
+    .cw-thinking-dots i { animation: none !important; }
+    .cw-block, .cw-gate-inner { animation-duration: 0.01s !important; }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    var root = document.getElementById('cw-ai-widget');
+    if (!root || root.dataset.booted === '1') return;
+    root.dataset.booted = '1';
+
+    var base = (root.getAttribute('data-assistant-url') || '').replace(/\/+$/, '');
+    var api = function (path) { return (base || '') + path; };
+
+    var LS_CHOICE = 'cw-assistant-choice';
+    var LS_SESSION = 'cw-assistant-session';
+
+    var orb = document.getElementById('cw-ai-orb');
+    var gate = document.getElementById('cw-ai-gate');
+    var canvas = document.getElementById('cw-ai-canvas');
+    var stream = document.getElementById('cw-ai-stream');
+    var chips = document.getElementById('cw-ai-chips');
+    var form = document.getElementById('cw-ai-form');
+    var input = document.getElementById('cw-ai-input');
+    var statusText = document.getElementById('cw-ai-status');
+    var statusDot = document.getElementById('cw-ai-dot');
+    var enabled = false;
+
+    // Stream wrapper centrado (se crea una sola vez).
+    var inner = document.createElement('div');
+    inner.className = 'cw-stream-inner';
+    stream.appendChild(inner);
+
+    var SUGGESTIONS = [
+      '¿Qué servicios ofrecen?',
+      'Internet dedicado para mi empresa',
+      'Cámaras de seguridad',
+      'IoT industrial',
+      '¿Cómo los contacto?'
+    ];
+
+    function show(el) { el.hidden = false; }
+    function hide(el) { el.hidden = true; }
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+      });
+    }
+
+    // CW-163: URLs coming from the assistant payload are untrusted. Only
+    // fragments, single-slash same-origin paths and http(s) URLs are kept;
+    // javascript:/data:/vbscript: and protocol-relative URLs are dropped.
+    function safeUrl(u) {
+      var s = String(u == null ? '' : u).trim();
+      if (s === '' || s === '#') return s;
+      if (/^(javascript|data|vbscript):/i.test(s)) return '';
+      if (s.indexOf('//') === 0) return '';
+      if (s.charAt(0) === '/') return s;
+      if (/^https?:\/\//i.test(s)) return s;
+      return '';
+    }
+
+    function getSession() {
+      try { return localStorage.getItem(LS_SESSION) || ''; } catch (e) { return ''; }
+    }
+    function setSession(id) {
+      try { localStorage.setItem(LS_SESSION, id); } catch (e) { /* private mode */ }
+    }
+    function getChoice() {
+      try { return localStorage.getItem(LS_CHOICE) || ''; } catch (e) { return ''; }
+    }
+    function setChoice(v) {
+      try { localStorage.setItem(LS_CHOICE, v); } catch (e) { /* private mode */ }
+    }
+
+    function scrollBottom() { stream.scrollTop = stream.scrollHeight; }
+
+    function addBlock(html, cls) {
+      var div = document.createElement('div');
+      div.className = 'cw-block ' + (cls || '');
+      div.innerHTML = html;
+      inner.appendChild(div);
+      scrollBottom();
+      return div;
+    }
+
+    /* ── Render de respuestas según el contrato component_key ── */
+    function renderAnswer(answer) {
+      var payload = answer.payload || {};
+      var key = answer.component_key;
+      var html = '';
+
+      if (key === 'card') {
+        var href = safeUrl(payload.href) || '#';
+        var title = payload.title || 'Ver más';
+        html += '<p class="cw-answer-text">' + esc(answer.texto || '') + '</p>';
+        html += '<a class="cw-answer-cta" href="' + esc(href) + '">' + esc(title) + ' <b aria-hidden="true">→</b></a>';
+      } else if (key === 'lista') {
+        html += '<p class="cw-answer-text">' + esc(answer.texto || '') + '</p>';
+        html += '<ul class="cw-list">' + (payload.items || []).map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>';
+      } else if (key === 'tabla') {
+        var cols = payload.columns || [];
+        var rows = payload.rows || [];
+        html += '<p class="cw-answer-text">' + esc(answer.texto || '') + '</p>';
+        html += '<div class="cw-table-wrap"><table class="cw-table"><thead><tr>' +
+          cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') +
+          '</tr></thead><tbody>' +
+          rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') +
+          '</tbody></table></div>';
+      } else if (key === 'formulario') {
+        html += '<p class="cw-answer-text">' + esc(answer.texto || '') + '</p>';
+        html += renderLeadForm();
+      } else { // vacío / desconocido: mensaje amable + captación + salida clásica
+        html += '<p class="cw-answer-text">' + esc(answer.texto || 'No encontré esa información en el sitio todavía.') + '</p>';
+        html += renderLeadForm();
+        html += '<p class="cw-answer-text" style="margin-top:0.8rem;font-size:0.82rem;color:var(--cw-ink-dim)">También podés explorar el <a href="/" style="color:var(--cw-cyan)">sitio clásico</a>, donde está toda la información.</p>';
+      }
+
+      /* ── Enriquecido rico: card con imagen + relacionados (antes de fuentes) ── */
+      var rich = payload.rich || {};
+      var cards = rich.cards || [];
+      if (cards.length) {
+        var primary = cards[0];
+        var primaryHref = safeUrl(primary.source);
+        var primaryImg = primary.image ? safeUrl(primary.image) : '';
+        if (primaryHref) {
+          html += '<a class="cw-rich-card" href="' + esc(primaryHref) + '" target="_blank" rel="noopener">' +
+            (primaryImg ? '<img class="cw-rich-card-img" src="' + esc(primaryImg) + '" alt="' + esc(primary.title || '') + '" loading="lazy">' : '') +
+            '<span class="cw-rich-card-title">' + esc(primary.title || 'Ver página') + '</span>' +
+            '<span class="cw-rich-card-cta">Ver página oficial <b aria-hidden="true">→</b></span>' +
+            '</a>';
+        }
+      }
+      var related = rich.related || [];
+      if (related.length) {
+        html += '<div class="cw-related"><span class="cw-related-label">También te puede interesar</span>' +
+          related.map(function (r) {
+            var href = safeUrl(r.source);
+            if (!href) return '';
+            return '<a class="cw-related-item" href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(r.title || r.source) + '</a>';
+          }).join('') + '</div>';
+      }
+
+      if (answer.fuentes && answer.fuentes.length) {
+        html += '<div class="cw-fuentes"><span>Fuentes:</span>' + answer.fuentes.map(function (f) {
+          var href = safeUrl(f);
+          if (!href) return '';
+          return '<a href="' + esc(href) + '" target="_blank" rel="noopener" title="' + esc(href) + '">' + esc(href) + '</a>';
+        }).join('') + '</div>';
+      }
+      return html;
+    }
+
+    function renderLeadForm() {
+      return (
+        '<form class="cw-lead-form" data-cw-lead>' +
+        '<input name="nombre" type="text" required placeholder="Nombre" autocomplete="name">' +
+        '<input name="email" type="email" required placeholder="Email" autocomplete="email">' +
+        '<input name="telefono" type="tel" placeholder="Teléfono (opcional)" autocomplete="tel">' +
+        '<input name="empresa" type="text" placeholder="Empresa (opcional)" autocomplete="organization">' +
+        '<textarea name="mensaje" rows="2" placeholder="Contanos qué necesitás (opcional)"></textarea>' +
+        '<input name="website" type="text" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">' +
+        '<button type="submit" class="cw-lead-submit">Enviar y que me contacten</button>' +
+        '</form>'
+      );
+    }
+
+    stream.addEventListener('submit', function (ev) {
+      var f = ev.target.closest ? ev.target.closest('[data-cw-lead]') : null;
+      if (!f) return;
+      ev.preventDefault();
+      var data = {
+        nombre: f.nombre.value, email: f.email.value, telefono: f.telefono.value,
+        empresa: f.empresa.value, mensaje: f.mensaje.value,
+        origen: 'assistant-aifirst', url: location.href,
+        website: f.website.value,
+      };
+      fetch(api('/api/leads'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      }).then(function () {
+        f.outerHTML = '<p class="cw-lead-ok">¡Listo! Un especialista de Comway te contacta a la brevedad.</p>';
+      }).catch(function () {
+        f.outerHTML = '<p class="cw-lead-err">No pudimos enviar tus datos. Podés escribirnos desde la página de contacto del sitio clásico.</p>';
+      });
+    });
+
+    /* ── Envío de mensajes ── */
+    var busy = false;
+
+    function setBusy(v) {
+      busy = v;
+      statusDot.classList.toggle('cw-dot-degraded', v);
+    }
+
+    /* ── Extracción tolerante del campo "texto" desde JSON parcial (streaming) ── */
+    function extractTextoPartial(raw) {
+      var keyIdx = raw.indexOf('"texto"');
+      if (keyIdx < 0) return null;
+      var i = keyIdx + '"texto"'.length;
+      while (i < raw.length && /[\s:]/.test(raw[i])) i++;
+      if (raw[i] !== '"') return null;
+      i++;
+      var out = '';
+      while (i < raw.length) {
+        var ch = raw[i];
+        if (ch === '\\') {
+          if (i + 1 >= raw.length) break; // escape cortado a mitad: esperar más data
+          var next = raw[i + 1];
+          var map = { '"': '"', '\\': '\\', '/': '/', n: '\n', r: '\r', t: '\t', b: '\b', f: '\f' };
+          out += map[next] !== undefined ? map[next] : next;
+          i += 2;
+          continue;
+        }
+        if (ch === '"') return out;
+        out += ch;
+        i++;
+      }
+      return out; // string sin cerrar todavía: render parcial
+    }
+
+    function send(text) {
+      if (busy) return;
+      setBusy(true);
+      addBlock(esc(text), 'cw-user-line');
+      var thinking = addBlock(
+        '<span class="cw-thinking">Generando tu respuesta <span class="cw-thinking-dots"><i></i><i></i><i></i></span></span>',
+        'cw-answer'
+      );
+      var bubble = addBlock('', 'cw-answer');
+      bubble.hidden = true;
+
+      function finishError(msg) {
+        thinking.remove();
+        bubble.remove();
+        setBusy(false);
+        addBlock(msg, 'cw-answer cw-msg-error');
+      }
+
+      fetch(api('/api/chat'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-session-id': getSession() },
+        body: JSON.stringify({ message: text, stream: true }),
+      }).then(function (r) {
+        var ct = (r.headers.get('content-type') || '').toLowerCase();
+        if (!r.ok) {
+          return r.json().then(function (body) {
+            if (r.status === 429) finishError('Estás enviando mensajes muy rápido. Esperá unos segundos e intentá de nuevo.');
+            else if (body && body.mensaje) finishError(esc(body.mensaje));
+            else finishError('En este momento no puedo responderte. Podés explorar el sitio clásico o intentar de nuevo en unos segundos.');
+          }).catch(function () { finishError('En este momento no puedo responderte. Podés explorar el sitio clásico o intentar de nuevo en unos segundos.'); });
+        }
+        if (ct.indexOf('text/event-stream') < 0 || !r.body || !r.body.getReader) {
+          // Servidor sin SSE: camino clásico de respuesta única.
+          bubble.remove();
+          return r.json().then(function (body) {
+            thinking.remove();
+            setBusy(false);
+            if (body && body.session_id) setSession(body.session_id);
+            if (body && body.ok) addBlock(renderAnswer(body.answer || {}), 'cw-answer');
+            else finishError('En este momento no puedo responderte. Podés explorar el sitio clásico o intentar de nuevo en unos segundos.');
+          });
+        }
+
+        // Modo streaming: eventos SSE `token` + evento final `done`.
+        var reader = r.body.getReader();
+        var decoder = new TextDecoder();
+        var sseBuf = '';
+        var rawAccum = '';
+        var gotToken = false;
+
+        function handleEvent(data) {
+          var evt = null;
+          try { evt = JSON.parse(data); } catch (e) { return; }
+          if (evt && typeof evt.t === 'string') {
+            gotToken = true;
+            rawAccum += evt.t;
+            var partial = extractTextoPartial(rawAccum);
+            bubble.hidden = false;
+            thinking.hidden = true;
+            bubble.innerHTML = '<p class="cw-answer-text">' + esc(partial !== null ? partial : '…') + '<span class="cw-cursor">▌</span></p>';
+            scrollBottom();
+          } else if (evt && evt.ok === true && evt.answer) {
+            setSession(evt.session_id || getSession());
+            bubble.hidden = false;
+            bubble.innerHTML = renderAnswer(evt.answer);
+            scrollBottom();
+          } else if (evt && evt.ok === false) {
+            bubble.remove();
+            thinking.hidden = false;
+            if (evt.error === 'rate_limited') addBlock('Estás enviando mensajes muy rápido. Esperá unos segundos e intentá de nuevo.', 'cw-answer cw-msg-error');
+            else addBlock('En este momento no puedo responderte. Podés explorar el sitio clásico o intentar de nuevo en unos segundos.', 'cw-answer cw-msg-error');
+          }
+        }
+
+        function pump() {
+          return reader.read().then(function (res) {
+            if (res.done) {
+              setBusy(false);
+              if (!gotToken) { bubble.remove(); thinking.hidden = false; }
+              else thinking.remove();
+              return;
+            }
+            sseBuf += decoder.decode(res.value, { stream: true });
+            var idx;
+            while ((idx = sseBuf.indexOf('\n\n')) >= 0) {
+              var frame = sseBuf.slice(0, idx);
+              sseBuf = sseBuf.slice(idx + 2);
+              var dataLine = '';
+              frame.split('\n').forEach(function (ln) {
+                if (ln.indexOf('data:') === 0) dataLine += (dataLine ? '\n' : '') + ln.slice(5).trim();
+              });
+              if (dataLine) handleEvent(dataLine);
+            }
+            return pump();
+          });
+        }
+        return pump();
+      }).catch(function () {
+        finishError('No pude conectarme con el asistente. Revisá tu conexión o explorá el sitio clásico.');
+      });
+    }
+
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var text = (input.value || '').trim();
+      if (!text || busy) return;
+      input.value = '';
+      send(text);
+    });
+
+    /* ── Chips de sugerencias ── */
+    SUGGESTIONS.forEach(function (s) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cw-chip';
+      b.textContent = s;
+      b.addEventListener('click', function () { if (!busy) send(s); });
+      chips.appendChild(b);
+    });
+
+    /* ── Apertura / cierre ── */
+    var welcomed = false;
+
+    function welcome() {
+      if (welcomed) return;
+      welcomed = true;
+      addBlock(
+        '<div class="cw-hero-welcome">' +
+        '<h3>Hola. Soy la inteligencia de Comway.</h3>' +
+        '<p>No hace falta que recorras menús: contame qué necesitás — internet, redes, cámaras, IoT, domótica — y te armo la respuesta acá mismo, con la información de nuestro sitio.</p>' +
+        '</div>',
+        ''
+      );
+    }
+
+    function openCanvas() {
+      hide(gate);
+      show(canvas);
+      document.body.style.overflow = 'hidden';
+      welcome();
+      input.focus();
+    }
+
+    function closeCanvas() {
+      hide(canvas);
+      document.body.style.overflow = '';
+      show(orb);
+    }
+
+    function openExperience() {
+      var saved = getChoice();
+      if (saved === 'assistant') openCanvas();
+      else if (saved === 'classic') openCanvas(); // el orbe siempre da acceso
+      else show(gate);
+      hide(orb);
+    }
+
+    orb.addEventListener('click', openExperience);
+
+    gate.addEventListener('click', function (ev) {
+      var btn = ev.target.closest ? ev.target.closest('[data-choice]') : null;
+      if (!btn) return;
+      setChoice(btn.dataset.choice);
+      if (btn.dataset.choice === 'assistant') openCanvas();
+      else { hide(gate); show(orb); }
+    });
+
+    document.getElementById('cw-ai-close').addEventListener('click', closeCanvas);
+    document.getElementById('cw-ai-classic-link').addEventListener('click', function () {
+      setChoice('classic');
+      closeCanvas();
+    });
+
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Escape') return;
+      if (!canvas.hidden) closeCanvas();
+      else if (!gate.hidden) { hide(gate); show(orb); }
+    });
+
+    // API pública mínima (el link del menú la usa).
+    window.CwAssistant = {
+      open: function () {
+        setChoice('assistant');
+        if (enabled) openCanvas();
+      },
+      isEnabled: function () { return enabled; },
+    };
+
+    /* ── Health check: la experiencia SOLO existe si el servicio es usable ── */
+    function isHealthUsable(body) {
+      return !!body && body.status === 'ok' && body.enabled === true &&
+        body.provider_healthy === true && Number(body.indexed_pages) > 0;
+    }
+
+    function revealHeaderLinks() {
+      var links = document.querySelectorAll('[data-assistant-open]');
+      for (var i = 0; i < links.length; i++) links[i].style.display = '';
+    }
+
+    fetch(api('/health'))
+      .then(function (r) { return r.json(); })
+      .then(function (body) {
+        if (!isHealthUsable(body)) return;
+        enabled = true;
+        root.hidden = false;
+        show(orb);
+        revealHeaderLinks();
+        // Primera visita (sin elección guardada): el gate es lo primero que se ve.
+        if (!getChoice()) { show(gate); hide(orb); }
+        // Apertura automática vía ?cwassistant=1 (link del menú).
+        if (/[?&]cwassistant=1/.test(location.search)) {
+          setChoice('assistant');
+          openCanvas();
+        }
+      })
+      .catch(function () { /* servicio caído: sitio 100% clásico, sin nada */ });
+  })();
+</script>

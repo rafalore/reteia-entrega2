@@ -1,0 +1,18 @@
+---
+/**
+ * VerifyTags.astro
+ *
+ * Renders ownership-verification <meta> tags from build-time env vars
+ * (see src/config/verification.ts). Renders NOTHING when the env vars are
+ * unset — the default build ships zero verification markup.
+ *
+ * Mounted in SeoHead.astro (every CountryLayout page: /ar/*, /py/*) and in
+ * the Reteia/Veneia standalone layouts, so a single env-var set covers the
+ * whole public site.
+ */
+import { VERIFY_GOOGLE, VERIFY_BING, VERIFY_CLOUDFLARE } from '../config/verification';
+---
+
+{VERIFY_GOOGLE && <meta name="google-site-verification" content={VERIFY_GOOGLE} />}
+{VERIFY_BING && <meta name="msvalidate.01" content={VERIFY_BING} />}
+{VERIFY_CLOUDFLARE && <meta name={VERIFY_CLOUDFLARE.name} content={VERIFY_CLOUDFLARE.content} />}

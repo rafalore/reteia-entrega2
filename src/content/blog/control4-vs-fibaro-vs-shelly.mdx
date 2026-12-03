@@ -1,0 +1,181 @@
+---
+title: "Control4 vs Fibaro vs Shelly: comparativa honesta de domótica"
+description: "Tres plataformas de domótica con propuestas muy distintas. Diferencias técnicas, costos, integración y para qué tipo de proyecto sirve cada una."
+slug: "control4-vs-fibaro-vs-shelly"
+pubDate: 2026-05-04
+updatedDate: 2026-05-04
+author: "Equipo Comway"
+category: "iot"
+country: "both"
+tags: ["domotica", "control4", "fibaro", "shelly", "smart-home"]
+heroImage: "/blog/control4-vs-fibaro-vs-shelly-hero.webp"
+heroAlt: "Comparativa visual de tres dispositivos de domótica de distintos fabricantes lado a lado"
+draft: false
+sources:
+  - title: "Control4 — Smart Home"
+    url: "https://www.control4.com/"
+  - title: "Fibaro — Smart Home"
+    url: "https://www.fibaro.com/"
+  - title: "Shelly — Smart Home"
+    url: "https://www.shelly.com/"
+  - title: "Wikipedia — Z-Wave"
+    url: "https://en.wikipedia.org/wiki/Z-Wave"
+---
+
+# Control4 vs Fibaro vs Shelly: comparativa honesta de domótica
+
+"¿Qué sistema de domótica conviene?" es una pregunta tramposa: depende mucho del proyecto. Una vivienda gestionada por su dueño técnico tiene necesidades muy distintas a una casa premium llave en mano o a un edificio de oficinas con integración a BMS. Los tres fabricantes que comparamos ocupan **nichos distintos**, no son sustituibles entre sí.
+
+Este post desarma cada uno con sus fortalezas, debilidades y casos de uso reales.
+
+## Visión rápida de cada plataforma
+
+### Control4
+
+Empresa estadounidense (parte de Snap One desde 2021). Sistema **propietario**, integrado, vendido e instalado por dealers certificados. Hardware premium, software con apps móviles bien terminadas, integración con prácticamente todo el ecosistema de AV residencial alto. Posicionamiento: alto fin del mercado, casas grandes, instalaciones llave en mano ([sitio oficial](https://www.control4.com/)).
+
+### Fibaro
+
+Empresa polaca (parte del grupo Nice desde 2018). Sistema **profesional pero más abierto**, basado mayormente en **Z-Wave** ([estándar Z-Wave](https://en.wikipedia.org/wiki/Z-Wave)) con productos en otros protocolos. Tiene controlador propio (Home Center), pero también funciona con plataformas third-party. Hardware muy bien diseñado, módulos para empotrar en cajas eléctricas estándar ([sitio oficial](https://www.fibaro.com/)).
+
+### Shelly
+
+Empresa búlgara, posicionamiento **mainstream y abierto**. Productos económicos basados principalmente en Wi-Fi (ahora también Matter, BLE, Z-Wave, Zigbee, KNX/IP en líneas profesionales). API abierta, integración nativa con Home Assistant, ESPHome, Node-RED, MQTT y prácticamente todo lo open-source ([sitio oficial](https://www.shelly.com/)). Filosofía: barato, hackeable, funcional.
+
+## Comparativa por dimensiones
+
+### Filosofía y modelo comercial
+
+| | Control4 | Fibaro | Shelly |
+|---|---|---|---|
+| Modelo | Cerrado, dealers | Semi-abierto, profesional | Abierto, masivo |
+| Compra directa | Solo a través de dealer | Sí, a distribuidores | Sí, retail / web |
+| Instalación | Solo dealers certificados | Profesional o avanzado | DIY o profesional |
+| Programación | Solo dealers | Software propio (HC3) abierto al integrador | API REST, MQTT, abierto |
+
+### Protocolos
+
+| | Control4 | Fibaro | Shelly |
+|---|---|---|---|
+| Z-Wave | Sí | **Núcleo del sistema** | Línea Z-Wave |
+| Zigbee | Sí | Limitado | Línea Zigbee (creciente) |
+| Wi-Fi | Sí | Sí | **Núcleo del sistema** |
+| Matter | Soporte creciente | Soporte creciente | Soporte creciente |
+| KNX | Vía gateway | Vía gateway | Línea KNX/IP |
+| Propio | Sí (red Control4) | Sí (HC bus) | No |
+
+Wikipedia ubica a Z-Wave en bandas sub-GHz (868 MHz Europa, 908 MHz USA) con red mesh de hasta 232 nodos por red estándar y rangos de hasta 200 m en línea de vista exterior ([fuente](https://en.wikipedia.org/wiki/Z-Wave)). Es el protocolo "premium" de domótica residencial por su robustez sub-GHz.
+
+### Hardware típico
+
+**Control4**:
+- Centrales de control (EA-1, EA-3, EA-5) con CPUs robustas.
+- Touchpads dedicados de pared (T3, T4 series).
+- Llaves multi-tecla iluminadas.
+- Integración con AV, cámaras, audio multiroom, cortinas, riego.
+- Producto bonito, estético cuidado.
+
+**Fibaro**:
+- Home Center 3 (controlador Linux con UI propia).
+- Módulos compactos para empotrar en caja de luz: Dimmer 2, Switch, Roller Shutter, Single/Double Switch, Smart Implant.
+- Sensores específicos (movimiento + luz + temperatura, inundación, humo, abertura).
+- Bonito industrial: lo que se ve son los keypads y sensores; la inteligencia queda escondida.
+
+**Shelly**:
+- Línea Plus / Pro / Gen3 / Gen4 con relés Wi-Fi (1, 2, 4 canales).
+- Plugs (enchufes) con medición de consumo.
+- Sensores ambientales y de inundación.
+- Línea profesional Pro con DIN rail para tableros.
+- Estética funcional, no premium. Pero precio típicamente **3-10x más barato** por dispositivo equivalente.
+
+## Casos de uso por plataforma
+
+### Control4 sirve cuando
+
+- El cliente quiere **integración audiovisual** seria (multiroom, cines, pantallas), no solo iluminación y persianas.
+- La obra ya cuenta con **dealer Control4** local con servicio.
+- El presupuesto es **claramente alto**: una casa de 200-400 m² con automatización completa parte del orden de los varios miles de USD solo en hardware Control4.
+- El cliente prefiere **app única, simple, pagada**, sin involucrarse en configuración.
+- Se valora la **estética terminada** de placas y touchpads.
+
+### Fibaro sirve cuando
+
+- El proyecto es **profesional pero el integrador quiere libertad**.
+- Se busca **calidad alta de hardware** sin pagar el premium de Control4.
+- Se necesita **integrar dispositivos Z-Wave** de terceros (cerraduras, termostatos) sin restricciones.
+- Hay **electricista** que va a empotrar módulos en cajas existentes.
+- Se quiere ofrecer al cliente final una **app pulida** sin tener que armarla desde cero.
+- El proyecto eventualmente se podría migrar a otro controlador Z-Wave si hace falta.
+
+### Shelly sirve cuando
+
+- Cliente / integrador es **técnico y quiere control total**.
+- Hay **Home Assistant**, ioBroker, Node-RED u otra plataforma open-source de fondo.
+- El presupuesto es **acotado** y se prioriza funcionalidad.
+- Se quiere **expandir progresivamente** sin lock-in.
+- Hay tolerancia a usar la app oficial Shelly (correcta pero no premium) o a delegar UI a otra plataforma.
+- Casos comerciales **B2B** donde se necesita medición de consumo eléctrico por circuito en muchos puntos a costo bajo.
+
+## Costos relativos (orientativos)
+
+Para un mismo caso —10 puntos de iluminación + 5 persianas + 10 sensores en una vivienda mediana, con instalación profesional— las categorías de costo de hardware son aproximadamente:
+
+| | Hardware (USD orientativo) | Mano de obra |
+|---|---|---|
+| Control4 | Alta | Alta (dealer obligatorio) |
+| Fibaro | Media-alta | Media (técnico calificado) |
+| Shelly | Baja | Variable según integrador |
+
+(*Cifras absolutas no se citan porque dependen de cambio, importación y proyecto particular. La proporción Shelly:Fibaro:Control4 suele estar en torno a 1:3:6 en hardware.*)
+
+## Capacidades de integración
+
+### Control4
+
+- Integraciones **certificadas** con grandes fabricantes AV (Sonos, Lutron, Crestron via gateway, Sony, LG).
+- API privada, drivers escritos en Lua por dealers certificados.
+- Cerrado para third-party no autorizado.
+
+### Fibaro
+
+- HTTP API y Lua scripting accesibles al integrador.
+- Plugins comunitarios.
+- Compatible con plataformas externas vía MQTT bridge o gateways.
+
+### Shelly
+
+- HTTP API REST documentada y abierta.
+- MQTT nativo en todos los modelos modernos.
+- Integración nativa con Home Assistant, OpenHAB, ioBroker, Node-RED.
+- Posibilidad de **flashear firmware open-source** (ESPHome, Tasmota) en muchos modelos basados en ESP.
+
+## Lo que se subestima en cada decisión
+
+### "Vamos con Control4 porque queda lindo"
+
+Sí queda lindo, pero el **lock-in con el dealer** es real. Si el dealer cierra o se pelea con el cliente, modificar el sistema requiere otro dealer certificado (no siempre disponible localmente). Pensar el plan de continuidad antes de firmar.
+
+### "Vamos con Fibaro porque es Z-Wave"
+
+Z-Wave es robusto pero el ecosistema de dispositivos en LATAM es **más limitado** que en Europa. Verificar disponibilidad antes de diseñar todo el proyecto en Z-Wave.
+
+### "Vamos con Shelly porque es barato"
+
+Para un cliente residencial **no técnico**, Shelly + Home Assistant exige soporte continuo del integrador. Si el integrador desaparece, el cliente queda sin saber cómo modificar nada. Documentar muy bien y dejar el sistema **en estado mantenible** o asegurarse que el cliente pueda autogestionarse.
+
+## Conclusión
+
+Las tres plataformas son buenas en lo suyo. La pregunta correcta no es "cuál es mejor" sino **"cuál encaja con tu proyecto, tu presupuesto y tu modelo operativo"**:
+
+- Control4 para alto fin con dealer y AV integrado.
+- Fibaro para proyecto profesional con libertad de integrador.
+- Shelly para soluciones flexibles con técnico/integrador competente o usuario avanzado.
+
+Y muchas veces, la respuesta correcta es **mezclar**: usar Shelly para la mayoría de los puntos donde el costo dominaría, complementar con Fibaro o Control4 donde la estética y el AV integrado lo justifiquen. Una buena consultoría te dice eso, no te empuja a una sola marca.
+
+## Fuentes y referencias
+
+- [Control4](https://www.control4.com/)
+- [Fibaro](https://www.fibaro.com/)
+- [Shelly](https://www.shelly.com/)
+- [Wikipedia — Z-Wave](https://en.wikipedia.org/wiki/Z-Wave)

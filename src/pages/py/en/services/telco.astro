@@ -1,0 +1,15 @@
+---
+import CountryLayout from '../../../../layouts/CountryLayout.astro';
+import TelcoServices from '../../../../components/TelcoServices.astro';
+import BrandsMarquee from '../../../../components/BrandsMarquee.astro';
+import { useTranslations } from '../../../../i18n/utils';
+const t = useTranslations('en');
+---
+<CountryLayout
+  country="py"
+  title={`${t('services_telco.meta_title')} — Comway Paraguay SA`}
+  description={t('services_telco.meta_description')}
+>
+  <TelcoServices />
+  <BrandsMarquee />
+</CountryLayout>

@@ -1,0 +1,22 @@
+---
+import CountryLayout from '../../../layouts/CountryLayout.astro';
+import ResumenReteia from '../../../components/productos/ResumenReteia.astro';
+import { reteiaSoftwareApplication } from '../../../data/product-schema';
+
+const keywords = [
+  'gestión de redes sociales IA Paraguay',
+  'publicar en LinkedIn Instagram Facebook',
+  'calendario de contenidos',
+  'IA para redes sociales',
+];
+---
+
+<CountryLayout
+  country="py"
+  title="Reteia — Gestión de redes sociales con IA | Comway"
+  description="Planificá, publicá y medí el contenido de todas tus redes sociales desde un solo panel, con IA que redacta y programa por vos. Un producto de Comway."
+  keywords={keywords}
+  productSchema={reteiaSoftwareApplication()}
+>
+  <ResumenReteia lang="es" />
+</CountryLayout>

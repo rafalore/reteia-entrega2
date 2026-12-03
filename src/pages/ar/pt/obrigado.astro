@@ -1,0 +1,28 @@
+---
+import CountryLayout from '../../../layouts/CountryLayout.astro';
+import { useTranslations } from '../../../i18n/utils';
+const t = useTranslations('pt');
+---
+<CountryLayout country="ar" title={t('thanks.title') + ' — Comway SRL'} description={t('thanks.desc')} noindex={true}>
+  <section class="relative overflow-hidden">
+    <div class="absolute inset-0 -z-10" aria-hidden="true"
+         style="background:
+           radial-gradient(circle at 50% 0%, rgba(0,255,255,0.18), transparent 55%),
+           linear-gradient(135deg, #001F3F 0%, #00152B 100%);">
+    </div>
+    <div class="absolute inset-0 -z-10 cw-grid-bg opacity-30" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-2xl px-4 py-28 sm:px-6 sm:py-36 lg:px-8 text-center">
+      <div class="cw-icon-glow flex justify-center">
+        <svg class="h-16 w-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 12l3 3 5-6" />
+        </svg>
+      </div>
+      <h1 class="mt-6 text-4xl font-bold sm:text-5xl">{t('thanks.title')}</h1>
+      <p class="mt-4 text-lg leading-relaxed cw-muted">{t('thanks.desc')}</p>
+      <a href="/ar/pt/" class="mt-10 inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-primary">
+        {t('thanks.cta')}
+      </a>
+    </div>
+  </section>
+</CountryLayout>

@@ -1,0 +1,560 @@
+---
+/**
+ * CookiesBanner.astro
+ * Banner AAIP-compliant + modal de configuración granular.
+ *
+ * Categorías:
+ *   - necessary    (siempre on, no toggleable)
+ *   - analytics    (GA4 — Consent Mode v2)
+ *   - marketing    (reservado para Meta Pixel u otros)
+ *   - personalization
+ *
+ * Persistencia: localStorage['cookie-consent'] con shape:
+ *   { v:1, timestamp:ISO, necessary:true, analytics:bool, marketing:bool, personalization:bool }
+ *
+ * Re-consent: si timestamp > 12 meses, vuelve a mostrarse.
+ *
+ * GA4 lazy-load: el <script> de gtag NO se inserta hasta tener consent
+ * para analytics === true. Default: todos los storages denegados.
+ *
+ * Sin librerías externas. CSS y JS vanilla.
+ */
+import { getLangFromUrl, useTranslations, useTranslatedPath } from '../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const tp = useTranslatedPath(lang);
+
+// GA4 measurement ID — vacío en dev, se setea por env en build prod si se desea
+const GA_ID = import.meta.env.PUBLIC_GA_ID ?? '';
+---
+
+<aside
+  id="cookies-banner"
+  class="cookies-banner"
+  role="region"
+  aria-label="Aviso de cookies"
+  hidden
+>
+  <div class="cookies-banner__inner">
+    <p class="cookies-banner__text">
+      {t('cookies.banner.message')}{' '}
+      <a href="/legal/cookies" class="cookies-banner__link">{t('cookies.banner.policy')}</a>.
+    </p>
+    <div class="cookies-banner__actions">
+      <button type="button" class="cookies-btn cookies-btn--ghost" data-cookies-action="configure">
+        {t('cookies.banner.configure')}
+      </button>
+      <button type="button" class="cookies-btn cookies-btn--ghost" data-cookies-action="reject">
+        {t('cookies.banner.rejectOptional')}
+      </button>
+      <button type="button" class="cookies-btn cookies-btn--primary" data-cookies-action="accept-all">
+        {t('cookies.banner.acceptAll')}
+      </button>
+    </div>
+  </div>
+</aside>
+
+<div
+  id="cookies-modal"
+  class="cookies-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="cookies-modal-title"
+  hidden
+>
+  <div class="cookies-modal__backdrop" data-cookies-action="cancel"></div>
+  <div class="cookies-modal__panel">
+    <h2 id="cookies-modal-title" class="cookies-modal__title">{t('cookies.modal.title')}</h2>
+    <p class="cookies-modal__intro">{t('cookies.modal.intro')}</p>
+
+    <ul class="cookies-modal__list">
+      <li class="cookies-cat">
+        <div class="cookies-cat__head">
+          <h3 class="cookies-cat__title">{t('cookies.modal.necessary.title')}</h3>
+          <span class="cookies-cat__locked">{t('cookies.modal.necessary.always')}</span>
+        </div>
+        <p class="cookies-cat__desc">{t('cookies.modal.necessary.desc')}</p>
+      </li>
+
+      <li class="cookies-cat">
+        <div class="cookies-cat__head">
+          <h3 class="cookies-cat__title">{t('cookies.modal.analytics.title')}</h3>
+          <label class="cookies-toggle">
+            <input type="checkbox" data-cookies-toggle="analytics" />
+            <span class="cookies-toggle__track" aria-hidden="true"></span>
+          </label>
+        </div>
+        <p class="cookies-cat__desc">{t('cookies.modal.analytics.desc')}</p>
+      </li>
+
+      <li class="cookies-cat">
+        <div class="cookies-cat__head">
+          <h3 class="cookies-cat__title">{t('cookies.modal.marketing.title')}</h3>
+          <label class="cookies-toggle">
+            <input type="checkbox" data-cookies-toggle="marketing" />
+            <span class="cookies-toggle__track" aria-hidden="true"></span>
+          </label>
+        </div>
+        <p class="cookies-cat__desc">{t('cookies.modal.marketing.desc')}</p>
+      </li>
+
+      <li class="cookies-cat">
+        <div class="cookies-cat__head">
+          <h3 class="cookies-cat__title">{t('cookies.modal.personalization.title')}</h3>
+          <label class="cookies-toggle">
+            <input type="checkbox" data-cookies-toggle="personalization" />
+            <span class="cookies-toggle__track" aria-hidden="true"></span>
+          </label>
+        </div>
+        <p class="cookies-cat__desc">{t('cookies.modal.personalization.desc')}</p>
+      </li>
+    </ul>
+
+    <div class="cookies-modal__footer">
+      <button type="button" class="cookies-btn cookies-btn--ghost" data-cookies-action="cancel">
+        {t('cookies.modal.cancel')}
+      </button>
+      <button type="button" class="cookies-btn cookies-btn--primary" data-cookies-action="save">
+        {t('cookies.modal.save')}
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* ----------------------------- Banner sticky ---------------------------- */
+  .cookies-banner {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 70;
+    background-color: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.08);
+    padding: 16px 20px;
+    color: #1e293b;
+    animation: cookies-slide-up 0.4s ease-out;
+  }
+
+  @keyframes cookies-slide-up {
+    from {
+      transform: translateY(100%);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  .cookies-banner__inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .cookies-banner__text {
+    flex: 1 1 320px;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .cookies-banner__link {
+    color: #3b5f92;
+    text-decoration: underline;
+  }
+
+  .cookies-banner__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  /* ------------------------------- Buttons ------------------------------- */
+  .cookies-btn {
+    appearance: none;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 9px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .cookies-btn--primary {
+    background-color: #3b5f92;
+    color: #ffffff;
+  }
+
+  .cookies-btn--primary:hover,
+  .cookies-btn--primary:focus-visible {
+    background-color: #2b4068;
+    outline: none;
+  }
+
+  .cookies-btn--ghost {
+    background-color: transparent;
+    color: #334155;
+    border-color: #cbd5e1;
+  }
+
+  .cookies-btn--ghost:hover,
+  .cookies-btn--ghost:focus-visible {
+    background-color: #f1f5f9;
+    border-color: #94a3b8;
+    outline: none;
+  }
+
+  /* -------------------------------- Modal -------------------------------- */
+  .cookies-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .cookies-modal__backdrop {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(2px);
+  }
+
+  .cookies-modal__panel {
+    position: relative;
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25);
+    max-width: 560px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 28px;
+  }
+
+  .cookies-modal__title {
+    margin: 0 0 8px;
+    font-size: 20px;
+    color: #0f172a;
+  }
+
+  .cookies-modal__intro {
+    margin: 0 0 20px;
+    font-size: 14px;
+    color: #475569;
+    line-height: 1.5;
+  }
+
+  .cookies-modal__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .cookies-cat {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+
+  .cookies-cat__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+
+  .cookies-cat__title {
+    margin: 0;
+    font-size: 15px;
+    color: #0f172a;
+  }
+
+  .cookies-cat__locked {
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+    background-color: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 9999px;
+    padding: 3px 10px;
+  }
+
+  .cookies-cat__desc {
+    margin: 0;
+    font-size: 13px;
+    color: #475569;
+    line-height: 1.5;
+  }
+
+  .cookies-modal__footer {
+    margin-top: 24px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  /* -------------------------------- Toggle ------------------------------- */
+  .cookies-toggle {
+    position: relative;
+    display: inline-block;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .cookies-toggle input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .cookies-toggle__track {
+    display: block;
+    width: 40px;
+    height: 22px;
+    background-color: #cbd5e1;
+    border-radius: 9999px;
+    transition: background-color 0.18s ease;
+    position: relative;
+  }
+
+  .cookies-toggle__track::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    background-color: #ffffff;
+    border-radius: 9999px;
+    transition: transform 0.18s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  }
+
+  .cookies-toggle input:checked + .cookies-toggle__track {
+    background-color: #3b5f92;
+  }
+
+  .cookies-toggle input:checked + .cookies-toggle__track::after {
+    transform: translateX(18px);
+  }
+
+  .cookies-toggle input:focus-visible + .cookies-toggle__track {
+    box-shadow: 0 0 0 3px rgba(59, 95, 146, 0.3);
+  }
+
+  @media (max-width: 600px) {
+    .cookies-banner__actions {
+      width: 100%;
+      justify-content: stretch;
+    }
+    .cookies-btn {
+      flex: 1 1 auto;
+    }
+  }
+</style>
+
+<script is:inline define:vars={{ GA_ID }}>
+  (function () {
+    var STORAGE_KEY = 'cookie-consent';
+    var TWELVE_MONTHS_MS = 1000 * 60 * 60 * 24 * 365;
+    var SCHEMA_VERSION = 1;
+
+    /** @typedef {{v:number,timestamp:string,necessary:true,analytics:boolean,marketing:boolean,personalization:boolean}} Consent */
+
+    /** @returns {Consent | null} */
+    function readConsent() {
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        var parsed = JSON.parse(raw);
+        if (!parsed || parsed.v !== SCHEMA_VERSION) return null;
+        var ts = Date.parse(parsed.timestamp);
+        if (isNaN(ts)) return null;
+        if (Date.now() - ts > TWELVE_MONTHS_MS) return null; // re-consent
+        return parsed;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    /** @param {Partial<Consent>} partial */
+    function writeConsent(partial) {
+      var data = {
+        v: SCHEMA_VERSION,
+        timestamp: new Date().toISOString(),
+        necessary: true,
+        analytics: !!partial.analytics,
+        marketing: !!partial.marketing,
+        personalization: !!partial.personalization,
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (_) {
+        /* storage unavailable */
+      }
+      applyConsent(data);
+      return data;
+    }
+
+    /* ---------------------- GA4 Consent Mode v2 ---------------------- */
+    function ensureGtagStub() {
+      window.dataLayer = window.dataLayer || [];
+      if (typeof window.gtag !== 'function') {
+        window.gtag = function () {
+          window.dataLayer.push(arguments);
+        };
+      }
+    }
+
+    function setDefaultConsent() {
+      ensureGtagStub();
+      window.gtag('consent', 'default', {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'denied',
+        personalization_storage: 'denied',
+        functionality_storage: 'granted',
+        security_storage: 'granted',
+        wait_for_update: 500,
+      });
+    }
+
+    var gaScriptLoaded = false;
+    function loadGAScript() {
+      if (gaScriptLoaded || !GA_ID) return;
+      gaScriptLoaded = true;
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA_ID);
+      document.head.appendChild(s);
+      window.gtag('js', new Date());
+      window.gtag('config', GA_ID, { anonymize_ip: true });
+    }
+
+    /** @param {Consent} c */
+    function applyConsent(c) {
+      ensureGtagStub();
+      window.gtag('consent', 'update', {
+        analytics_storage: c.analytics ? 'granted' : 'denied',
+        ad_storage: c.marketing ? 'granted' : 'denied',
+        ad_user_data: c.marketing ? 'granted' : 'denied',
+        ad_personalization: c.marketing ? 'granted' : 'denied',
+        personalization_storage: c.personalization ? 'granted' : 'denied',
+      });
+      if (c.analytics) loadGAScript();
+    }
+
+    /* ----------------------------- UI wiring ----------------------------- */
+    function showBanner() {
+      var b = document.getElementById('cookies-banner');
+      if (b) {
+        b.hidden = false;
+        document.body.setAttribute('data-cookies-banner', 'open');
+      }
+    }
+    function hideBanner() {
+      var b = document.getElementById('cookies-banner');
+      if (b) {
+        b.hidden = true;
+        document.body.removeAttribute('data-cookies-banner');
+      }
+    }
+    function openModal(consent) {
+      var m = document.getElementById('cookies-modal');
+      if (!m) return;
+      var a = m.querySelector('input[data-cookies-toggle="analytics"]');
+      var mk = m.querySelector('input[data-cookies-toggle="marketing"]');
+      var p = m.querySelector('input[data-cookies-toggle="personalization"]');
+      if (a) a.checked = !!(consent && consent.analytics);
+      if (mk) mk.checked = !!(consent && consent.marketing);
+      if (p) p.checked = !!(consent && consent.personalization);
+      m.hidden = false;
+    }
+    function closeModal() {
+      var m = document.getElementById('cookies-modal');
+      if (m) m.hidden = true;
+    }
+
+    function onClick(e) {
+      var target = e.target;
+      if (!(target instanceof Element)) return;
+      var btn = target.closest('[data-cookies-action]');
+      if (!btn) return;
+      var action = btn.getAttribute('data-cookies-action');
+      switch (action) {
+        case 'accept-all':
+          writeConsent({ analytics: true, marketing: true, personalization: true });
+          hideBanner();
+          closeModal();
+          break;
+        case 'reject':
+          writeConsent({ analytics: false, marketing: false, personalization: false });
+          hideBanner();
+          closeModal();
+          break;
+        case 'configure':
+          openModal(readConsent());
+          break;
+        case 'cancel':
+          closeModal();
+          break;
+        case 'save': {
+          var modal = document.getElementById('cookies-modal');
+          if (!modal) return;
+          var a = modal.querySelector('input[data-cookies-toggle="analytics"]');
+          var mk = modal.querySelector('input[data-cookies-toggle="marketing"]');
+          var p = modal.querySelector('input[data-cookies-toggle="personalization"]');
+          writeConsent({
+            analytics: !!(a && a.checked),
+            marketing: !!(mk && mk.checked),
+            personalization: !!(p && p.checked),
+          });
+          hideBanner();
+          closeModal();
+          break;
+        }
+      }
+    }
+
+    function init() {
+      setDefaultConsent();
+      var existing = readConsent();
+      if (existing) {
+        applyConsent(existing);
+      } else {
+        showBanner();
+      }
+      document.addEventListener('click', onClick);
+      // Hook para abrir el modal desde fuera (footer "Cookies", etc.)
+      window.openCookiesPreferences = function () {
+        openModal(readConsent());
+      };
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
+</script>

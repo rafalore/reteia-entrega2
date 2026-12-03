@@ -1,0 +1,236 @@
+---
+title: "Datacenter empresarial: racks, refrigeración y redundancia explicados"
+description: "Componentes esenciales de un datacenter empresarial moderno: racks, alimentación, refrigeración, cableado estructurado y niveles de redundancia (TIA-942 y Uptime Institute)."
+slug: "datacenter-empresarial"
+pubDate: 2026-05-04
+updatedDate: 2026-05-04
+author: "Equipo Comway"
+category: "obras-telco"
+country: "both"
+tags: ["datacenter", "tia-942", "uptime", "racks", "infraestructura"]
+heroImage: "/blog/datacenter-empresarial-hero.webp"
+heroAlt: "Pasillo frío de datacenter con racks alineados, cableado prolijo y luces LED indicadoras"
+draft: false
+sources:
+  - title: "Wikipedia — TIA-942"
+    url: "https://en.wikipedia.org/wiki/TIA-942"
+  - title: "Wikipedia — Data center"
+    url: "https://en.wikipedia.org/wiki/Data_center"
+  - title: "Wikipedia — Uninterruptible power supply (UPS)"
+    url: "https://en.wikipedia.org/wiki/Uninterruptible_power_supply"
+  - title: "Wikipedia — Computer room air conditioning (CRAC)"
+    url: "https://en.wikipedia.org/wiki/Computer_room_air_conditioning"
+---
+
+# Datacenter empresarial: racks, refrigeración y redundancia explicados
+
+No todo lo que se llama "datacenter" lo es. En muchas PYMEs, el "DC" es un placard con un switch y un servidor encima de una caja de archivo, sin UPS ni climatización. Esto no es crítica: es el punto de partida común. Lo que cambia el juego es **entender qué hace que una sala técnica sea un datacenter de verdad** y por qué importa.
+
+Este post recorre los componentes esenciales y los marcos de referencia (TIA-942, Uptime Institute) que guían el diseño profesional.
+
+## Qué es un datacenter
+
+Wikipedia lo define como **"un edificio, espacio dedicado dentro de un edificio, o un grupo de edificios, usado para alojar sistemas de computación y componentes asociados, como sistemas de telecomunicaciones y almacenamiento"** ([fuente](https://en.wikipedia.org/wiki/Data_center)).
+
+Un datacenter combina cinco subsistemas:
+
+1. **Espacio físico y racks** (white space).
+2. **Alimentación eléctrica** (UPS, generadores, PDU).
+3. **Refrigeración** (CRAC/CRAH, contención de pasillos).
+4. **Cableado estructurado** (cobre y fibra, organizado).
+5. **Seguridad física y monitoreo** (control de acceso, CCTV, sensores ambientales).
+
+Si falta alguno de estos cinco, no es un DC: es una sala con servidores.
+
+## TIA-942 y Uptime Institute: dos marcos complementarios
+
+Hay dos referencias internacionales que ordenan la conversación:
+
+### TIA-942
+
+Estándar publicado por la Telecommunications Industry Association. Wikipedia describe TIA-942 como "un Estándar Nacional Americano (ANS) que especifica los requisitos mínimos para infraestructura de datacenters" ([fuente](https://en.wikipedia.org/wiki/TIA-942)). Cubre:
+
+- Telecomunicaciones (cableado, etiquetado, paths)
+- Eléctrico (alimentación, distribución, puesta a tierra)
+- Mecánico (climatización, control ambiental)
+- Resiliencia (clasificación en cuatro ratings)
+- Arquitectura del edificio
+- Seguridad contra incendio
+- Seguridad física
+- Monitoreo
+
+### Uptime Institute Tier Classification
+
+Sistema de clasificación complementario, focado en **resiliencia operacional**. Define cuatro niveles (Tier I a Tier IV) que indican capacidad de tolerar fallas y mantenimiento sin interrumpir servicio. Las cifras de uptime asociadas a cada Tier están definidas por el propio Uptime Institute en sus documentos técnicos; conviene consultarlos directamente para citas exactas.
+
+A grandes rasgos, lo que cambia entre Tiers es el nivel de redundancia (N, N+1, 2N) en alimentación y refrigeración, y la posibilidad de mantener el datacenter operativo durante mantenimiento planificado o ante fallas.
+
+**Diferencia importante**: TIA-942 certifica **infraestructura física**; Uptime Institute certifica **diseño operacional**. Una empresa puede certificar las dos.
+
+## Racks y white space
+
+### Tipos de rack
+
+- **19" estándar**, profundidad típica 600/800/1000/1200 mm.
+- **42U a 48U** son las alturas comunes en empresarial.
+- **Cabinets cerrados** con puertas perforadas (cold/hot aisle) son el estándar moderno.
+- **Open frames** se usan solo en zonas de telco o cuando no hay riesgo de polvo.
+
+### Densidad
+
+- **Baja**: 2-5 kW por rack (servidores tradicionales sin GPU, switches).
+- **Media**: 5-10 kW por rack (virtualización densa, almacenamiento moderno).
+- **Alta**: 10-30 kW por rack (HPC, GPU para IA).
+- **Muy alta**: 30+ kW por rack (clusters de GPU para entrenamiento de modelos grandes), requiere refrigeración líquida.
+
+La densidad determina el tipo de climatización y el sistema eléctrico que hace falta.
+
+### Cableado
+
+Cableado estructurado serio significa:
+
+- **Patch panels** organizados por área (servidores, networking, storage).
+- **Etiquetado** consistente origen-destino.
+- **Cable management** vertical y horizontal.
+- **Separación** entre fuerza y datos.
+- **Reservas**: 20-30% de ports de patch panel libres por crecimiento.
+- **Documentación viva**: cualquier cambio se refleja en el plano lógico.
+
+El cableado bien hecho es la diferencia entre un upgrade que tarda 2 horas y uno que tarda 2 días.
+
+## Alimentación eléctrica
+
+### Cadena típica
+
+```
+Red eléctrica pública
+    |
+[ATS — Automatic Transfer Switch]
+    |               \
+    |             [Generador diésel]
+    |
+[UPS]
+    |
+[PDU principal]
+    |
+[PDUs de rack]
+    |
+Equipos
+```
+
+### UPS — Uninterruptible Power Supply
+
+Wikipedia lo define como **"un equipo eléctrico que provee energía de respaldo cuando la fuente de alimentación principal falla"** ([fuente](https://en.wikipedia.org/wiki/Uninterruptible_power_supply)). Tipos:
+
+- **Offline / standby**: residencial. Conmuta cuando se cae la red. No filtra calidad eléctrica.
+- **Line-interactive**: PYME chica. Regula tensión sin pasar a baterías.
+- **Online / doble conversión**: estándar empresarial. Toda la energía pasa por baterías (siempre filtrada). Es lo que va en un DC.
+
+La autonomía típica de un UPS de DC es **5-15 minutos**: tiempo suficiente para que arranque el generador o se haga shutdown ordenado.
+
+### Generador
+
+Un generador diésel arranca en 10-30 segundos cuando se cae la red. Se dimensiona para soportar el 100% de la carga del DC con margen del 20%. Tanque de combustible para 24-72 horas dependiendo del nivel de criticidad.
+
+### Distribución
+
+- **PDU primaria** (nivel sala) entrega energía al pasillo.
+- **PDU de rack** distribuye a cada equipo.
+- **Doble alimentación** (A y B) en racks Tier III/IV: cada equipo crítico tiene dos fuentes alimentadas desde caminos eléctricos independientes.
+
+## Refrigeración
+
+Servidores generan calor. Si no se evacua, se apagan o se rompen.
+
+### CRAC vs CRAH
+
+Wikipedia describe **CRAC** (*Computer Room Air Conditioning*) como sistemas dedicados al control térmico de salas de cómputo, con mayor capacidad de extracción que un aire acondicionado convencional ([fuente](https://en.wikipedia.org/wiki/Computer_room_air_conditioning)). Diferencia rápida:
+
+- **CRAC**: enfría con compresor propio (ciclo de refrigeración integrado).
+- **CRAH** (*Computer Room Air Handler*): usa agua fría provista por chillers externos. Más eficiente energéticamente en DCs grandes.
+
+### Pasillo frío / pasillo caliente
+
+Los racks se disponen alternados: la cara fría hacia un pasillo (donde sale aire frío del piso elevado o del techo), la cara caliente hacia el pasillo opuesto (donde el aire caliente sube hacia el retorno).
+
+**Contención de pasillos** (cerrar el pasillo frío con puertas y techo, o el caliente) mejora la eficiencia 20-40% vs. layout abierto.
+
+### Temperatura
+
+Recomendaciones de ASHRAE para entrada de aire al equipo:
+
+- **Recomendado**: 18-27 °C
+- **Aceptable**: 15-32 °C
+- **Humedad relativa**: 20-80%
+
+Históricamente se sobre-enfriaba (16-18 °C). Subir a 24-26 °C es seguro para casi todo el equipamiento moderno y reduce significativamente el consumo de climatización.
+
+## Redundancia: N, N+1, 2N
+
+- **N**: lo justo para sostener la carga. Si un componente falla, hay degradación o caída. (Tier I)
+- **N+1**: un componente extra. Si uno falla, el spare lo reemplaza. Permite mantenimiento sin interrumpir. (Tier II / III)
+- **2N**: doble de todo. Dos caminos eléctricos completos, dos sistemas de climatización completos. Tolera falla de un camino entero. (Tier IV)
+- **2N+1**: 2N con un componente extra adicional para redundancia durante mantenimiento de los redundantes. Hyperscale.
+
+Estas siglas vienen normadas en TIA-942 y en la documentación de Uptime Institute; cada Tier define cuál de estas combinaciones aplica a alimentación y refrigeración.
+
+## Seguridad y monitoreo
+
+### Acceso físico
+
+- Doble factor (tarjeta + biométrico) en racks críticos.
+- Mantrap (esclusa) en accesos al white space.
+- Registro de acceso con CCTV correlacionado.
+
+### Detección y supresión de incendio
+
+- VESDA (detección de muy temprana por aspiración de humo).
+- Supresión por gas inerte (FM-200, Novec 1230, Inergen) en lugar de agua.
+
+### Sensores ambientales
+
+- Temperatura por pasillo y por rack.
+- Humedad.
+- Presencia de líquidos en piso.
+- Vibración.
+- Apertura de puertas.
+
+Todos correlacionados en BMS (Building Management System) con alertas hacia el NOC.
+
+## Cuándo construir, cuándo colocar, cuándo ir a cloud
+
+Tres opciones para una empresa que necesita capacidad de cómputo seria:
+
+### Construir on-prem
+
+Tiene sentido cuando:
+- Hay regulación que exige datos en sitio.
+- Volumen muy grande y predecible (la cuenta cierra a 5+ años).
+- Latencia con clientes locales es crítica.
+
+### Colocation (hosting en DC de tercero)
+
+Lo más común para PYMEs medianas:
+- El DC es de un proveedor profesional (Tier III típicamente).
+- La empresa lleva sus equipos y los rackea en jaulas o racks contratados.
+- Comparte costos de energía, refrigeración y conectividad con muchos clientes.
+
+### Cloud público (AWS, GCP, Azure)
+
+Tiene sentido cuando:
+- La carga es variable o impredecible.
+- Se valoran servicios gestionados (no querés operar bases, colas, balanceadores).
+- Time-to-market manda sobre TCO a 5 años.
+
+Lo más común en 2026 es **hybrid**: workloads predecibles on-prem o colocation, picos y servicios nuevos en cloud.
+
+## Conclusión
+
+Un datacenter empresarial es **mucho más que servidores en una sala fresca**. Es un sistema de cinco subsistemas integrados (espacio, energía, climatización, cableado, seguridad) diseñado para tolerar fallas y permitir crecimiento. Los marcos TIA-942 y Uptime Institute existen porque cuesta caro descubrir empíricamente las cosas que ya están escritas. Para una PYME, raramente conviene construir un DC propio; lo profesional es entender bien qué pedir cuando se contrata colocation o cuando se diseña una sala técnica de oficina con criterio.
+
+## Fuentes y referencias
+
+- [Wikipedia — TIA-942](https://en.wikipedia.org/wiki/TIA-942)
+- [Wikipedia — Data center](https://en.wikipedia.org/wiki/Data_center)
+- [Wikipedia — Uninterruptible power supply](https://en.wikipedia.org/wiki/Uninterruptible_power_supply)
+- [Wikipedia — Computer room air conditioning](https://en.wikipedia.org/wiki/Computer_room_air_conditioning)

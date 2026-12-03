@@ -1,0 +1,398 @@
+---
+/**
+ * SeoHead.astro
+ * Comway — SEO técnico B2B Argentina + LATAM.
+ *
+ * Genera meta tags completas, Open Graph, Twitter Cards, hreflang multi-idioma,
+ * geo-targeting (Salta), preconnects críticos y robots policies.
+ *
+ * Schema.org se delega a <StructuredData /> (componente separado).
+ */
+import { getLangFromUrl, getCountryFromPath, useTranslations, isEsOnlyPath, PY_EN_ONLY_ROUTES } from '../i18n/utils';
+import { languages } from '../i18n/ui';
+import VerifyTags from './VerifyTags.astro';
+import CloudflareAnalytics from './CloudflareAnalytics.astro';
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface AlternateLanguage {
+  lang: string;
+  href: string;
+}
+
+export interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  ogImage?: string;
+  ogImageAlt?: string;
+  ogType?: 'website' | 'article' | 'product';
+  noindex?: boolean;
+  alternateLanguages?: AlternateLanguage[];
+  publishedAt?: string;
+  modifiedAt?: string;
+  author?: string;
+  keywords?: string[];
+  productSchema?: Record<string, unknown>;
+  faqSchema?: FaqItem[];
+}
+
+const SITE = 'https://comway.com.ar';
+const SITE_NAME = 'Comway';
+const THEME_COLOR = '#334F7D';
+
+const lang = getLangFromUrl(Astro.url);
+const country = getCountryFromPath(Astro.url);
+const t = useTranslations(lang);
+
+// Geo + título suffix country-aware (PY no menciona Internet Dedicado).
+const TITLE_SUFFIX = country === 'py'
+  ? 'Comway Paraguay — Telecomunicaciones, IA e IoT'
+  : 'Comway — Telecomunicaciones, IA e IoT B2B';
+
+const GEO_REGION    = country === 'py' ? 'PY-ASU' : 'AR-A';
+const GEO_PLACENAME = country === 'py' ? 'Asunción, Paraguay' : 'Salta, Argentina';
+const GEO_POSITION  = country === 'py' ? '-25.2637;-57.5759' : '-24.7886;-65.4106';
+const GEO_ICBM      = country === 'py' ? '-25.2637, -57.5759' : '-24.7886, -65.4106';
+
+const {
+  title: rawTitle,
+  description: rawDescription,
+  canonical,
+  ogImage = '/og/default.png',
+  ogImageAlt,
+  ogType = 'website',
+  noindex = false,
+  alternateLanguages,
+  publishedAt,
+  modifiedAt,
+  author = 'Comway SRL',
+  keywords,
+  productSchema,
+  faqSchema,
+} = Astro.props;
+
+const baseTitle = rawTitle ?? t('site.title');
+const fullTitle = baseTitle.includes('Comway') || baseTitle.includes('COMWAY')
+  ? baseTitle
+  : `${baseTitle} | ${TITLE_SUFFIX}`;
+
+const rawDesc = rawDescription ?? t('site.description');
+// Trim a 160 chars (límite recomendado SERP), preservando palabras
+const description = rawDesc.length > 160
+  ? rawDesc.substring(0, 157).replace(/\s+\S*$/, '') + '...'
+  : rawDesc;
+
+const canonicalUrl = canonical
+  ? new URL(canonical, SITE).toString()
+  : new URL(Astro.url.pathname, SITE).toString();
+
+// OG image absoluta
+const ogImageUrl = ogImage.startsWith('http')
+  ? ogImage
+  : new URL(ogImage, SITE).toString();
+
+const ogImageAltText = ogImageAlt ?? `${SITE_NAME} — ${baseTitle}`;
+
+// es_AR para sitio Argentina, es_PY para sitio Paraguay
+const esLocale = country === 'py' ? 'es_PY' : 'es_AR';
+const ogLocale =
+  lang === 'es' ? esLocale :
+  lang === 'pt' ? 'pt_BR' :
+  lang === 'zh' ? 'zh_CN' : 'en_US';
+
+const ogLocaleAlternates =
+  lang === 'es' ? ['en_US', 'pt_BR', 'zh_CN'] :
+  lang === 'pt' ? [esLocale, 'en_US', 'zh_CN'] :
+  lang === 'zh' ? [esLocale, 'en_US', 'pt_BR'] :
+  [esLocale, 'pt_BR', 'zh_CN'];
+
+// Default keywords country-aware. PY: NO menciona Internet Dedicado/ISP.
+const defaultKeywords = country === 'py'
+  ? [
+      'obras telecomunicaciones nacional',
+      'consultoría IA empresas Paraguay',
+      'IoT industrial Paraguay',
+      'domótica Paraguay',
+      'redes corporativas Paraguay',
+      'Comway Paraguay',
+    ]
+  : [
+      'soluciones telecomunicaciones Argentina',
+      'consultoría IA empresas Argentina',
+      'IoT industrial Argentina',
+      'fibra óptica Salta',
+      'internet dedicado empresas Salta',
+      'obras telecomunicaciones Argentina',
+      'Comway Argentina',
+    ];
+const keywordsList = (keywords && keywords.length > 0 ? keywords : defaultKeywords).join(', ');
+
+// hreflang: si no se pasa, generamos automáticamente desde la ruta actual.
+// Maneja correctamente:
+//   - prefijo país opcional: /ar/... o /py/...
+//   - prefijo idioma opcional inmediatamente después: /ar/en/...
+//   - ES sin prefijo: /ar/contacto -> alternates en /ar/en/contact, /ar/zh/..., /ar/pt/contato
+//   - sin país: /contacto -> /en/contact, /zh/..., /pt/contato
+//
+// Para rutas que no tienen traducción explícita en otros idiomas (ej. landings
+// SEO local AR-only como /ar/internet-dedicado-salta), apuntamos x-default a la
+// versión ES y omitimos los demás (Google interpretará que la página es es-AR).
+// Cada conjunto representa una página con sus variantes por idioma.
+// Cualquiera de las variantes como key resuelve al mismo set de URLs traducidas.
+const ROUTE_SETS: Array<Partial<Record<string, string>>> = [
+  { es: '/contacto',           en: '/contact',           zh: '/contacto',          pt: '/contato' },
+  { es: '/nosotros',           en: '/about',             zh: '/about',             pt: '/sobre' },
+  { es: '/casos-de-exito',     en: '/case-studies',      zh: '/case-studies',      pt: '/casos-de-sucesso' },
+  { es: '/servicios/empresas', en: '/services/business', zh: '/services/business', pt: '/servicos/empresas' },
+  { es: '/servicios/hogar',    en: '/services/home',     zh: '/services/home',     pt: '/servicos/residencial' },
+  { es: '/servicios/telco',    en: '/services/telco',    zh: '/services/telco',    pt: '/servicos/telco' },
+  { es: '/gracias',            en: '/thanks',            zh: '/thanks',            pt: '/obrigado' },
+  // CW-152: landings Salta con versión EN (zh/pt no existen → hreflang parcial).
+  { es: '/fibra-optica-salta',          en: '/fiber-optic' },
+  { es: '/redes-empresariales-salta',   en: '/business-networks' },
+  { es: '/wifi-empresarial-salta',      en: '/enterprise-wifi' },
+  { es: '/iot-industrial-salta',        en: '/industrial-iot' },
+  { es: '/automatizacion-salta',        en: '/business-automation' },
+  { es: '/camaras-seguridad-salta',     en: '/security-cameras' },
+  { es: '/domotica-salta',              en: '/smart-building' },
+  { es: '/internet-dedicado-salta',     en: '/dedicated-internet' },
+];
+
+// CW-152-PY: landings EN-only de Paraguay (sin espejo ES en /py). Los
+// ROUTE_SETS de arriba no aplican: su espejo ES es la landing de Salta (AR)
+// y no existe bajo /py. Cluster = en + x-default→self (ver defaultAlternates).
+// El set vive en i18n/utils (también lo usa el language switcher).
+
+const ROUTE_MAP_HREF: Record<string, Partial<Record<string, string>>> = {};
+for (const set of ROUTE_SETS) {
+  for (const path of Object.values(set)) {
+    if (path) ROUTE_MAP_HREF[path] = set;
+  }
+}
+
+function defaultAlternates(): AlternateLanguage[] {
+  const segments = Astro.url.pathname.split('/').filter(Boolean);
+  let countryPrefix = '';
+  let i = 0;
+  if (segments[0] === 'ar' || segments[0] === 'py') {
+    countryPrefix = '/' + segments[0];
+    i = 1;
+  }
+  // Saltar prefijo idioma si existe
+  if (segments[i] && segments[i] in languages) {
+    i += 1;
+  }
+  const route = '/' + segments.slice(i).join('/');
+  const cleanRoute = (route === '/' || route === '') ? '/' : route.replace(/\/$/, '');
+
+  // Helper para construir URL completa
+  const build = (langCode: string, routePath: string) => {
+    // ES default sin prefijo de idioma
+    if (langCode === 'es') {
+      return `${SITE}${countryPrefix}${routePath === '/' ? (countryPrefix ? '' : '/') : routePath}`;
+    }
+    return `${SITE}${countryPrefix}/${langCode}${routePath === '/' ? '' : routePath}`;
+  };
+
+  // ES-only (landings SEO local + legales): solo emitimos es-AR + x-default apuntando a sí misma.
+  if (isEsOnlyPath(cleanRoute)) {
+    const selfHref = build('es', cleanRoute);
+    const esLocaleSelf = countryPrefix === '/py' ? 'es-PY' : 'es-AR';
+    return [
+      { lang: esLocaleSelf, href: selfHref },
+      { lang: 'x-default', href: selfHref },
+    ];
+  }
+
+  // CW-152-PY: landings EN de Paraguay. No reusamos ROUTE_MAP_HREF (su
+  // espejo ES es la landing de Salta, inexistente bajo /py):
+  //  - business-automation ↔ automatizacion-asuncion (par es-PY↔en real).
+  //  - las demás son EN-only: cluster en + x-default→self.
+  if (countryPrefix === '/py') {
+    const pyPair: Partial<Record<string, string>> = {
+      es: '/automatizacion-asuncion',
+      en: '/business-automation',
+    };
+    if (cleanRoute === pyPair.es || cleanRoute === pyPair.en) {
+      return [
+        { lang: 'es-PY',     href: build('es', pyPair.es as string) },
+        { lang: 'en',        href: build('en', pyPair.en as string) },
+        { lang: 'x-default', href: build('es', pyPair.es as string) },
+      ];
+    }
+    if (PY_EN_ONLY_ROUTES.has(cleanRoute)) {
+      const selfHref = build('en', cleanRoute);
+      return [
+        { lang: 'en',        href: selfHref },
+        { lang: 'x-default', href: selfHref },
+      ];
+    }
+  }
+
+  // Resolver paths traducidos por idioma (si la ruta tiene mapa)
+  const map = ROUTE_MAP_HREF[cleanRoute];
+  const pathFor = (lang: string): string => {
+    if (cleanRoute === '/') return '/';
+    return (map && map[lang]) ? (map[lang] as string) : cleanRoute;
+  };
+
+  // Locale ES adecuado al país (es-AR / es-PY) — no duplicamos labels.
+  const esLocale = countryPrefix === '/py' ? 'es-PY' : 'es-AR';
+
+  // CW-152: mapa parcial (solo es+en, ej. landings Salta con versión EN pero
+  // sin zh/pt): emitimos SOLO es + en + x-default→es. Referenciar idiomas que
+  // no existen rompería el hreflang (Google ignoraría el cluster).
+  if (map && !map.zh) {
+    return [
+      { lang: esLocale,    href: build('es', pathFor('es')) },
+      { lang: 'en',        href: build('en', pathFor('en')) },
+      { lang: 'x-default', href: build('es', pathFor('es')) },
+    ];
+  }
+
+  return [
+    { lang: esLocale,    href: build('es', pathFor('es')) },
+    { lang: 'en',        href: build('en', pathFor('en')) },
+    { lang: 'zh',        href: build('zh', pathFor('zh')) },
+    { lang: 'pt-BR',     href: build('pt', pathFor('pt')) },
+    { lang: 'x-default', href: build('es', pathFor('es')) },
+  ];
+}
+
+const alternates = alternateLanguages ?? defaultAlternates();
+
+const robotsContent = noindex
+  ? 'noindex, nofollow'
+  : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+
+// FAQ Schema (si se pasa)
+const faqLd = faqSchema && faqSchema.length > 0 ? {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqSchema.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: f.answer,
+    },
+  })),
+} : null;
+
+const isBlog = Astro.url.pathname.startsWith('/blog');
+---
+
+<!-- Charset & viewport -->
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="format-detection" content="telephone=no" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+<meta name="generator" content={Astro.generator} />
+
+<!-- Ownership verification tags (Google / Bing / Cloudflare) — env-driven,
+     render nothing when unset. See src/config/verification.ts. -->
+<VerifyTags />
+
+<!-- Cloudflare Web Analytics — cookie-less beacon, env-driven (OFF default).
+     See src/config/analytics.ts. -->
+<CloudflareAnalytics />
+
+<!-- Title & description -->
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<meta name="keywords" content={keywordsList} />
+<meta name="author" content={author} />
+
+<!-- Robots -->
+<meta name="robots" content={robotsContent} />
+<meta name="googlebot" content={robotsContent} />
+<meta name="bingbot" content={robotsContent} />
+
+<!-- Canonical -->
+<link rel="canonical" href={canonicalUrl} />
+
+<!-- hreflang -->
+{alternates.map((alt) => (
+  <link rel="alternate" hreflang={alt.lang} href={alt.href} />
+))}
+
+<!-- Geo targeting -->
+<meta name="geo.region" content={GEO_REGION} />
+<meta name="geo.placename" content={GEO_PLACENAME} />
+<meta name="geo.position" content={GEO_POSITION} />
+<meta name="ICBM" content={GEO_ICBM} />
+
+<!-- Theme & PWA -->
+<meta name="theme-color" content={THEME_COLOR} />
+<meta name="msapplication-TileColor" content={THEME_COLOR} />
+<meta name="application-name" content={SITE_NAME} />
+<meta name="apple-mobile-web-app-title" content={SITE_NAME} />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+
+<!-- Favicons & manifest -->
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png" />
+<link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-16.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/manifest.json" />
+<link rel="mask-icon" href="/favicon.svg" color={THEME_COLOR} />
+
+<!-- Preconnect / DNS-prefetch (recursos de terceros críticos) -->
+<link rel="dns-prefetch" href="https://www.google-analytics.com" />
+<link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+<link rel="dns-prefetch" href="https://challenges.cloudflare.com" />
+<link rel="preconnect" href="https://www.google-analytics.com" crossorigin />
+<link rel="preconnect" href="https://www.googletagmanager.com" crossorigin />
+<link rel="preconnect" href="https://challenges.cloudflare.com" crossorigin />
+
+<!-- Open Graph -->
+<meta property="og:type" content={ogType} />
+<meta property="og:site_name" content={SITE_NAME} />
+<meta property="og:title" content={baseTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:locale" content={ogLocale} />
+{ogLocaleAlternates.map((loc) => (
+  <meta property="og:locale:alternate" content={loc} />
+))}
+<meta property="og:image" content={ogImageUrl} />
+<meta property="og:image:secure_url" content={ogImageUrl} />
+<meta property="og:image:type" content={/\.(jpe?g|webp)$/i.test(ogImage) ? `image/${ogImage.toLowerCase().endsWith('.webp') ? 'webp' : 'jpeg'}` : 'image/png'} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={ogImageAltText} />
+
+{publishedAt && <meta property="article:published_time" content={publishedAt} />}
+{modifiedAt && <meta property="article:modified_time" content={modifiedAt} />}
+{author && ogType === 'article' && <meta property="article:author" content={author} />}
+
+<!-- Twitter Cards -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@comway" />
+<meta name="twitter:creator" content="@comway" />
+<meta name="twitter:title" content={baseTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImageUrl} />
+<meta name="twitter:image:alt" content={ogImageAltText} />
+
+<!-- RSS feed para blog -->
+{isBlog && (
+  <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} — Blog`} href="/blog/rss.xml" />
+)}
+
+<!-- FAQ structured data (si se proveyó) -->
+{faqLd && (
+  <script type="application/ld+json" set:html={JSON.stringify(faqLd)} />
+)}
+
+<!-- Product / SoftwareApplication structured data (si se proveyó).
+     Sin AggregateRating salvo datos reales verificables (CW-148). -->
+{productSchema && (
+  <script type="application/ld+json" set:html={JSON.stringify(productSchema)} />
+)}

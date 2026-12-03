@@ -1,0 +1,16 @@
+---
+import CountryLayout from '../../../layouts/CountryLayout.astro';
+import HomeServices from '../../../components/HomeServices.astro';
+import { useTranslations } from '../../../i18n/utils';
+
+const t = useTranslations('es');
+---
+
+<CountryLayout
+  country="py"
+  title={`${t('home.title')} — Comway Paraguay`}
+  description="Servicios para tu hogar en Paraguay: fibra óptica, Wi-Fi experto, cámaras de seguridad, domótica y energía solar. Diseño, instalación y mantenimiento con equipos propios."
+  ogImage="/og/hogar.jpg"
+>
+  <HomeServices />
+</CountryLayout>

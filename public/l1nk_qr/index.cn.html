@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Comway | 快速链接</title>
+  <meta name="robots" content="noindex,nofollow" />
+  <meta name="theme-color" content="#001025" />
+  <link rel="icon" href="/brand/logo-solo.webp" type="image/webp" />
+  <style>
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    body{
+      background:linear-gradient(135deg,#001025 0%,#001F3F 50%,#002A55 100%);
+      background-attachment:fixed;
+      color:#FFFFFF;
+      font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,"PingFang SC","Microsoft YaHei",Arial,sans-serif;
+      min-height:100vh;
+    }
+    a{color:#00FFFF;text-decoration:none;font-weight:500;transition:color .2s}
+    a:hover{color:#7DF9FF;text-decoration:underline}
+
+    header,footer{
+      padding:14px 18px;
+      background:rgba(0,8,26,.6);
+      backdrop-filter:blur(8px);
+      -webkit-backdrop-filter:blur(8px);
+    }
+    header{border-bottom:1px solid rgba(0,255,255,.18)}
+    footer{
+      border-top:1px solid rgba(0,255,255,.18);
+      text-align:center;color:rgba(255,255,255,.7);font-size:.9rem;
+    }
+    .wrap{max-width:1100px;margin:0 auto;padding:20px}
+
+    .brand{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+    .brand-left{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+    .brand-left img{height:44px;width:auto;display:block}
+    .brand-left strong{font-weight:600;color:#FFFFFF;letter-spacing:.3px}
+
+    .langs{display:flex;gap:8px}
+    .langs a img{
+      height:22px;width:auto;display:block;
+      border:1px solid rgba(0,255,255,.25);border-radius:4px;
+      padding:2px;background:rgba(255,255,255,.06);
+      transition:border-color .2s,transform .2s;
+    }
+    .langs a:hover img{border-color:#00FFFF;transform:translateY(-1px)}
+
+    h1,h2{margin:26px 0 14px;color:#FFFFFF}
+    h1{font-size:1.85rem;letter-spacing:1px;text-transform:uppercase}
+    h2{font-size:1.3rem;font-weight:600;color:#E8FBFF}
+
+    .grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+    .card{
+      background:rgba(0,16,37,.65);
+      border:1px solid rgba(0,255,255,.18);
+      border-radius:14px;
+      padding:18px;
+      text-align:center;
+      backdrop-filter:blur(6px);
+      -webkit-backdrop-filter:blur(6px);
+      transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+    }
+    .card:hover{
+      transform:translateY(-3px);
+      border-color:#00FFFF;
+      box-shadow:0 14px 36px -10px rgba(0,255,255,.35);
+    }
+    .card h3{margin:6px 0 10px;font-size:1.05rem;color:#FFFFFF;font-weight:600}
+    .meta{color:rgba(255,255,255,.7);font-size:.92rem}
+
+    .qr{
+      width:150px;height:auto;display:block;margin:14px auto 0;
+      border-radius:8px;background:#FFFFFF;padding:6px;
+      cursor:zoom-in;
+      box-shadow:0 0 0 2px rgba(0,255,255,.25);
+      transition:transform .18s ease,box-shadow .18s ease;
+    }
+    .qr:hover{transform:scale(1.05);box-shadow:0 0 0 4px #00FFFF}
+
+    .contact{
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      gap:8px;padding:18px;text-align:center;
+      font-weight:600;color:#FFFFFF;
+    }
+    .contact .muted{font-weight:400;color:rgba(255,255,255,.7)}
+    .contact a{color:#00FFFF}
+
+    .office{font-size:1rem;font-weight:600;color:#FFFFFF;margin-bottom:12px}
+    .office span{display:block;font-size:.92rem;font-weight:400;color:rgba(255,255,255,.75);margin-top:3px}
+    .office a{color:#00FFFF}
+
+    .modal{
+      position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+      background:rgba(0,5,20,.92);
+      backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+      z-index:50;
+    }
+    .modal.open{display:flex}
+    .modal img{
+      max-width:92vw;max-height:92vh;
+      background:#FFFFFF;border-radius:12px;padding:10px;
+      box-shadow:0 0 0 2px rgba(0,255,255,.4),0 20px 60px rgba(0,0,0,.5);
+    }
+    .modal .close{
+      position:absolute;top:16px;right:18px;
+      background:rgba(0,16,37,.9);color:#00FFFF;
+      border:1px solid rgba(0,255,255,.4);
+      border-radius:8px;padding:8px 14px;
+      font-weight:700;cursor:pointer;
+      transition:background .2s,border-color .2s;
+    }
+    .modal .close:hover{background:rgba(0,255,255,.15);border-color:#00FFFF}
+
+    @media (prefers-reduced-motion:reduce){
+      *,*::before,*::after{
+        transition:none !important;animation:none !important;
+      }
+    }
+  
+    /* Fondo animado dinámico (matches sitio principal) */
+    body{position:relative;overflow-x:hidden}
+    .cw-ambient{
+      position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;
+    }
+    .cw-ambient::before,
+    .cw-ambient::after{
+      content:'';position:absolute;width:60vmax;height:60vmax;border-radius:50%;
+      filter:blur(70px);opacity:.55;will-change:transform;
+    }
+    .cw-ambient::before{
+      top:-20vmax;left:-15vmax;
+      background:radial-gradient(circle, rgba(0,255,255,.35), transparent 60%);
+      animation:cwBlob1 28s ease-in-out infinite;
+    }
+    .cw-ambient::after{
+      bottom:-25vmax;right:-15vmax;
+      background:radial-gradient(circle, rgba(30,144,255,.35), transparent 60%);
+      animation:cwBlob2 32s ease-in-out infinite;
+    }
+    .cw-grid{
+      position:fixed;inset:-10%;z-index:-1;pointer-events:none;
+      background-image:
+        linear-gradient(rgba(0,255,255,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,255,0.06) 1px, transparent 1px);
+      background-size:64px 64px;
+      animation:cwGrid 45s linear infinite;
+      mask-image:radial-gradient(ellipse at center, rgba(0,0,0,.7), transparent 70%);
+      -webkit-mask-image:radial-gradient(ellipse at center, rgba(0,0,0,.7), transparent 70%);
+    }
+    @keyframes cwBlob1{
+      0%,100%{transform:translate3d(0,0,0) scale(1)}
+      50%{transform:translate3d(60px,40px,0) scale(1.08)}
+    }
+    @keyframes cwBlob2{
+      0%,100%{transform:translate3d(0,0,0) scale(1)}
+      50%{transform:translate3d(-50px,-30px,0) scale(1.12)}
+    }
+    @keyframes cwGrid{
+      from{transform:translate(0,0)}
+      to{transform:translate(64px,64px)}
+    }
+    @media (prefers-reduced-motion: reduce){
+      .cw-ambient::before,.cw-ambient::after,.cw-grid{animation:none}
+    }
+
+  </style>
+</head>
+<body>
+<div class="cw-ambient" aria-hidden="true"></div>
+<div class="cw-grid" aria-hidden="true"></div>
+
+<header>
+  <div class="wrap brand">
+    <div class="brand-left">
+      <img src="/brand/logo-blanco-slogan.webp" alt="Comway" height="44" />
+      <strong>Comway — 快速链接</strong>
+    </div>
+    <div class="langs">
+      <a href="index.html" aria-label="Español"><img loading="lazy" src="/flags/ar.svg" alt="Español"></a>
+      <a href="index.en.html" aria-label="English"><img loading="lazy" src="/flags/gb.svg" alt="English"></a>
+      <a href="index.cn.html" aria-label="中文"><img loading="lazy" src="/flags/cn.svg" alt="中文"></a>
+      <a href="index.pt.html" aria-label="Português"><img loading="lazy" src="/flags/br.svg" alt="Português"></a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <h1>COMWAY</h1>
+  <section class="grid">
+
+    <article class="card">
+      <h3>🌐 官方网站</h3>
+      <a href="https://comway.com.ar" target="_blank" rel="noopener">访问 Comway 网站</a>
+      <img loading="lazy" class="qr" src="/assets/qr-logos/qr/qr-comway.webp" alt="QR Comway 官网" data-full="/assets/qr-logos/qr/qr-comway.webp">
+    </article>
+
+    <article class="card">
+      <h3>LinkedIn（公司）</h3>
+      <a href="https://www.linkedin.com/company/comway-s-r-l" target="_blank" rel="noopener">官方 LinkedIn 页面</a>
+      <img loading="lazy" class="qr" src="/assets/qr-logos/qr/qr-linkedin-empresa.webp" alt="QR LinkedIn 公司" data-full="/assets/qr-logos/qr/qr-linkedin-empresa.webp">
+    </article>
+
+    <article class="card">
+      <h3>Instagram（公司）</h3>
+      <a href="https://www.instagram.com/comwaylatam/" target="_blank" rel="noopener">@comwaylatam</a>
+      <img loading="lazy" class="qr" src="/assets/qr-logos/qr/qr-instagram-empresa.webp" alt="QR Instagram Comway" data-full="/assets/qr-logos/qr/qr-instagram-empresa.webp">
+    </article>
+
+    <article class="card">
+      <h3>WhatsApp（公司）</h3>
+      <a href="https://wa.me/5493876050860" target="_blank" rel="noopener">+54 9 387 605-0860</a>
+      <img loading="lazy" class="qr" src="/assets/qr-logos/qr/qr-whatsapp-empresa.webp" alt="QR WhatsApp 公司" data-full="/assets/qr-logos/qr/qr-whatsapp-empresa.webp">
+    </article>
+
+    <article class="card">
+      <h3>📍 办公室</h3>
+      <div class="office">萨尔塔
+        <span><a href="https://maps.google.com/?q=Av.+de+los+Incas+04,+Salta" target="_blank" rel="noopener">Av. de los Incas 04</a></span>
+      </div>
+      <div class="office">巴拉圭
+        <span><a href="https://www.google.com/maps/search/?api=1&query=-25.2466831,-57.5499306" target="_blank" rel="noopener">Ruta Transchaco km 11.5</a></span>
+      </div>
+    </article>
+
+    <article class="card contact">
+      <div>📧 <a href="mailto:info@comway.com.ar">info@comway.com.ar</a></div>
+      <div>📞 <a href="tel:+5493876050860">+54 9 387 605-0860</a></div>
+      <div class="muted">商务与技术支持</div>
+    </article>
+
+    <article class="card">
+      <h3>📄 文档（Comway）</h3>
+      <a href="/assets/docs/Comway-Brochure.pdf" target="_blank" rel="noopener">公司简介 (PDF)</a>
+    </article>
+
+  </section>
+
+  <h2 style="margin-top:34px;">CEO — 工程师 Rafael Loré Truninger</h2>
+  <section class="grid">
+
+    <article class="card">
+      <h3>LinkedIn（Rafael）</h3>
+      <a href="https://www.linkedin.com/in/rafael-lore-comway/" target="_blank" rel="noopener">LinkedIn 个人主页</a>
+      <img loading="lazy" class="qr" src="/assets/qr-logos/qr/qr-linkedin-rafa.webp" alt="QR LinkedIn Rafael" data-full="/assets/qr-logos/qr/qr-linkedin-rafa.webp">
+    </article>
+
+    <article class="card">
+      <h3>WhatsApp（Rafael）</h3>
+      <a href="https://wa.me/5493874202022" target="_blank" rel="noopener">+54 9 387 420-2022</a>
+      <img loading="lazy" class="qr" src="/assets/qr-logos/qr/qr-whatsapp-rafa.webp" alt="QR WhatsApp Rafael" data-full="/assets/qr-logos/qr/qr-whatsapp-rafa.webp">
+    </article>
+
+    <article class="card">
+      <h3>WeChat</h3>
+      <a href="https://u.wechat.com/kCA585Ld3HnLd0dCKs2rpOI" target="_blank" rel="noopener">WeChat 账号</a>
+      <img loading="lazy" class="qr" src="/assets/qr-logos/qr/qr-wechat-rafa.webp" alt="QR WeChat Rafael" data-full="/assets/qr-logos/qr/qr-wechat-rafa.webp">
+    </article>
+
+    <article class="card">
+      <h3>📄 文档（Rafael）</h3>
+      <a href="/assets/docs/Bio-Rafael-Lore.pdf" target="_blank" rel="noopener">个人简历 (PDF)</a>
+    </article>
+
+  </section>
+</main>
+
+<footer>
+  © 2026 Comway SRL — 版权所有
+</footer>
+
+<div id="qrModal" class="modal" role="dialog" aria-modal="true" aria-label="放大 QR">
+  <button class="close" id="modalClose" type="button">关闭 ✕</button>
+  <img id="modalImg" alt="QR">
+</div>
+
+<script>
+  const modal = document.getElementById('qrModal');
+  const modalImg = document.getElementById('modalImg');
+  const closeBtn = document.getElementById('modalClose');
+  document.querySelectorAll('.qr').forEach(img => {
+    img.addEventListener('click', () => {
+      modalImg.src = img.dataset.full || img.src;
+      modal.classList.add('open');
+    });
+  });
+  const close = () => modal.classList.remove('open');
+  closeBtn.addEventListener('click', close);
+  modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+</script>
+
+</body>
+</html>

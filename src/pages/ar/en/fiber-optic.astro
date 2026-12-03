@@ -1,0 +1,200 @@
+---
+/**
+ * Landing EN (CW-152): Fiber Optic Deployment — Salta, Argentina.
+ * EN version of /ar/fibra-optica-salta (installation / builds / FTTH).
+ */
+import CountryLayout from '../../../layouts/CountryLayout.astro';
+import { COMPANIES } from '../../../i18n/companies';
+
+const company = COMPANIES.ar;
+
+const title = 'Fiber Optic Deployment Argentina · Private builds, fusion splicing, FTTH B2B | Comway';
+const description =
+  'Business fiber optic installation in Salta, Argentina: aerial and underground builds, fusion splicing, OTDR testing, B2B FTTH and civil works. Covering Salta city, Cerrillos, San Lorenzo, Grand Bourg and Vaqueros.';
+
+const keywords = [
+  'fiber optic Salta Argentina',
+  'fiber optic installation Salta',
+  'fiber build Salta',
+  'FTTH B2B Argentina',
+  'fiber splicing Salta',
+  'OTDR testing Salta',
+  'private fiber build Argentina',
+];
+
+const faqs = [
+  {
+    question: 'What is the difference between fiber installation and Dedicated Internet in Salta?',
+    answer:
+      'Fiber installation is the physical build: cable laying, splicing, closures and the drop to your premises. Dedicated Internet is the active connectivity service running over that fiber. You can hire just the build if you are a carrier or corporate client, or the full package (build + service). See also /ar/en/dedicated-internet/.',
+  },
+  {
+    question: 'Do you build private fiber spans between buildings in Salta?',
+    answer:
+      'Yes. We build private aerial spans (on owned or leased poles) and underground spans (PVC duct + handholes) between corporate buildings, university campuses and industrial plants in Salta city and the metro area. Includes engineering, municipal permits, civil works, cable, splices and certified OTDR testing.',
+  },
+  {
+    question: 'How long does it take to install fiber to a customer in Salta?',
+    answer:
+      'Between 5 and 10 business days if the premises are in an active FTTH area. If a new span is required, between 15 and 30 days depending on the route and Salta municipal permits. For underground builds longer than 500 meters, between 30 and 60 days.',
+  },
+  {
+    question: 'Do you certify splices with OTDR measurements?',
+    answer:
+      'Yes, always. We deliver a bidirectional OTDR report per span, with attenuation measured in dB/km and the exact location of every splice. It is a requirement for SLA and future troubleshooting. Our Salta field crew works with Yokogawa, Fluke and VIAVI OTDRs.',
+  },
+  {
+    question: 'Do you install intra-building fiber in Salta office buildings?',
+    answer:
+      'Yes. OM3/OM4 multimode or OS2 singlemode fiber between floors, telecom rooms and racks. Includes fiber trays, LC/SC patch cords, fusion or mechanical connectorization and duct documentation.',
+  },
+  {
+    question: 'Do you cover areas outside downtown Salta?',
+    answer:
+      'Yes. We work in Salta city, Cerrillos, San Lorenzo, Grand Bourg, Vaqueros, Villa Palacios, Tres Cerritos, Ciudad del Milagro, La Caldera and Rosario de Lerma. For towns deeper in the NOA we coordinate per project.',
+  },
+];
+---
+
+<CountryLayout
+  country="ar"
+  title={title}
+  description={description}
+  keywords={keywords}
+  faqs={faqs}
+  ogImage="/og/fibra-optica-salta.jpg"
+>
+  <section class="relative overflow-hidden">
+    <div class="absolute inset-0 -z-10" aria-hidden="true"
+         style="background: linear-gradient(135deg, #00081A 0%, #001F3F 60%, #00152B 100%);"></div>
+    <div class="absolute inset-0 -z-10 opacity-30" aria-hidden="true"
+         style="background:
+           radial-gradient(ellipse at 15% 20%, rgba(30,144,255,0.35), transparent 60%),
+           radial-gradient(ellipse at 85% 60%, rgba(0,255,255,0.25), transparent 60%);"></div>
+
+    <div class="mx-auto max-w-5xl px-4 py-24 sm:px-6 sm:py-28 lg:px-8 lg:py-32">
+      <span class="cw-chip">
+        <span class="inline-block h-1.5 w-1.5 rounded-full" style="background:#00FFFF;box-shadow:0 0 8px #00FFFF;"></span>
+        B2B · SALTA · ARGENTINA
+      </span>
+      <nav aria-label="Breadcrumb" class="mt-4 text-sm cw-muted">
+        <a href="/ar/en/">Home</a> · <a href="/ar/en/services/business">Services</a> · <span>Fiber Optic Salta</span>
+      </nav>
+      <h1 class="cw-bigh1 mt-6">Business fiber optics in Salta, Argentina — FTTH & private builds</h1>
+      <p class="mt-6 max-w-3xl text-lg leading-relaxed sm:text-xl cw-muted" style="text-wrap: pretty;">
+        Fiber optic installation in Salta: aerial and underground builds, fusion splicing, certified
+        OTDR testing, B2B FTTH and turnkey civil works. Field crew based in Salta city.
+      </p>
+      <div class="mt-10 flex flex-wrap gap-4">
+        <a href="/ar/en/contact?ref=fiber-optic" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-primary">
+          Get a fiber build quote
+          <svg class="ml-2 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+        <a href={`https://wa.me/${company.salesWhatsapp}?text=Hi%20Comway%2C%20I%20need%20fiber%20optic%20installation%20in%20Salta`} target="_blank" rel="noopener" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-secondary">
+          Direct WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-20 sm:py-24" style="background: linear-gradient(180deg, #00081A 0%, #001025 100%);">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 prose-cw">
+      <h2 class="cw-h2">Fiber optic installation in Salta with in-house crews</h2>
+      <p>
+        Comway delivers <strong>fiber optic builds in Salta</strong> from engineering design to service
+        turn-up. We have our own field crews based in Salta city, bucket trucks, Fujikura / INNO fusion
+        splicers, professional OTDRs and stock of ADSS, armored and figure-8 cable, closures, ODFs
+        and patch cords.
+      </p>
+      <p>
+        We work for wholesale carriers, large enterprises, universities and public agencies in Salta
+        that need dedicated, documented optical infrastructure. Every build ships with as-built
+        drawings, bidirectional OTDR certification and a splice warranty.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Fiber optic services in Salta</h2>
+      <ul class="cw-list">
+        <li><strong>Aerial builds</strong>: ADSS or dielectric cable on owned poles, power-company poles or leases from other carriers.</li>
+        <li><strong>Underground builds</strong>: PVC duct, inspection handholes, trenching, civil works and coordination with the Salta municipality.</li>
+        <li><strong>Fusion splicing</strong> with Fujikura 90S/70S+ machines and certified kits.</li>
+        <li><strong>Bidirectional OTDR testing</strong> with Yokogawa, Fluke and VIAVI gear. Per-span attenuation report.</li>
+        <li><strong>B2B FTTH</strong>: fiber delivery to offices, shops and industrial sites in Salta with a managed ONT.</li>
+        <li><strong>Intra-building fiber</strong>: OM3/OM4/OS2, trays, patch panels and ducting.</li>
+        <li><strong>Route engineering and permits</strong> in Salta city, Cerrillos, San Lorenzo and other towns.</li>
+        <li><strong>Closures and ODFs</strong>: installation, labeling and documentation.</li>
+      </ul>
+
+      <h2 class="cw-h2 mt-12">Fiber build coverage in Salta and surroundings</h2>
+      <ul class="cw-list">
+        <li><strong>Salta city:</strong> downtown, Grand Bourg, Tres Cerritos, San Bernardo, Limache, La Loma, Ciudad del Milagro, Villa Palacios, Bº Mitre, industrial park.</li>
+        <li><strong>Lerma Valley:</strong> Cerrillos, San Lorenzo, Vaqueros, La Caldera, Rosario de Lerma.</li>
+        <li><strong>Northern corridor:</strong> General Güemes, Campo Quijano.</li>
+      </ul>
+
+      <h2 class="cw-h2 mt-12">Real use cases</h2>
+      <h3 class="cw-h3">Salta industrial park</h3>
+      <p>
+        Underground trunk span of 2.4 km with 96 singlemode strands, closures every 400 m and drops
+        to 12 companies in the park. Turned up in 45 days with an availability SLA.
+      </p>
+      <h3 class="cw-h3">Corporate building in Grand Bourg</h3>
+      <p>
+        Vertical fiber across 8 floors plus horizontal fiber to each floor. Main telecom room with a
+        144-port ODF, redundancy through two physical routes and full documentation.
+      </p>
+      <h3 class="cw-h3">Hospital complex in Tres Cerritos</h3>
+      <p>
+        Internal span between 3 pavilions with dedicated OS2 fiber for the electronic health record,
+        imaging equipment and backup. Installed on night shifts to avoid disrupting care.
+      </p>
+
+      <h2 class="cw-h2 mt-12">How we work</h2>
+      <p>
+        1) Route survey in Salta. 2) Engineering, quoting and permit requests. 3) Civil works and
+        build with in-house crews. 4) Fusion splicing and termination. 5) Bidirectional OTDR
+        measurements per span. 6) Handover with as-built drawings and certificates.
+      </p>
+
+      <p>
+        If you also need the active service over that fiber, we run
+        <a href="/ar/en/dedicated-internet">Dedicated Internet in Salta</a> with a 99.5% SLA.
+        We combine build + service under a single contract.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Frequently asked questions</h2>
+      {faqs.map((f) => (
+        <details class="cw-faq">
+          <summary>{f.question}</summary>
+          <p>{f.answer}</p>
+        </details>
+      ))}
+
+      <div class="mt-16 rounded-2xl p-8 sm:p-10" style="background: linear-gradient(135deg, rgba(30,144,255,0.18), rgba(0,255,255,0.10)); border: 1px solid rgba(0,255,255,0.30);">
+        <h2 class="cw-h2" style="margin-top:0;">Fiber build quote in Salta</h2>
+        <p>
+          Free site visit. Engineering quote in 5-7 business days.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-4">
+          <a href="/ar/en/contact?ref=fiber-optic" class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-primary">Request a quote</a>
+          <a href={`tel:+${company.salesWhatsapp}`} class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-secondary">Call {company.salesPhone}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .cw-bigh1 { font-size: clamp(2.25rem, 5vw, 4rem); font-weight: 800; line-height: 1.06; letter-spacing: -0.025em; text-wrap: balance; background: linear-gradient(135deg, #FFFFFF 0%, #00FFFF 60%, #1E90FF 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .cw-h2 { font-size: clamp(1.6rem, 3vw, 2.25rem); font-weight: 800; letter-spacing: -0.02em; margin-top: 2.5rem; margin-bottom: 1rem; }
+    .cw-h3 { font-size: 1.25rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.5rem; color: var(--color-accent-cyan, #00FFFF); }
+    .prose-cw p { line-height: 1.75; margin: 0.75rem 0; color: rgba(230, 240, 255, 0.85); text-wrap: pretty; }
+    .prose-cw strong { color: #FFFFFF; }
+    .prose-cw a { color: #00FFFF; text-decoration: underline; }
+    .cw-list { margin: 1rem 0; padding-left: 1.25rem; line-height: 1.85; color: rgba(230,240,255,0.85); }
+    .cw-list li { margin: 0.4rem 0; list-style: disc; }
+    .cw-faq { margin: 0.75rem 0; padding: 1rem 1.25rem; border-radius: 12px; border: 1px solid rgba(0,255,255,0.18); background: linear-gradient(135deg, rgba(0,42,85,0.45), rgba(0,21,43,0.45)); }
+    .cw-faq summary { cursor: pointer; font-weight: 600; color: #FFFFFF; list-style: none; }
+    .cw-faq summary::-webkit-details-marker { display: none; }
+    .cw-faq[open] summary { color: var(--color-accent-cyan, #00FFFF); }
+    .cw-faq p { margin-top: 0.75rem; line-height: 1.7; color: rgba(230,240,255,0.82); }
+  </style>
+</CountryLayout>

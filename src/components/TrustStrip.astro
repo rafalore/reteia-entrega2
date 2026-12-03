@@ -1,0 +1,117 @@
+---
+/**
+ * TrustStrip.astro
+ *
+ * Banda de confianza renderizada antes del footer principal.
+ * Muestra credenciales reales (no inventadas):
+ *   AR: ENACOM 52-E/2017, CUIT, +13 años, marcas integradas, 24/7 (sin ISO).
+ *   PY: RUC + Patente 0138484, +13 años, marcas integradas, 24/7 (sin ENACOM).
+ *
+ * Importar en CountryLayout entre <main> y <CountryFooter>.
+ */
+import { COMPANIES, getCountryFromUrl, yearsInBusiness } from '../i18n/companies';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+
+const country = getCountryFromUrl(Astro.url);
+const company = country ? COMPANIES[country] : null;
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const YEARS = yearsInBusiness();
+
+interface TrustItem { icon: string; label: string; }
+
+function items(): TrustItem[] {
+  if (!company) return [];
+  const out: TrustItem[] = [];
+  if (country === 'ar') {
+    out.push({ icon: 'shield', label: t('trust.enacom') });
+  } else if (country === 'py') {
+    out.push({ icon: 'shield', label: t('trust.ruc') });
+  }
+  out.push({ icon: 'doc', label: `${company.taxId.type} ${company.taxId.number}` });
+  out.push({ icon: 'star', label: t('trust.experience').replace('{years}', String(YEARS)) });
+  out.push({ icon: 'grid', label: t('trust.brands') });
+  out.push({ icon: 'support', label: t('trust.support') });
+  return out;
+}
+
+const list = items();
+---
+
+{company && (
+  <section class="cw-trust" aria-label="Credenciales y confianza">
+    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <ul class="cw-trust-list">
+        {list.map((it) => (
+          <li class="cw-trust-item">
+            <span class="cw-trust-icon" aria-hidden="true">
+              {it.icon === 'shield' && (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6l8-4z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/></svg>
+              )}
+              {it.icon === 'doc' && (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9l-6-6z"/><path stroke-linecap="round" stroke-linejoin="round" d="M14 3v6h6M9 13h6M9 17h4"/></svg>
+              )}
+              {it.icon === 'star' && (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2l3 7 7 .8-5.4 4.7 1.6 7-6.2-3.7L5.8 21.5l1.6-7L2 9.8 9 9z"/></svg>
+              )}
+              {it.icon === 'grid' && (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+              )}
+              {it.icon === 'support' && (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 10-18 0v3a3 3 0 003 3h1v-7H5a7 7 0 0114 0h-2v7h1a3 3 0 003-3v-3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M16 19a4 4 0 01-4 3"/></svg>
+              )}
+            </span>
+            <span class="cw-trust-label">{it.label}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+
+<style>
+  .cw-trust {
+    background: #00081A;
+    border-top: 1px solid rgba(0, 255, 255, 0.10);
+    border-bottom: 1px solid rgba(0, 255, 255, 0.10);
+  }
+  .cw-trust-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1rem;
+  }
+  @media (min-width: 640px) {
+    .cw-trust-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1024px) {
+    .cw-trust-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem 1.5rem;
+    }
+  }
+  .cw-trust-item {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+    line-height: 1.3;
+  }
+  .cw-trust-icon {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    color: var(--color-accent-cyan);
+    filter: drop-shadow(0 0 6px rgba(0, 255, 255, 0.45));
+  }
+  .cw-trust-icon svg { width: 100%; height: 100%; }
+  .cw-trust-label {
+    font-weight: 500;
+    letter-spacing: 0.01em;
+  }
+</style>

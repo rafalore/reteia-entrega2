@@ -1,0 +1,16 @@
+---
+import CountryLayout from '../../../layouts/CountryLayout.astro';
+import HomeServices from '../../../components/HomeServices.astro';
+import { useTranslations } from '../../../i18n/utils';
+
+const t = useTranslations('es');
+---
+
+<CountryLayout
+  country="ar"
+  title={`${t('home.title')} — Comway Argentina`}
+  description="Servicios para tu hogar en Salta: fibra óptica, Wi-Fi experto, cámaras de seguridad, domótica y energía solar. Diseñamos, instalamos y mantenemos con equipos propios."
+  ogImage="/og/hogar.jpg"
+>
+  <HomeServices />
+</CountryLayout>

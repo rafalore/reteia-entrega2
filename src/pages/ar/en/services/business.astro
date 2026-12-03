@@ -1,0 +1,11 @@
+---
+import CountryLayout from '../../../../layouts/CountryLayout.astro';
+import BusinessServices from '../../../../components/BusinessServices.astro';
+import BrandsMarquee from '../../../../components/BrandsMarquee.astro';
+import { useTranslations } from '../../../../i18n/utils';
+const t = useTranslations('en');
+---
+<CountryLayout country="ar" title={t('biz.title') + ' — Comway SRL'} description={t('biz.lead')}>
+  <BusinessServices />
+  <BrandsMarquee />
+</CountryLayout>

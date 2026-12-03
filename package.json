@@ -1,0 +1,33 @@
+{
+  "name": "comway-dev",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^5.0.4",
+    "astro": "^6.2.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.9",
+    "@astrojs/sitemap": "^3.7.2",
+    "@fontsource-variable/inter": "^5.2.8",
+    "@fontsource-variable/montserrat": "^5.2.8",
+    "@playwright/test": "^1.62.1",
+    "@tailwindcss/vite": "^4.2.4",
+    "axe-core": "^4.12.1",
+    "html-validate": "^11.6.2",
+    "jsdom": "^30.0.1",
+    "playwright": "^1.62.1",
+    "simple-icons": "^16.28.0",
+    "tailwindcss": "^4.2.4",
+    "typescript": "^6.0.3"
+  }
+}

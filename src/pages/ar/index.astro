@@ -1,0 +1,55 @@
+---
+/**
+ * Home Argentina — Comway SRL.
+ *
+ * Estructura v2 (rediseño 2026 según feedback cliente):
+ *  1. Header (sticky)
+ *  2. Hero genérico (sin Internet Dedicado en CTA primario)
+ *  3. Soluciones Integrales — 4 pilares (incluye Internet Dedicado en AR)
+ *  4. Sobre Comway — speech corporativo + 4 KPIs + 3 diferenciadores
+ *  5. Lo que Hacemos — sub-cards por servicio (sin IA, va aparte)
+ *  6. Innovación / IA — sticky scroll storytelling + code mockup
+ *  7. Empresas con las que trabajamos — carrusel infinito
+ *  8. Marcas que integramos — carrusel infinito
+ *  9. Casos de uso (placeholder) — métricas reales de tipos de proyecto
+ * 10. CTA final — Contacto
+ * 11. Footer (vía CountryLayout)
+ */
+import CountryLayout from '../../layouts/CountryLayout.astro';
+import HeroV2 from '../../components/HeroV2.astro';
+import PillarsV2 from '../../components/PillarsV2.astro';
+import AboutHomeSection from '../../components/AboutHomeSection.astro';
+import InnovationV2 from '../../components/InnovationV2.astro';
+import ProductsSection from '../../components/ProductsSection.astro';
+import PartnersMarquee from '../../components/PartnersMarquee.astro';
+import BrandsMarquee from '../../components/BrandsMarquee.astro';
+import CasesSection from '../../components/CasesSection.astro';
+import FinalCTA from '../../components/FinalCTA.astro';
+
+const keywords = [
+  'soluciones telecomunicaciones Argentina',
+  'consultoría IA empresas Argentina',
+  'IoT industrial Argentina',
+  'fibra óptica Salta',
+  'internet dedicado empresas Salta',
+  'obras telecomunicaciones Argentina',
+  'Comway Argentina',
+];
+---
+
+<CountryLayout
+  country="ar"
+  title="Comway Argentina — Telecomunicaciones, IA e IoT para empresas"
+  description="Comway SRL: soluciones integrales en telecomunicaciones, IA aplicada e IoT para empresas, industrias y gobiernos. Internet dedicado, fibra óptica, obras telco y agentes de IA."
+  keywords={keywords}
+>
+  <HeroV2 />
+  <PillarsV2 />
+  <AboutHomeSection />
+  <InnovationV2 />
+  <ProductsSection />
+  <PartnersMarquee />
+  <BrandsMarquee />
+  <CasesSection />
+  <FinalCTA />
+</CountryLayout>

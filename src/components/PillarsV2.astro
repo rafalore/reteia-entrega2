@@ -1,0 +1,213 @@
+---
+/**
+ * PillarsV2 — Grilla única de "Servicios" del HOME (merge de las antiguas
+ * secciones "Soluciones Integrales" + "Lo que Hacemos", que duplicaban
+ * Internet/Fibra/IoT y no mostraban Cámaras ni Redes).
+ *
+ * AR: 6 servicios (Internet, Fibra, Redes/WiFi, Cámaras, IoT, IA).
+ * PY: 5 servicios (sin Internet — Comway Paraguay SA no vende internet,
+ * no tiene licencia ISP).
+ *
+ * Cada card es un <a> a su landing interna (anchor text con keywords para
+ * SEO). Landings ES solo en AR; EN en AR y PY; zh/pt (y PY-es) caen en la
+ * página de servicios para empresas, que sí existe en su idioma.
+ */
+import { getLangFromUrl, getCountryFromPath, useTranslations, useCountryTranslatedPath } from '../i18n/utils';
+import AnimatedBackground from './AnimatedBackground.astro';
+
+const lang = getLangFromUrl(Astro.url);
+const country = getCountryFromPath(Astro.url);
+const t = useTranslations(lang);
+const tp = useCountryTranslatedPath(country, lang);
+
+// Telco cross-link (vertical separada para empresas de telecomunicaciones B2B).
+const telcoPath = lang === 'en' ? tp('/services/telco')
+  : lang === 'pt' ? tp('/servicos/telco')
+  : lang === 'zh' ? tp('/services/telco')
+  : tp('/servicios/telco');
+
+const TELCO_BANNER = {
+  es: { eyebrow: 'Línea B2B', title: 'Servicios a empresas Telco', sub: 'Operadores · ISPs · Integradores · Gobierno', cta: 'Ver catálogo telco' },
+  en: { eyebrow: 'B2B line',  title: 'Services for Telco companies', sub: 'Operators · ISPs · Integrators · Government', cta: 'See telco catalog' },
+  pt: { eyebrow: 'Linha B2B', title: 'Serviços a empresas Telco',     sub: 'Operadoras · ISPs · Integradores · Governo', cta: 'Ver catálogo telco' },
+  zh: { eyebrow: 'B2B 业务线', title: '面向电信企业的服务',             sub: '运营商 · ISP · 集成商 · 政府',                cta: '查看电信目录' },
+} as const;
+const tb = TELCO_BANNER[lang as keyof typeof TELCO_BANNER] ?? TELCO_BANNER.es;
+
+// CTA "Ver servicio" por idioma (mismo patrón que TELCO_BANNER).
+const SVC_CTA = {
+  es: 'Ver servicio',
+  en: 'View service',
+  pt: 'Ver serviço',
+  zh: '查看服务',
+} as const;
+const svcCta = SVC_CTA[lang as keyof typeof SVC_CTA] ?? SVC_CTA.es;
+
+type SvcKey = 'internet' | 'fibra' | 'redes' | 'camaras' | 'iot' | 'ia';
+
+const ES_PATH: Record<SvcKey, string> = {
+  internet: '/internet-dedicado-salta',
+  fibra: '/fibra-optica-salta',
+  redes: '/wifi-empresarial-salta',
+  camaras: '/camaras-seguridad-salta',
+  iot: '/iot-industrial-salta',
+  ia: '/ia',
+};
+const EN_PATH: Record<SvcKey, string> = {
+  internet: '/dedicated-internet',
+  fibra: '/fiber-optic',
+  redes: '/enterprise-wifi',
+  camaras: '/security-cameras',
+  iot: '/industrial-iot',
+  ia: '/ia',
+};
+
+// Resolución de link por país/idioma. Fallback universal (zh/pt, PY-es, y
+// cualquier landing sin versión en ese idioma): página de servicios para
+// empresas en el idioma correspondiente (la ruta sí varía por idioma).
+function fallbackBiz(): string {
+  if (lang === 'pt') return tp('/servicos/empresas');
+  if (lang === 'es') return tp('/servicios/empresas');
+  return tp('/services/business');
+}
+function svcPath(key: SvcKey): string {
+  // /ia es ES-only (y solo en AR): fuera de ahí cae al fallback.
+  if (key === 'ia') return lang === 'es' && country !== 'py' ? tp('/ia') : fallbackBiz();
+  if (lang === 'es') return country === 'py' ? fallbackBiz() : tp(ES_PATH[key]);
+  if (lang === 'en') return tp(EN_PATH[key]);
+  return fallbackBiz();
+}
+
+const allServices: { key: SvcKey; image: string; svg: string }[] = [
+  { key: 'internet', image: '/img/internet-dedicado.webp', svg: 'M4 12c4-6 12-6 16 0M7 15c2.5-3.5 7.5-3.5 10 0M10 18c1.2-1.5 2.8-1.5 4 0M12 21h.01' },
+  { key: 'fibra',    image: '/img/fibra-optica-exterior.webp', svg: 'M12 3v18M5 7l7-4 7 4M3 21h18M8 12h8M6 17h12' },
+  { key: 'redes',    image: '/img/redes-wifi.webp', svg: 'M5 12a7 7 0 0 1 14 0M2 12a10 10 0 0 1 20 0M8 16a4 4 0 0 1 8 0M12 20h.01' },
+  { key: 'camaras',  image: '/img/seguridad-electronica.webp', svg: 'M12 2L4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6l-8-4zM9 12l2 2 4-4' },
+  { key: 'iot',      image: '/img/iot-industrial.webp', svg: 'M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V10zM9 22V12h6v10M12 7v.01' },
+  { key: 'ia',       image: '/img/inteligencia-artificial.webp', svg: 'M9 3a3 3 0 0 0-3 3v1a3 3 0 0 0-3 3v1a3 3 0 0 0 3 3v1a3 3 0 0 0 3 3 3 3 0 0 0 3-3v-1a3 3 0 0 0 0-6V6a3 3 0 0 0-3-3zm6 0a3 3 0 1 1 3 3v1a3 3 0 0 1 3 3v1a3 3 0 0 1-3 3v1a3 3 0 0 1-3 3 3 3 0 0 1-3-3' },
+];
+
+// PY no incluye 'internet' (sin licencia ISP).
+const services = country === 'py'
+  ? allServices.filter((s) => s.key !== 'internet')
+  : allServices;
+
+const gridCols = services.length === 6 ? 'lg:grid-cols-3' : 'sm:grid-cols-2 lg:grid-cols-3';
+---
+<section id="soluciones-integrales" class="relative overflow-hidden py-26 sm:py-32">
+  <AnimatedBackground variant="section" tint="cyan" orbs />
+  <div class="cw-orb cw-orb-cyan cw-orb-1" aria-hidden="true"></div>
+
+  <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl cw-reveal">
+      <span class="cw-chip">{t('redesign.svc.heading')}</span>
+      <h2 class="cw-h2-section mt-4">{t('redesign.svc.heading')}</h2>
+      <p class="mt-5 text-lg leading-relaxed cw-muted" style="text-wrap: pretty;">{t('redesign.svc.intro')}</p>
+    </div>
+
+    <div class={`mt-16 grid grid-cols-1 gap-6 sm:grid-cols-2 ${gridCols}`}>
+      {services.map((s, i) => (
+        <a
+          href={svcPath(s.key)}
+          class="cw-svc cw-card-premium cw-gradient-border cw-reveal cw-spotlight group flex h-full flex-col overflow-hidden p-0 sm:p-0"
+          data-spotlight
+          data-tilt
+          style={`--reveal-delay: ${i * 90}ms;`}
+        >
+          <div class="relative h-44 w-full flex-none overflow-hidden sm:h-52">
+            <img src={s.image} alt={t(`redesign.svc.${s.key}.title` as any)} class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" decoding="async" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#00152b]/80 via-transparent to-transparent"></div>
+          </div>
+          <div class="flex flex-1 flex-col p-6 sm:p-7">
+            <div class="cw-icon-glow relative">
+              <svg class="h-12 w-12 lg:cw-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d={s.svg} />
+              </svg>
+            </div>
+            <h3 class="cw-h3-card mt-5">{t(`redesign.svc.${s.key}.title` as any)}</h3>
+            <p class="mt-3 flex-1 text-sm leading-relaxed cw-muted sm:text-base">{t(`redesign.svc.${s.key}.desc` as any)}</p>
+            <span class="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold" style="color: var(--color-accent-cyan);">
+              <span class="cw-svc-more">{svcCta}</span>
+              <svg class="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7" />
+              </svg>
+            </span>
+          </div>
+        </a>
+      ))}
+    </div>
+
+    {/* Cross-link a /servicios/telco — línea B2B mayorista para empresas del sector telco */}
+    <a
+      href={telcoPath}
+      class="cw-telco-banner cw-card-premium cw-gradient-border cw-reveal cw-spotlight mt-8 flex flex-col gap-5 rounded-2xl px-6 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-8"
+      data-spotlight
+      style="--reveal-delay: 400ms;"
+    >
+      <div class="flex items-center gap-5">
+        <div class="cw-icon-glow relative flex-none">
+          <svg class="h-11 w-11 lg:cw-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12a7 7 0 0 1 14 0M2 12a10 10 0 0 1 20 0M8 16a4 4 0 0 1 8 0M12 20h.01" />
+          </svg>
+        </div>
+        <div>
+          <span class="cw-chip" style="font-size:0.65rem;">{tb.eyebrow}</span>
+          <h3 class="cw-h3-card mt-1 leading-snug">{tb.title}</h3>
+          <p class="mt-1 text-sm cw-muted">{tb.sub}</p>
+        </div>
+      </div>
+      <span
+        class="inline-flex flex-none items-center gap-1.5 self-start rounded-md px-4 py-2.5 text-sm font-semibold sm:self-auto"
+        style="background: rgba(0,255,255,0.10); border: 1px solid rgba(0,255,255,0.35); color: var(--color-accent-cyan);"
+      >
+        {tb.cta}
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7" />
+        </svg>
+      </span>
+    </a>
+  </div>
+</section>
+
+<style>
+  .cw-svc {
+    transform-style: preserve-3d;
+    text-decoration: none;
+    color: inherit;
+  }
+  .cw-telco-banner {
+    background: linear-gradient(135deg, rgba(0,42,85,0.55), rgba(0,21,43,0.55));
+    text-decoration: none;
+    color: inherit;
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const init = () => {
+      // Spotlight cursor effect
+      document.querySelectorAll('[data-spotlight]').forEach((el) => {
+        el.addEventListener('mousemove', (e) => {
+          const r = el.getBoundingClientRect();
+          el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+          el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+        });
+      });
+      // 3D tilt
+      document.querySelectorAll('[data-tilt]').forEach((el) => {
+        const max = 6;
+        el.addEventListener('mousemove', (e) => {
+          const r = el.getBoundingClientRect();
+          const cx = r.left + r.width / 2;
+          const cy = r.top + r.height / 2;
+          const rx = ((e.clientY - cy) / (r.height / 2)) * -max;
+          const ry = ((e.clientX - cx) / (r.width / 2)) * max;
+          el.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-3px)`;
+        });
+        el.addEventListener('mouseleave', () => { el.style.transform = ''; });
+      });
+    };
+    init();
+    document.addEventListener('astro:page-load', init);
+  })();
+</script>

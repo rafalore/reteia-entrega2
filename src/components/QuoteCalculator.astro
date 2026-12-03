@@ -1,0 +1,582 @@
+---
+/**
+ * QuoteCalculator.astro
+ *
+ * Calculadora interactiva "¿Cuánto cuesta tu solución?".
+ * 3 modos: Internet Empresarial, Hogar Smart, Telco / Operador.
+ *
+ * El cliente NO quiere mostrar precios fijos. La calculadora produce un
+ * RANGO orientativo (USD min – USD max) sumando puntos por configuración
+ * y mapeándolos a una banda. Después invita a cotizar exacto en WhatsApp
+ * con un texto pre-poblado que resume la configuración elegida.
+ *
+ * UI: dark cyber-tech, paleta cyan. Sliders y selects estilizados con CSS
+ * vanilla. Sin libs externas. JS vanilla con event listeners por tab.
+ *
+ * Props:
+ *  - showBusiness?: boolean (default true) — PY oculta este tab.
+ */
+import { getLangFromUrl, getCountryFromPath, useTranslations, useCountryTranslatedPath } from '../i18n/utils';
+import { COMPANIES } from '../i18n/companies';
+
+interface Props {
+  showBusiness?: boolean;
+}
+
+const { showBusiness = true } = Astro.props;
+
+const lang = getLangFromUrl(Astro.url);
+const country = getCountryFromPath(Astro.url);
+const t = useTranslations(lang);
+const tp = useCountryTranslatedPath(country, lang);
+
+const company = country ? COMPANIES[country] : COMPANIES.ar;
+const waNumber = company.salesWhatsapp;
+
+const contactPath = lang === 'en' ? tp('/contact')
+  : lang === 'pt' ? tp('/contato')
+  : tp('/contacto');
+
+// Tabs disponibles según país
+const tabs: Array<{ id: 'business' | 'home' | 'telco'; label: string }> = [];
+if (showBusiness) tabs.push({ id: 'business', label: t('calc.tab.business') });
+tabs.push({ id: 'home', label: t('calc.tab.home') });
+tabs.push({ id: 'telco', label: t('calc.tab.telco') });
+
+const defaultTab = tabs[0].id;
+---
+
+<section id="cotizar" class="cw-calc relative py-20 sm:py-28">
+  <div class="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <div class="text-center">
+      <span class="cw-chip cw-reveal" style="--reveal-delay: 0ms;">{t('calc.chip')}</span>
+      <h2 class="cw-reveal mt-4 text-3xl font-bold sm:text-4xl lg:text-5xl" style="--reveal-delay: 80ms; color: var(--color-text-primary);">
+        {t('calc.heading')}
+      </h2>
+      <p class="cw-reveal mx-auto mt-4 max-w-2xl text-base leading-relaxed sm:text-lg cw-muted" style="--reveal-delay: 160ms;">
+        {t('calc.intro')}
+      </p>
+    </div>
+
+    <div class="cw-reveal mt-10 cw-calc-card" style="--reveal-delay: 240ms;" data-calc-root>
+      {/* Tabs */}
+      <div class="cw-calc-tabs" role="tablist" aria-label={t('calc.heading')}>
+        {tabs.map((tab, idx) => (
+          <button
+            type="button"
+            role="tab"
+            class="cw-calc-tab"
+            data-tab={tab.id}
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            aria-controls={`cw-panel-${tab.id}`}
+            id={`cw-tab-${tab.id}`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Panel: Business */}
+      {showBusiness && (
+        <div role="tabpanel" id="cw-panel-business" aria-labelledby="cw-tab-business" data-panel="business" class={defaultTab === 'business' ? 'cw-calc-panel is-active' : 'cw-calc-panel'}>
+          <div class="cw-calc-grid">
+            <div class="cw-field">
+              <label for="cw-bw">
+                <span>{t('calc.business.bandwidth')}</span>
+                <span class="cw-field-value" data-out="bw-label">100 {t('calc.business.bandwidth.unit')}</span>
+              </label>
+              <input id="cw-bw" type="range" min="0" max="3" step="1" value="1" data-input="bw" aria-valuemin="50" aria-valuemax="500" />
+              <div class="cw-ticks"><span>50</span><span>100</span><span>300</span><span>500</span></div>
+            </div>
+
+            <div class="cw-field">
+              <label for="cw-redundancy">
+                <span>{t('calc.business.redundancy')}</span>
+              </label>
+              <select id="cw-redundancy" data-input="redundancy">
+                <option value="0">{t('calc.business.redundancy.no')}</option>
+                <option value="1">{t('calc.business.redundancy.yes')}</option>
+              </select>
+            </div>
+
+            <div class="cw-field">
+              <label for="cw-ips">
+                <span>{t('calc.business.ips')}</span>
+                <span class="cw-field-value" data-out="ips-label">1 {t('calc.business.ips.unit')}</span>
+              </label>
+              <input id="cw-ips" type="range" min="0" max="2" step="1" value="0" data-input="ips" />
+              <div class="cw-ticks"><span>1</span><span>4</span><span>8</span></div>
+            </div>
+
+            <div class="cw-field">
+              <label for="cw-sla">
+                <span>{t('calc.business.sla')}</span>
+              </label>
+              <select id="cw-sla" data-input="sla">
+                <option value="0">{t('calc.business.sla.standard')}</option>
+                <option value="1">{t('calc.business.sla.premium')}</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Panel: Home */}
+      <div role="tabpanel" id="cw-panel-home" aria-labelledby="cw-tab-home" data-panel="home" class={defaultTab === 'home' ? 'cw-calc-panel is-active' : 'cw-calc-panel'}>
+        <div class="cw-calc-grid">
+          <div class="cw-field">
+            <label for="cw-area">
+              <span>{t('calc.home.area')}</span>
+            </label>
+            <select id="cw-area" data-input="area">
+              <option value="0">{t('calc.home.area.s')}</option>
+              <option value="1">{t('calc.home.area.m')}</option>
+              <option value="2">{t('calc.home.area.l')}</option>
+              <option value="3">{t('calc.home.area.xl')}</option>
+            </select>
+          </div>
+
+          <div class="cw-field">
+            <label for="cw-cctv">
+              <span>{t('calc.home.cctv')}</span>
+            </label>
+            <select id="cw-cctv" data-input="cctv">
+              <option value="0">{t('calc.home.cctv.none')}</option>
+              <option value="1">{t('calc.home.cctv.4')}</option>
+              <option value="2">{t('calc.home.cctv.8')}</option>
+              <option value="3">{t('calc.home.cctv.12')}</option>
+            </select>
+          </div>
+
+          <div class="cw-field cw-field-full">
+            <label for="cw-domotic">
+              <span>{t('calc.home.domotic')}</span>
+            </label>
+            <select id="cw-domotic" data-input="domotic">
+              <option value="0">{t('calc.home.domotic.none')}</option>
+              <option value="1">{t('calc.home.domotic.lights')}</option>
+              <option value="2">{t('calc.home.domotic.climate')}</option>
+              <option value="3">{t('calc.home.domotic.scenes')}</option>
+              <option value="4">{t('calc.home.domotic.control4')}</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {/* Panel: Telco */}
+      <div role="tabpanel" id="cw-panel-telco" aria-labelledby="cw-tab-telco" data-panel="telco" class={defaultTab === 'telco' ? 'cw-calc-panel is-active' : 'cw-calc-panel'}>
+        <div class="cw-calc-grid">
+          <div class="cw-field">
+            <label for="cw-type">
+              <span>{t('calc.telco.type')}</span>
+            </label>
+            <select id="cw-type" data-input="type">
+              <option value="0">{t('calc.telco.type.ftth')}</option>
+              <option value="1">{t('calc.telco.type.radio')}</option>
+              <option value="2">{t('calc.telco.type.microwave')}</option>
+            </select>
+          </div>
+
+          <div class="cw-field">
+            <label for="cw-len">
+              <span>{t('calc.telco.length')}</span>
+              <span class="cw-field-value" data-out="len-label">5 {t('calc.telco.length.unit')}</span>
+            </label>
+            <input id="cw-len" type="range" min="0" max="3" step="1" value="1" data-input="len" />
+            <div class="cw-ticks"><span>1</span><span>5</span><span>10</span><span>20+</span></div>
+          </div>
+
+          <div class="cw-field cw-field-full">
+            <label for="cw-nodes">
+              <span>{t('calc.telco.nodes')}</span>
+              <span class="cw-field-value" data-out="nodes-label">2 {t('calc.telco.nodes.unit')}</span>
+            </label>
+            <input id="cw-nodes" type="range" min="0" max="3" step="1" value="1" data-input="nodes" />
+            <div class="cw-ticks"><span>1</span><span>2</span><span>4</span><span>8</span></div>
+          </div>
+        </div>
+      </div>
+
+      {/* Resultado — sin precio: el cliente prefiere cotización personalizada */}
+      <div class="cw-calc-result" aria-live="polite">
+        <div class="cw-calc-range-wrap">
+          <span class="cw-calc-range-label">{t('calc.range.label')}</span>
+          <div class="cw-calc-range">{t('calc.range.consult')}</div>
+        </div>
+        <p class="cw-calc-disclaimer cw-muted">{t('calc.range.disclaimer')}</p>
+        <div class="cw-calc-actions">
+          <a
+            data-out="wa-link"
+            href={`https://wa.me/${waNumber}`}
+            target="_blank"
+            rel="noopener"
+            class="cw-cta-primary inline-flex items-center justify-center gap-2 rounded-md px-6 py-3 text-base"
+            aria-label={t('calc.cta.whatsapp')}
+          >
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.05 4.91A10 10 0 0 0 4.6 18.96L3 22l3.16-1.55A10 10 0 1 0 19.05 4.9zM12 20.13a8.16 8.16 0 0 1-4.16-1.14l-.3-.18-2.49 1.22.83-2.42-.2-.31A8.13 8.13 0 1 1 20.13 12 8.13 8.13 0 0 1 12 20.13zm4.46-6.1c-.24-.13-1.45-.72-1.68-.8s-.39-.12-.55.13-.63.79-.78.96-.28.18-.52.06a6.7 6.7 0 0 1-3.34-2.92c-.25-.43.25-.4.72-1.34a.45.45 0 0 0-.02-.43c-.06-.13-.55-1.33-.75-1.82s-.4-.41-.55-.42h-.47a.9.9 0 0 0-.66.31 2.76 2.76 0 0 0-.86 2.05c0 1.21.88 2.39 1 2.55s1.74 2.66 4.22 3.73c1.57.68 2.18.74 2.96.62.48-.07 1.45-.59 1.66-1.16s.21-1.07.15-1.17-.22-.16-.46-.28z"/></svg>
+            {t('calc.cta.whatsapp')}
+          </a>
+          <a
+            href={contactPath}
+            class="cw-cta-secondary inline-flex items-center justify-center rounded-md px-6 py-3 text-base"
+          >
+            {t('calc.cta.contact')}
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cw-calc {
+    background: linear-gradient(180deg, transparent 0%, rgba(0, 21, 43, 0.4) 50%, transparent 100%);
+  }
+
+  .cw-calc-card {
+    position: relative;
+    border-radius: 18px;
+    background: rgba(0, 31, 63, 0.55);
+    border: 1px solid var(--color-card-border);
+    backdrop-filter: blur(8px);
+    padding: 1.5rem;
+    box-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(0, 255, 255, 0.04);
+  }
+  @media (min-width: 768px) { .cw-calc-card { padding: 2.25rem; } }
+
+  .cw-calc-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    border-bottom: 1px solid rgba(0, 255, 255, 0.18);
+    padding-bottom: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+  .cw-calc-tab {
+    appearance: none;
+    background: transparent;
+    color: var(--color-text-muted);
+    border: 1px solid transparent;
+    padding: 0.55rem 1rem;
+    border-radius: 9999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.2s, background 0.2s, border-color 0.2s;
+  }
+  .cw-calc-tab:hover { color: var(--color-accent-cyan); }
+  .cw-calc-tab[aria-selected="true"] {
+    background: var(--color-accent-cyan-soft);
+    border-color: rgba(0, 255, 255, 0.4);
+    color: var(--color-accent-cyan);
+  }
+
+  .cw-calc-panel { display: none; }
+  .cw-calc-panel.is-active { display: block; }
+
+  .cw-calc-grid {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 768px) {
+    .cw-calc-grid { grid-template-columns: 1fr 1fr; gap: 1.75rem 2rem; }
+  }
+  .cw-field-full { grid-column: 1 / -1; }
+
+  .cw-field label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    letter-spacing: 0.01em;
+  }
+  .cw-field-value {
+    color: var(--color-accent-cyan);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.9rem;
+  }
+
+  /* Range slider — styled */
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    background: linear-gradient(90deg, rgba(0, 255, 255, 0.6) var(--cw-fill, 33%), rgba(0, 255, 255, 0.12) var(--cw-fill, 33%));
+    border-radius: 3px;
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    background: linear-gradient(135deg, #1E90FF, #00FFFF);
+    border: 2px solid #001F3F;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(0, 255, 255, 0.6);
+    transition: transform 0.15s;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+  input[type="range"]::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    background: linear-gradient(135deg, #1E90FF, #00FFFF);
+    border: 2px solid #001F3F;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(0, 255, 255, 0.6);
+  }
+
+  .cw-ticks {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.4rem;
+    font-size: 0.7rem;
+    color: var(--color-text-dim);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Select */
+  .cw-field select {
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+    background: rgba(0, 21, 43, 0.7);
+    border: 1px solid rgba(0, 255, 255, 0.25);
+    color: var(--color-text-primary);
+    padding: 0.65rem 2.25rem 0.65rem 0.85rem;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2300FFFF' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .cw-field select:hover, .cw-field select:focus {
+    border-color: var(--color-accent-cyan);
+    box-shadow: 0 0 0 3px rgba(0, 255, 255, 0.12);
+  }
+  .cw-field select option { background: #00152B; color: #FFFFFF; }
+
+  /* Resultado */
+  .cw-calc-result {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(0, 255, 255, 0.18);
+  }
+  .cw-calc-range-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.25rem;
+  }
+  .cw-calc-range-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--color-accent-cyan);
+    font-weight: 700;
+  }
+  .cw-calc-range {
+    font-family: var(--font-heading);
+    font-size: clamp(1.75rem, 4vw, 2.75rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, #FFFFFF 0%, #00FFFF 60%, #1E90FF 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .cw-calc-range-suffix {
+    font-size: 0.85rem;
+    color: var(--color-text-dim);
+  }
+  .cw-calc-disclaimer {
+    margin: 1rem auto 0;
+    max-width: 56ch;
+    text-align: center;
+    font-size: 0.8rem;
+    line-height: 1.5;
+  }
+  .cw-calc-actions {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    justify-content: center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    input[type="range"]::-webkit-slider-thumb { transition: none; }
+  }
+</style>
+
+<script is:inline define:vars={{ waNumber, waMessageTpl: t('calc.wa.message'), labels: {
+  bwUnit: t('calc.business.bandwidth.unit'),
+  ipsUnit: t('calc.business.ips.unit'),
+  lenUnit: t('calc.telco.length.unit'),
+  nodesUnit: t('calc.telco.nodes.unit'),
+  bandwidth: t('calc.business.bandwidth'),
+  redundancy: t('calc.business.redundancy'),
+  ips: t('calc.business.ips'),
+  sla: t('calc.business.sla'),
+  area: t('calc.home.area'),
+  cctv: t('calc.home.cctv'),
+  domotic: t('calc.home.domotic'),
+  type: t('calc.telco.type'),
+  length: t('calc.telco.length'),
+  nodes: t('calc.telco.nodes'),
+  redYes: t('calc.business.redundancy.yes'),
+  redNo: t('calc.business.redundancy.no'),
+  slaStd: t('calc.business.sla.standard'),
+  slaPrem: t('calc.business.sla.premium'),
+  areaS: t('calc.home.area.s'),
+  areaM: t('calc.home.area.m'),
+  areaL: t('calc.home.area.l'),
+  areaXL: t('calc.home.area.xl'),
+  cctvNone: t('calc.home.cctv.none'),
+  cctv4: t('calc.home.cctv.4'),
+  cctv8: t('calc.home.cctv.8'),
+  cctv12: t('calc.home.cctv.12'),
+  domNone: t('calc.home.domotic.none'),
+  domLights: t('calc.home.domotic.lights'),
+  domClimate: t('calc.home.domotic.climate'),
+  domScenes: t('calc.home.domotic.scenes'),
+  domControl4: t('calc.home.domotic.control4'),
+  typeFtth: t('calc.telco.type.ftth'),
+  typeRadio: t('calc.telco.type.radio'),
+  typeMicrowave: t('calc.telco.type.microwave'),
+} }}>
+  (function () {
+    const init = () => {
+      const root = document.querySelector('[data-calc-root]');
+      if (!root) return;
+
+      // Tabs
+      const tabs = root.querySelectorAll('[data-tab]');
+      const panels = root.querySelectorAll('[data-panel]');
+      let currentTab = root.querySelector('[aria-selected="true"]')?.getAttribute('data-tab') || 'business';
+
+      const setTab = (id) => {
+        tabs.forEach(t => t.setAttribute('aria-selected', t.getAttribute('data-tab') === id ? 'true' : 'false'));
+        panels.forEach(p => p.classList.toggle('is-active', p.getAttribute('data-panel') === id));
+        currentTab = id;
+        recompute();
+      };
+      tabs.forEach(t => {
+        t.addEventListener('click', () => setTab(t.getAttribute('data-tab')));
+        t.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+            e.preventDefault();
+            const arr = Array.from(tabs);
+            const idx = arr.indexOf(e.currentTarget);
+            const next = e.key === 'ArrowRight' ? (idx + 1) % arr.length : (idx - 1 + arr.length) % arr.length;
+            arr[next].focus();
+            setTab(arr[next].getAttribute('data-tab'));
+          }
+        });
+      });
+
+      // Range fill style
+      const updateRangeFill = (el) => {
+        const min = parseFloat(el.min || '0');
+        const max = parseFloat(el.max || '100');
+        const v = parseFloat(el.value || '0');
+        const pct = ((v - min) / (max - min)) * 100;
+        el.style.setProperty('--cw-fill', pct + '%');
+      };
+      root.querySelectorAll('input[type="range"]').forEach(updateRangeFill);
+
+      // Helpers
+      const bwOptions = [50, 100, 300, 500];
+      const ipsOptions = [1, 4, 8];
+      const lenOptions = [1, 5, 10, 20];
+      const nodesOptions = [1, 2, 4, 8];
+
+      const buildConfigText = () => {
+        if (currentTab === 'business') {
+          const bw = bwOptions[parseInt(root.querySelector('[data-input="bw"]').value)];
+          const red = parseInt(root.querySelector('[data-input="redundancy"]').value) ? labels.redYes : labels.redNo;
+          const ips = ipsOptions[parseInt(root.querySelector('[data-input="ips"]').value)];
+          const sla = parseInt(root.querySelector('[data-input="sla"]').value) ? labels.slaPrem : labels.slaStd;
+          return `${labels.bandwidth}: ${bw} ${labels.bwUnit}; ${labels.redundancy}: ${red}; ${labels.ips}: ${ips}; ${labels.sla}: ${sla}`;
+        }
+        if (currentTab === 'home') {
+          const areaArr = [labels.areaS, labels.areaM, labels.areaL, labels.areaXL];
+          const cctvArr = [labels.cctvNone, labels.cctv4, labels.cctv8, labels.cctv12];
+          const domArr = [labels.domNone, labels.domLights, labels.domClimate, labels.domScenes, labels.domControl4];
+          const a = areaArr[parseInt(root.querySelector('[data-input="area"]').value)];
+          const c = cctvArr[parseInt(root.querySelector('[data-input="cctv"]').value)];
+          const d = domArr[parseInt(root.querySelector('[data-input="domotic"]').value)];
+          return `${labels.area}: ${a}; ${labels.cctv}: ${c}; ${labels.domotic}: ${d}`;
+        }
+        if (currentTab === 'telco') {
+          const typeArr = [labels.typeFtth, labels.typeRadio, labels.typeMicrowave];
+          const tp = typeArr[parseInt(root.querySelector('[data-input="type"]').value)];
+          const len = lenOptions[parseInt(root.querySelector('[data-input="len"]').value)];
+          const nodes = nodesOptions[parseInt(root.querySelector('[data-input="nodes"]').value)];
+          return `${labels.type}: ${tp}; ${labels.length}: ${len} ${labels.lenUnit}; ${labels.nodes}: ${nodes} ${labels.nodesUnit}`;
+        }
+        return '';
+      };
+
+      const recompute = () => {
+        // Update field value labels
+        const bwInput = root.querySelector('[data-input="bw"]');
+        if (bwInput) {
+          updateRangeFill(bwInput);
+          const out = root.querySelector('[data-out="bw-label"]');
+          if (out) out.textContent = `${bwOptions[parseInt(bwInput.value)]} ${labels.bwUnit}`;
+        }
+        const ipsInput = root.querySelector('[data-input="ips"]');
+        if (ipsInput) {
+          updateRangeFill(ipsInput);
+          const out = root.querySelector('[data-out="ips-label"]');
+          if (out) out.textContent = `${ipsOptions[parseInt(ipsInput.value)]} ${labels.ipsUnit}`;
+        }
+        const lenInput = root.querySelector('[data-input="len"]');
+        if (lenInput) {
+          updateRangeFill(lenInput);
+          const out = root.querySelector('[data-out="len-label"]');
+          if (out) {
+            const v = lenOptions[parseInt(lenInput.value)];
+            out.textContent = `${v}${parseInt(lenInput.value) === 3 ? '+' : ''} ${labels.lenUnit}`;
+          }
+        }
+        const nodesInput = root.querySelector('[data-input="nodes"]');
+        if (nodesInput) {
+          updateRangeFill(nodesInput);
+          const out = root.querySelector('[data-out="nodes-label"]');
+          if (out) out.textContent = `${nodesOptions[parseInt(nodesInput.value)]} ${labels.nodesUnit}`;
+        }
+
+        const waLink = root.querySelector('[data-out="wa-link"]');
+        if (waLink) {
+          const cfg = buildConfigText();
+          const msg = waMessageTpl.replace('{config}', cfg);
+          waLink.href = `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`;
+        }
+      };
+
+      // `input` cubre tanto rangos como selects modernos: con un listener alcanza.
+      root.querySelectorAll('input, select').forEach(el => {
+        el.addEventListener('input', recompute);
+      });
+
+      recompute();
+    };
+    init();
+    document.addEventListener('astro:page-load', init);
+  })();
+</script>

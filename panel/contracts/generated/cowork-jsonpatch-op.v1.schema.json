@@ -1,0 +1,68 @@
+{
+ "$id": "cw:contract:cowork-jsonpatch-op:1.0.0",
+ "title": "RFC 6902 JSON Patch op (add/remove/replace)",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "oneOf": [
+  {
+   "type": "object",
+   "properties": {
+    "op": {
+     "type": "string",
+     "const": "add"
+    },
+    "path": {
+     "type": "string",
+     "format": "starts_with",
+     "pattern": "^\\/.*"
+    },
+    "value": {}
+   },
+   "required": [
+    "op",
+    "path",
+    "value"
+   ],
+   "additionalProperties": false
+  },
+  {
+   "type": "object",
+   "properties": {
+    "op": {
+     "type": "string",
+     "const": "remove"
+    },
+    "path": {
+     "type": "string",
+     "format": "starts_with",
+     "pattern": "^\\/.*"
+    }
+   },
+   "required": [
+    "op",
+    "path"
+   ],
+   "additionalProperties": false
+  },
+  {
+   "type": "object",
+   "properties": {
+    "op": {
+     "type": "string",
+     "const": "replace"
+    },
+    "path": {
+     "type": "string",
+     "format": "starts_with",
+     "pattern": "^\\/.*"
+    },
+    "value": {}
+   },
+   "required": [
+    "op",
+    "path",
+    "value"
+   ],
+   "additionalProperties": false
+  }
+ ]
+}

@@ -1,0 +1,144 @@
+---
+/**
+ * InnovationV2 — Sección IA con sticky scroll + code mockup decorativo.
+ * Visual: red neuronal animada (SVG con líneas pulsantes) + bloque de código
+ * tipo IDE con sintaxis simulada (purple/cyan/dim).
+ */
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+import AnimatedBackground from './AnimatedBackground.astro';
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+---
+
+<section id="innovacion" class="relative overflow-hidden py-26 sm:py-34" style="background: linear-gradient(180deg, #001F3F 0%, #00081A 100%);">
+  <AnimatedBackground variant="premium" tint="agent" />
+  <div class="cw-orb cw-orb-purple cw-orb-1" aria-hidden="true"></div>
+  <div class="cw-orb cw-orb-cyan cw-orb-2" aria-hidden="true"></div>
+  <div class="absolute inset-0" aria-hidden="true"
+       style="background: radial-gradient(circle at 75% 45%, rgba(168,85,247,0.14), transparent 52%);"></div>
+
+  <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="grid gap-16 lg:grid-cols-2 lg:items-center">
+      <div class="cw-reveal">
+        <span class="cw-chip">{t('redesign.innovation.chip')}</span>
+        <h2 class="cw-h2-section mt-4">{t('redesign.innovation.heading')}</h2>
+        <p class="mt-7 text-lg leading-relaxed cw-muted sm:text-xl" style="text-wrap: pretty;">{t('redesign.innovation.body')}</p>
+
+        <ul class="mt-10 grid gap-4 sm:grid-cols-3">
+          {[1, 2, 3].map((i) => (
+            <li class="cw-card-premium cw-gradient-border p-5 text-center">
+              <div class="cw-icon-glow flex justify-center">
+                <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                </svg>
+              </div>
+              <p class="mt-3 text-sm font-semibold">{t(`redesign.innovation.b${i}` as any)}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="cw-reveal space-y-6" style="--reveal-delay: 150ms;">
+        {/* Neural network animated SVG */}
+        <div class="cw-card-premium cw-gradient-border relative aspect-[4/3] overflow-hidden p-0">
+          <svg viewBox="0 0 400 300" class="absolute inset-0 h-full w-full" aria-hidden="true">
+            <defs>
+              <radialGradient id="iv2-g" cx="50%" cy="50%">
+                <stop offset="0%" stop-color="#00FFFF" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#00FFFF" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="iv2-line" x1="0" x2="1">
+                <stop offset="0%" stop-color="#00FFFF" stop-opacity="0"/>
+                <stop offset="50%" stop-color="#00FFFF" stop-opacity="0.9"/>
+                <stop offset="100%" stop-color="#A855F7" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="300" fill="url(#iv2-g)"/>
+            {/* Layered neural net: 4 input → 5 hidden → 3 output */}
+            {[45, 115, 185, 255].map((y, i) => (
+              <circle cx="70" cy={y} r="7" fill="#00FFFF" class={`cw-neuron cw-neuron-i${i}`} />
+            ))}
+            {[35, 95, 155, 215, 275].map((y, i) => (
+              <circle cx="200" cy={y} r="7" fill="#1E90FF" class={`cw-neuron cw-neuron-h${i}`} />
+            ))}
+            {[80, 160, 240].map((y, i) => (
+              <circle cx="330" cy={y} r="7" fill="#A855F7" class={`cw-neuron cw-neuron-o${i}`} />
+            ))}
+            {/* Animated signal paths */}
+            {[45, 115, 185, 255].map((y1) =>
+              [35, 95, 155, 215, 275].map((y2) => (
+                <line x1="70" y1={y1} x2="200" y2={y2} class="cw-axon" stroke="url(#iv2-line)" stroke-width="1.5"/>
+              ))
+            )}
+            {[35, 95, 155, 215, 275].map((y1) =>
+              [80, 160, 240].map((y2) => (
+                <line x1="200" y1={y1} x2="330" y2={y2} class="cw-axon" stroke="url(#iv2-line)" stroke-width="1.5"/>
+              ))
+            )}
+          </svg>
+          <div class="absolute bottom-0 left-0 right-0 p-4 text-xs font-medium cw-muted" style="background: linear-gradient(180deg, transparent, rgba(0,8,26,0.95));">
+            Agentes autónomos · pipelines ML · observabilidad
+          </div>
+        </div>
+
+        {/* Code mockup IDE */}
+        <div class="cw-codeblock cw-card-premium cw-gradient-border overflow-hidden">
+          <div class="flex items-center gap-2 px-4 py-3" style="background: rgba(0,8,26,0.85); border-bottom: 1px solid rgba(0,255,255,0.18);">
+            <span class="h-2.5 w-2.5 rounded-full" style="background: #FF5F57;"></span>
+            <span class="h-2.5 w-2.5 rounded-full" style="background: #FEBC2E;"></span>
+            <span class="h-2.5 w-2.5 rounded-full" style="background: #28C840;"></span>
+            <span class="ml-3 text-xs font-mono cw-muted">{t('redesign.innovation.code.title')}</span>
+          </div>
+          <div class="flex">
+            <div class="hidden select-none border-r px-3 py-4 text-right font-mono text-xs leading-relaxed sm:block" style="border-color: rgba(0,255,255,0.10); color: #4A5A72;">
+              1<br/>2<br/>3<br/>4<br/>5<br/>6<br/>7
+            </div>
+            <pre class="m-0 flex-1 overflow-x-auto px-5 py-4 font-mono text-[13px] leading-relaxed" style="color: var(--color-text-muted);"><code><span class="cw-c-cm"># Comway AI — agente operativo</span>
+<span class="cw-c-kw">from</span> <span class="cw-c-mod">comway.agents</span> <span class="cw-c-kw">import</span> Agent
+
+<span class="cw-c-var">agent</span> <span class="cw-c-op">=</span> <span class="cw-c-fn">Agent</span><span class="cw-c-op">(</span><span class="cw-c-arg">model=</span><span class="cw-c-val">"claude-opus-4"</span><span class="cw-c-op">)</span>
+<span class="cw-c-var">agent.tools</span> <span class="cw-c-op">=</span> <span class="cw-c-op">[</span><span class="cw-c-val">monitor, ticket, deploy</span><span class="cw-c-op">]</span>
+
+<span class="cw-c-fn">agent.run</span><span class="cw-c-op">(</span><span class="cw-c-arg">goal=</span><span class="cw-c-val">"optimize_uptime"</span><span class="cw-c-op">)</span></code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cw-neuron { filter: drop-shadow(0 0 6px rgba(0,255,255,0.7)); transform-origin: center; animation: cw-pulse 3s ease-in-out infinite; }
+  .cw-neuron-i1 { animation-delay: .3s; }
+  .cw-neuron-i2 { animation-delay: .6s; }
+  .cw-neuron-i3 { animation-delay: .9s; }
+  .cw-neuron-h0 { animation-delay: 1s; }
+  .cw-neuron-h1 { animation-delay: 1.3s; }
+  .cw-neuron-h2 { animation-delay: 1.6s; }
+  .cw-neuron-h3 { animation-delay: 1.9s; }
+  .cw-neuron-h4 { animation-delay: 2.2s; }
+  .cw-neuron-o0 { animation-delay: 2.4s; }
+  .cw-neuron-o1 { animation-delay: 2.7s; }
+  .cw-neuron-o2 { animation-delay: 3.0s; }
+  .cw-axon {
+    stroke-dasharray: 12 18;
+    animation: cw-signal 2.5s linear infinite;
+    opacity: 0.55;
+  }
+  @keyframes cw-pulse { 0%,100% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.45); opacity: 1; } }
+  @keyframes cw-signal { 0% { stroke-dashoffset: 30; } 100% { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) { .cw-neuron, .cw-axon { animation: none; } }
+
+  .cw-codeblock {
+    background: rgba(0, 8, 26, 0.80);
+    backdrop-filter: blur(8px);
+  }
+  .cw-c-cm  { color: #6B7B95; }
+  .cw-c-kw  { color: #FF7AB6; }
+  .cw-c-mod { color: #4FC3F7; }
+  .cw-c-var { color: #FFE082; }
+  .cw-c-op  { color: #94A3B8; }
+  .cw-c-val { color: #80CBC4; }
+  .cw-c-fn  { color: #4FC3F7; }
+  .cw-c-arg { color: #80CBC4; }
+</style>

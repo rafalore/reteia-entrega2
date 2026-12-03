@@ -1,0 +1,301 @@
+---
+/**
+ * PortalLayout.astro
+ *
+ * Layout para el customer portal (preview/beta). Se usa en /portal/*.
+ *
+ * - Sin Header del sitio público — el portal tiene navegación propia.
+ * - Topbar fina con logo + idioma + logout simulado.
+ * - Sidebar lateral con: Mi cuenta, Conexión, Tickets, Pagos, Logout.
+ * - Banner beta global.
+ *
+ * Bilingüe ES + EN (igual que la status page) vía ?lang=en. NO incluye auth
+ * real, NO hay backend. Es esqueleto visual.
+ */
+import { ClientRouter } from 'astro:transitions';
+import SeoHead from '../components/SeoHead.astro';
+import { COMPANIES } from '../i18n/companies';
+import '../styles/global.css';
+
+const company = COMPANIES.ar;
+
+interface Props {
+  title?: string;
+  active?: 'account' | 'connection' | 'tickets' | 'payments';
+  hideSidebar?: boolean;
+  noindex?: boolean;
+}
+
+const { title, active, hideSidebar = false, noindex = true } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <SeoHead
+      title={title ?? 'Portal cliente — Comway'}
+      description="Portal cliente Comway: gestión de conexión, tickets y pagos."
+      noindex={noindex}
+    />
+    <ClientRouter />
+  </head>
+  <body class="cw-portal-body">
+    {/* Banner beta global */}
+    <div class="cw-portal-beta" role="note">
+      <span class="cw-portal-beta-dot" aria-hidden="true"></span>
+      <span data-portal-i18n="beta">
+        Beta — pedí acceso a <a href="mailto:info@comway.com.ar" class="underline">info@comway.com.ar</a>
+      </span>
+    </div>
+
+    {/* Topbar */}
+    <header class="cw-portal-topbar">
+      <a href="/portal/" class="flex items-center gap-2" aria-label="COMWAY Portal">
+        <img src="https://comway.com.ar/brand/logo-blanco-slogan.webp" alt="COMWAY" width="140" height="32" class="h-6 w-auto" loading="eager" fetchpriority="high" decoding="async" />
+        <span class="cw-portal-badge" data-portal-i18n="topbar.tag">Portal cliente</span>
+      </a>
+      <div class="flex items-center gap-3">
+        <button type="button" class="cw-portal-langtoggle" data-portal-langtoggle aria-label="Toggle language">
+          <span data-portal-langlabel>EN</span>
+        </button>
+        <a href="/" class="cw-portal-back" data-portal-i18n="topbar.exit">Salir</a>
+      </div>
+    </header>
+
+    <div class={hideSidebar ? 'cw-portal-shell is-narrow' : 'cw-portal-shell'}>
+      {!hideSidebar && (
+        <aside class="cw-portal-sidebar" aria-label="Portal navigation">
+          <nav class="flex flex-col gap-1">
+            <a href="/portal/dashboard" class={`cw-portal-navlink ${active === 'account' ? 'is-active' : ''}`} data-portal-i18n="nav.account">
+              Mi cuenta
+            </a>
+            <a href="/portal/dashboard#connection" class={`cw-portal-navlink ${active === 'connection' ? 'is-active' : ''}`} data-portal-i18n="nav.connection">
+              Conexión
+            </a>
+            <a href="/portal/dashboard#tickets" class={`cw-portal-navlink ${active === 'tickets' ? 'is-active' : ''}`} data-portal-i18n="nav.tickets">
+              Tickets
+            </a>
+            <a href="/portal/dashboard#payments" class={`cw-portal-navlink ${active === 'payments' ? 'is-active' : ''}`} data-portal-i18n="nav.payments">
+              Pagos
+            </a>
+            <a href="/portal/" class="cw-portal-navlink cw-portal-logout" data-portal-i18n="nav.logout">
+              Cerrar sesión
+            </a>
+          </nav>
+          <div class="mt-auto cw-portal-aside-help">
+            <p class="text-xs cw-muted" data-portal-i18n="help.title">¿Necesitás ayuda?</p>
+            <a href={`https://wa.me/${company.whatsapp}`} target="_blank" rel="noopener" class="cw-portal-wa" data-portal-i18n="help.wa">
+              WhatsApp soporte
+            </a>
+          </div>
+        </aside>
+      )}
+      <main class="cw-portal-main">
+        <slot />
+      </main>
+    </div>
+
+    <style>
+      :global(html), :global(body) {
+        background: linear-gradient(180deg, #00081A 0%, #001025 100%);
+      }
+      .cw-portal-body {
+        min-height: 100vh;
+        color: var(--color-text);
+      }
+
+      .cw-portal-beta {
+        display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+        padding: 0.55rem 1rem;
+        background: linear-gradient(90deg, rgba(234,179,8,0.15) 0%, rgba(234,179,8,0.05) 100%);
+        border-bottom: 1px solid rgba(234,179,8,0.3);
+        font-size: 0.8rem;
+        color: #facc15;
+        text-align: center;
+      }
+      .cw-portal-beta-dot {
+        width: 8px; height: 8px; border-radius: 9999px;
+        background: #facc15;
+        animation: cw-pulse 1.8s ease-in-out infinite;
+      }
+      @keyframes cw-pulse {
+        0%,100% { opacity: 0.6; transform: scale(1); }
+        50% { opacity: 1; transform: scale(1.3); }
+      }
+
+      .cw-portal-topbar {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 0.85rem 1.25rem;
+        border-bottom: 1px solid rgba(0,255,255,0.18);
+        background: rgba(0, 16, 37, 0.85);
+        backdrop-filter: blur(8px);
+      }
+      .cw-portal-badge {
+        font-size: 0.7rem; font-weight: 600;
+        padding: 0.18rem 0.55rem;
+        border-radius: 9999px;
+        color: var(--color-accent-cyan);
+        background: rgba(0,255,255,0.10);
+        border: 1px solid rgba(0,255,255,0.3);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .cw-portal-langtoggle {
+        font-size: 0.75rem; font-weight: 600;
+        padding: 0.35rem 0.7rem;
+        border-radius: 6px;
+        color: var(--color-text-muted);
+        background: transparent;
+        border: 1px solid rgba(0,255,255,0.25);
+        cursor: pointer;
+        transition: color 0.18s, border-color 0.18s;
+      }
+      .cw-portal-langtoggle:hover { color: var(--color-accent-cyan); border-color: var(--color-accent-cyan); }
+      .cw-portal-back {
+        font-size: 0.85rem;
+        color: var(--color-text-muted);
+      }
+      .cw-portal-back:hover { color: var(--color-accent-cyan); }
+
+      .cw-portal-shell {
+        display: grid;
+        grid-template-columns: 240px 1fr;
+        min-height: calc(100vh - 110px);
+      }
+      .cw-portal-shell.is-narrow { grid-template-columns: 1fr; }
+
+      .cw-portal-sidebar {
+        padding: 1.5rem 1rem;
+        border-right: 1px solid rgba(0,255,255,0.12);
+        background: rgba(0, 8, 26, 0.55);
+        display: flex; flex-direction: column;
+      }
+
+      .cw-portal-navlink {
+        display: block;
+        padding: 0.6rem 0.85rem;
+        border-radius: 8px;
+        font-size: 0.92rem;
+        color: var(--color-text-muted);
+        transition: background 0.18s, color 0.18s;
+      }
+      .cw-portal-navlink:hover {
+        background: rgba(0,255,255,0.06);
+        color: #fff;
+      }
+      .cw-portal-navlink:focus-visible {
+        outline: 2px solid var(--color-accent-cyan);
+        outline-offset: 2px;
+      }
+      .cw-portal-navlink.is-active {
+        background: rgba(0,255,255,0.12);
+        color: #fff;
+        border-left: 2px solid var(--color-accent-cyan);
+      }
+      .cw-portal-logout {
+        margin-top: 0.6rem;
+        color: #f87171;
+      }
+      .cw-portal-logout:hover { background: rgba(239,68,68,0.08); color: #fca5a5; }
+
+      .cw-portal-aside-help {
+        margin-top: 2rem;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(0,255,255,0.1);
+      }
+      .cw-portal-wa {
+        display: inline-block;
+        margin-top: 0.5rem;
+        padding: 0.4rem 0.7rem;
+        border-radius: 6px;
+        font-size: 0.78rem; font-weight: 600;
+        background: rgba(37,211,102,0.12);
+        border: 1px solid rgba(37,211,102,0.3);
+        color: #4ade80;
+      }
+
+      .cw-portal-main {
+        padding: 1.75rem 1.5rem 3rem;
+      }
+
+      @media (max-width: 768px) {
+        .cw-portal-shell { grid-template-columns: 1fr; }
+        .cw-portal-sidebar {
+          border-right: none;
+          border-bottom: 1px solid rgba(0,255,255,0.12);
+          padding: 1rem;
+        }
+        .cw-portal-sidebar nav { flex-direction: row; flex-wrap: wrap; gap: 0.4rem; }
+        .cw-portal-navlink { font-size: 0.85rem; padding: 0.45rem 0.7rem; }
+        .cw-portal-aside-help { display: none; }
+      }
+    </style>
+
+    <script is:inline>
+      // i18n bilingüe ES/EN para el portal vía ?lang=en
+      const PORTAL_I18N = {
+        es: {
+          'beta': 'Beta — pedí acceso a info@comway.com.ar',
+          'topbar.tag': 'Portal cliente',
+          'topbar.exit': 'Salir',
+          'nav.account': 'Mi cuenta',
+          'nav.connection': 'Conexión',
+          'nav.tickets': 'Tickets',
+          'nav.payments': 'Pagos',
+          'nav.logout': 'Cerrar sesión',
+          'help.title': '¿Necesitás ayuda?',
+          'help.wa': 'WhatsApp soporte',
+        },
+        en: {
+          'beta': 'Beta — request access at info@comway.com.ar',
+          'topbar.tag': 'Customer portal',
+          'topbar.exit': 'Exit',
+          'nav.account': 'My account',
+          'nav.connection': 'Connection',
+          'nav.tickets': 'Tickets',
+          'nav.payments': 'Payments',
+          'nav.logout': 'Sign out',
+          'help.title': 'Need help?',
+          'help.wa': 'WhatsApp support',
+        },
+      };
+      const portalGetLang = () => {
+        try {
+          const u = new URL(window.location.href);
+          const q = u.searchParams.get('lang');
+          if (q === 'en' || q === 'es') return q;
+        } catch (e) {}
+        return 'es';
+      };
+      const portalApplyI18n = () => {
+        const lang = portalGetLang();
+        document.documentElement.lang = lang;
+        const dict = PORTAL_I18N[lang];
+        document.querySelectorAll('[data-portal-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-portal-i18n');
+          if (key && dict[key]) {
+            // 'beta' contiene un <a>: usar innerHTML para preservar
+            if (key === 'beta') el.innerHTML = lang === 'en'
+              ? 'Beta — request access at <a href="mailto:info@comway.com.ar" class="underline">info@comway.com.ar</a>'
+              : 'Beta — pedí acceso a <a href="mailto:info@comway.com.ar" class="underline">info@comway.com.ar</a>';
+            else el.textContent = dict[key];
+          }
+        });
+        const lbl = document.querySelector('[data-portal-langlabel]');
+        if (lbl) lbl.textContent = lang === 'en' ? 'ES' : 'EN';
+      };
+      const portalToggleLang = () => {
+        const url = new URL(window.location.href);
+        const cur = portalGetLang();
+        if (cur === 'en') url.searchParams.delete('lang');
+        else url.searchParams.set('lang', 'en');
+        window.location.href = url.toString();
+      };
+      portalApplyI18n();
+      document.querySelectorAll('[data-portal-langtoggle]').forEach((b) => {
+        b.addEventListener('click', portalToggleLang);
+      });
+      document.addEventListener('astro:page-load', portalApplyI18n);
+    </script>
+  </body>
+</html>

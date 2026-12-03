@@ -1,0 +1,244 @@
+---
+/**
+ * Landing SEO local: Automatización y Domótica Empresarial en Salta.
+ *
+ * Solo ES (target SEO local AR). Foco Salta capital / Grand Bourg /
+ * San Lorenzo / parque industrial.
+ * No es Internet Dedicado — es automatización IoT + domótica industrial
+ * + consultoría IA, vertical B2B. Casa matriz de Comway está en Salta.
+ * Diferenciación vs /domotica-salta (hogar): esta página es empresarial.
+ */
+import CountryLayout from '../../layouts/CountryLayout.astro';
+import { COMPANIES, yearsInBusiness } from '../../i18n/companies';
+const YEARS = yearsInBusiness();
+
+const company = COMPANIES.ar;
+
+const title = 'Automatización Empresarial Argentina · Domótica Industrial e IoT';
+const description =
+  'Automatización industrial, domótica empresarial e IoT en Salta capital, Grand Bourg, San Lorenzo y parque industrial. Casa matriz en Salta, NOC 24/7 propio. Cotizá tu proyecto hoy.';
+
+const keywords = [
+  'automatización industrial Salta',
+  'domótica empresarial Salta',
+  'IoT industrial Salta',
+  'automatización Salta capital',
+  'control de acceso empresas Salta',
+  'CCTV con IA Salta',
+  'consultoría IA Salta',
+  'automatización parque industrial Salta',
+];
+
+const faqs = [
+  {
+    question: '¿Qué es la automatización industrial y qué se puede automatizar en Salta?',
+    answer:
+      'Automatización industrial integra sensores, controladores (PLC, SCADA), conectividad (LoRaWAN, NB-IoT, fibra) y software de gestión para que máquinas y procesos operen sin intervención humana. En Salta aplica a bodegas del valle de Cafayate, agroindustria del Valle de Lerma, frigoríficos, tabacaleras, depósitos logísticos del parque industrial, edificios corporativos y centros médicos de Salta capital.',
+  },
+  {
+    question: '¿Trabajan con marcas específicas o son multi-vendor?',
+    answer:
+      'Multi-vendor. Trabajamos con Siemens, Schneider, Allen-Bradley, Loxone, Crestron, KNX, Z-Wave, Zigbee, Matter y plataformas open-source (Home Assistant, Node-RED). La elección del stack depende del proyecto, presupuesto y compatibilidad con sistemas legacy del cliente.',
+  },
+  {
+    question: '¿Pueden integrar con sistemas SCADA o ERP que ya tengo?',
+    answer:
+      'Sí. La integración con SCADA, ERP (SAP, Microsoft Dynamics, Tango, Bejerman), PLM o sistemas a medida es parte central de nuestros proyectos. Usamos APIs REST, MQTT, OPC-UA o conectores nativos según corresponda.',
+  },
+  {
+    question: '¿Cuánto cuesta un proyecto de automatización para una empresa mediana?',
+    answer:
+      'Depende del alcance. Un proyecto de domótica empresarial básica (iluminación inteligente, climatización centralizada, control de acceso) parte desde valores accesibles para oficinas medianas. Proyectos de automatización industrial completa con SCADA, IoT y dashboards parten desde inversiones mayores. Hacemos visita técnica sin costo y armamos presupuesto a medida.',
+  },
+  {
+    question: '¿Tienen oficina en Salta?',
+    answer:
+      'Sí, nuestra casa matriz está en Salta: Av. de los Incas 04, Bº Grand Bourg, Salta capital. Contamos con equipo técnico local, vehículos propios, NOC 24/7 y stock en provincia. Somos un operador radicado físicamente en Salta, no una marca delegada con soporte remoto desde Buenos Aires.',
+  },
+];
+---
+
+<CountryLayout
+  country="ar"
+  title={title}
+  description={description}
+  keywords={keywords}
+  faqs={faqs}
+  ogImage="/og/automatizacion-salta.jpg"
+>
+  <section class="relative overflow-hidden">
+    <div class="absolute inset-0 -z-10" aria-hidden="true"
+         style="background: linear-gradient(135deg, #00081A 0%, #001F3F 60%, #00152B 100%);"></div>
+    <div class="absolute inset-0 -z-10 opacity-30" aria-hidden="true"
+         style="background:
+           radial-gradient(ellipse at 25% 30%, rgba(30,144,255,0.30), transparent 60%),
+           radial-gradient(ellipse at 75% 60%, rgba(0,255,255,0.22), transparent 60%);"></div>
+
+    <div class="mx-auto max-w-5xl px-4 py-24 sm:px-6 sm:py-28 lg:px-8 lg:py-32">
+      <span class="cw-chip">
+        <span class="inline-block h-1.5 w-1.5 rounded-full" style="background:#00FFFF;box-shadow:0 0 8px #00FFFF;"></span>
+        SEO LOCAL · SALTA · NOA
+      </span>
+      <h1 class="cw-bigh1 mt-6">Automatización Empresarial Salta · Domótica Industrial e IoT</h1>
+      <p class="mt-6 max-w-3xl text-lg leading-relaxed sm:text-xl cw-muted" style="text-wrap: pretty;">
+        Sensores, telemetría, control de acceso, CCTV con IA y consultoría en agentes autónomos para
+        empresas en Salta capital, Grand Bourg, San Lorenzo y parque industrial. Stack multi-vendor
+        con NOC 24/7 y casa matriz en Salta.
+      </p>
+      <div class="mt-10 flex flex-wrap gap-4">
+        <a href="/ar/contacto" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-primary">
+          Cotizá tu proyecto en Salta
+          <svg class="ml-2 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+        <a href={`https://wa.me/${company.salesWhatsapp}?text=Hola%20Comway%2C%20quiero%20automatizar%20mi%20empresa%20en%20Salta`} target="_blank" rel="noopener" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-secondary">
+          WhatsApp directo
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-20 sm:py-24" style="background: linear-gradient(180deg, #00081A 0%, #001025 100%);">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 prose-cw">
+      <h2 class="cw-h2">¿Por qué Comway en Salta?</h2>
+      <p>
+        Comway lleva más de {YEARS} años desplegando proyectos de telecomunicaciones, automatización e IoT
+        desde Salta. Nuestra casa matriz está en Av. de los Incas 04, Bº Grand Bourg, Salta capital:
+        equipo técnico local, vehículos propios, NOC 24/7 y stock en provincia. Trabajamos con clientes
+        industriales, comercios mayoristas, bodegas, edificios corporativos y centros médicos de
+        Salta capital y el corredor norte. Aportamos algo que pocas empresas del rubro tienen:
+        ingeniería de campo + consultoría de IA + soporte continuo, todo bajo un mismo contrato.
+      </p>
+      <p>
+        Comway SRL está habilitada por <strong>ENACOM Resolución 52-E/2017</strong>, con CUIT
+        30-71227020-5. Al ser radicados físicamente en Salta, los tiempos de respuesta en obra,
+        mantenimiento y soporte de campo son inmediatos, sin depender de terceros de otras provincias.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Servicios de automatización para empresas en Salta</h2>
+      <p>
+        El portfolio cubre el ciclo completo desde el sensor hasta el dashboard ejecutivo. Combinamos
+        domótica industrial con consultoría e implementación de IA para diferenciarnos de los
+        instaladores tradicionales:
+      </p>
+      <ul class="cw-list">
+        <li><strong>Domótica empresarial:</strong> iluminación inteligente, climatización centralizada (HVAC), persianas y cortinas motorizadas, audio multiroom, escenas programadas por horario o ocupación.</li>
+        <li><strong>Control de acceso:</strong> biometría dactilar y facial, lectores RFID, gestión por roles, integración con RR.HH. y cámaras.</li>
+        <li><strong>CCTV con visión artificial:</strong> conteo de personas, detección de comportamientos anómalos, ANPR (lectura de patentes), búsqueda forense por atributos.</li>
+        <li><strong>IoT industrial:</strong> sensores LoRaWAN / NB-IoT / 4G para telemetría de plantas, depósitos, frigoríficos y silos. Integración con SCADA/ERP existentes.</li>
+        <li><strong>Energía solar empresarial:</strong> diseño y obra de instalaciones fotovoltaicas on-grid e híbridas con monitoreo remoto.</li>
+        <li><strong>Consultoría e implementación de IA:</strong> agentes autónomos en WhatsApp, automatización de procesos, modelos predictivos sobre datos del cliente.</li>
+        <li><strong>Redes corporativas:</strong> LAN/WAN/Wi-Fi 6/6E con segmentación VLAN, firewall y monitoreo proactivo.</li>
+        <li><strong>Ciberseguridad OT:</strong> protección de redes industriales, segmentación, hardening de PLCs y monitoreo de tráfico.</li>
+      </ul>
+
+      <h2 class="cw-h2 mt-12">Casos de uso reales en Salta y zona</h2>
+      <h3 class="cw-h3">Bodega en el valle de Cafayate</h3>
+      <p>
+        Implementación de IoT industrial sobre cavas y sala de empaque: sensores de temperatura y
+        humedad en barricas, telemetría de equipos de frío, control de stock por RFID y dashboards en
+        vivo para gerencia. Integración con ERP existente. ROI documentado en menos de 8 meses por
+        reducción de mermas y mejora de trazabilidad en lotes de exportación.
+      </p>
+      <h3 class="cw-h3">Edificio corporativo en Salta capital</h3>
+      <p>
+        Domótica integral en edificio de oficinas de 7 pisos en el microcentro salteño: iluminación
+        DALI con sensores de presencia y luz natural, HVAC centralizado con zonas independientes,
+        control de acceso biométrico para 240 colaboradores, CCTV con visión artificial sobre accesos
+        y áreas comunes. Reducción del consumo eléctrico del 31% en el primer año.
+      </p>
+      <h3 class="cw-h3">Centro médico en Bº Grand Bourg</h3>
+      <p>
+        Sistema integrado de control de acceso, CCTV con IA para conteo de personas en sala de espera
+        y alertas de aglomeraciones, automatización de iluminación y climatización por consultorio,
+        más agente IA en WhatsApp para gestión de turnos 24/7 con integración a sistema clínico
+        existente. Implementación full-stack en 4 meses.
+      </p>
+      <h3 class="cw-h3">Depósito logístico en el parque industrial</h3>
+      <p>
+        Automatización de depósito logístico con tracking RFID de pallets, telemetría de portones
+        industriales, CCTV con ANPR sobre playón de carga y descarga, y dashboard ejecutivo en tiempo
+        real. Conectividad redundante con enlace dedicado primario y radioenlace de backup.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Cobertura operativa en Salta</h2>
+      <p>
+        Mantenemos operación activa con equipo de campo propio en las siguientes zonas:
+      </p>
+      <ul class="cw-list">
+        <li><strong>Salta capital:</strong> microcentro, Grand Bourg, Villa Mitre, Tres Cerritos, Bº Norte, parque industrial.</li>
+        <li><strong>San Lorenzo y Vaqueros:</strong> zona comercial e industrial del corredor sur.</li>
+        <li><strong>Cerrillos y Rosario de Lerma:</strong> agroindustria y logística del Valle de Lerma.</li>
+        <li><strong>La Caldera y Campo Quijano:</strong> corredor oeste y proyectos turísticos.</li>
+        <li><strong>Interior provincial:</strong> Cafayate, San Ramón de la Nueva Orán, Metán, Rosario de la Frontera (proyectos puntuales evaluados caso por caso).</li>
+      </ul>
+
+      <h2 class="cw-h2 mt-12">Preguntas frecuentes</h2>
+      {faqs.map((f) => (
+        <details class="cw-faq">
+          <summary>{f.question}</summary>
+          <p>{f.answer}</p>
+        </details>
+      ))}
+
+      <div class="mt-16 rounded-2xl p-8 sm:p-10" style="background: linear-gradient(135deg, rgba(30,144,255,0.18), rgba(0,255,255,0.10)); border: 1px solid rgba(0,255,255,0.30);">
+        <h2 class="cw-h2" style="margin-top:0;">¿Listo para automatizar tu empresa en Salta?</h2>
+        <p>
+          Visita técnica sin cargo, propuesta integral en 24-48 hs y un único partner responsable
+          de todo el stack. Sin tercerizaciones ocultas.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-4">
+          <a href="/ar/contacto" class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-primary">Pedir cotización</a>
+          <a href={`tel:+${company.salesWhatsapp}`} class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-secondary">Llamar {company.salesPhone}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .cw-bigh1 {
+      font-size: clamp(2.25rem, 5vw, 4rem);
+      font-weight: 800;
+      line-height: 1.06;
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+      background: linear-gradient(135deg, #FFFFFF 0%, #00FFFF 60%, #1E90FF 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .cw-h2 {
+      font-size: clamp(1.6rem, 3vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 2.5rem;
+      margin-bottom: 1rem;
+    }
+    .cw-h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-top: 1.5rem;
+      margin-bottom: 0.5rem;
+      color: var(--color-accent-cyan, #00FFFF);
+    }
+    .prose-cw p { line-height: 1.75; margin: 0.75rem 0; color: rgba(230, 240, 255, 0.85); text-wrap: pretty; }
+    .prose-cw strong { color: #FFFFFF; }
+    .cw-list { margin: 1rem 0; padding-left: 1.25rem; line-height: 1.85; color: rgba(230,240,255,0.85); }
+    .cw-list li { margin: 0.4rem 0; list-style: disc; }
+    .cw-faq {
+      margin: 0.75rem 0;
+      padding: 1rem 1.25rem;
+      border-radius: 12px;
+      border: 1px solid rgba(0,255,255,0.18);
+      background: linear-gradient(135deg, rgba(0,42,85,0.45), rgba(0,21,43,0.45));
+    }
+    .cw-faq summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: #FFFFFF;
+      list-style: none;
+    }
+    .cw-faq summary::-webkit-details-marker { display: none; }
+    .cw-faq[open] summary { color: var(--color-accent-cyan, #00FFFF); }
+    .cw-faq p { margin-top: 0.75rem; line-height: 1.7; color: rgba(230,240,255,0.82); }
+  </style>
+</CountryLayout>

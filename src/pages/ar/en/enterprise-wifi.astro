@@ -1,0 +1,204 @@
+---
+/**
+ * Landing EN (CW-152): Enterprise WiFi — Salta, Argentina.
+ * EN version of /ar/wifi-empresarial-salta (site survey, WiFi 6, roaming, captive portal).
+ */
+import CountryLayout from '../../../layouts/CountryLayout.astro';
+import { COMPANIES } from '../../../i18n/companies';
+
+const company = COMPANIES.ar;
+
+const title = 'Enterprise WiFi Argentina · WiFi 6 surveys, roaming & captive portal | Comway';
+const description =
+  'Enterprise WiFi in Salta, Argentina: site surveys, WiFi 6/6E, Ubiquiti, Ruckus and HPE Aruba APs, L2 roaming, captive portal and guest network. High density for hotels, retail, offices and industry in Salta city and surroundings.';
+
+const keywords = [
+  'enterprise WiFi Salta Argentina',
+  'business WiFi Salta',
+  'WiFi 6 Salta',
+  'hotel WiFi Salta',
+  'WiFi site survey Salta',
+  'access point Salta',
+  'captive portal Salta',
+  'Ubiquiti Ruckus Salta',
+];
+
+const faqs = [
+  {
+    question: 'What is a WiFi site survey and why does my Salta business need one?',
+    answer:
+      'It is the study done before installation: we measure signal, interference and user density in each area. In Salta we do it with predictive surveying (Ekahau) plus on-site verification. Without a site survey, WiFi coverage is trial and error and ends up expensive.',
+  },
+  {
+    question: 'How many access points do I need for an office or store in Salta?',
+    answer:
+      'Rule of thumb: 1 AP per 80-120 m² in low-density offices, 1 per 40-60 m² in coworking or high-traffic retail, and 1 per 20-30 m² in auditoriums or events. A 200 m² store in downtown Salta usually needs between 3 and 5 enterprise APs.',
+  },
+  {
+    question: 'Can I separate my staff WiFi from my customer WiFi?',
+    answer:
+      'Yes — it is the first thing we do. We configure separate SSIDs + VLANs: a corporate network with access to the server and ERP, and a guest network with a captive portal (login via SMS, social networks or a form) and Internet-only access. In Salta we deploy this routinely in hotels, retail and clinics.',
+  },
+  {
+    question: 'Which enterprise AP brands do you install in Salta?',
+    answer:
+      'Ubiquiti UniFi (great value), Ruckus (the hotel and high-density reference), HPE Aruba (large corporates), Cisco Meraki (multi-site with cloud management) and MikroTik for tight budgets. We recommend based on use case, user count and budget.',
+  },
+  {
+    question: 'Is WiFi 6 worth it in 2026 for a business in Salta?',
+    answer:
+      'Yes, especially in environments with many simultaneous devices (IoT, phones, laptops). WiFi 6/6E improves performance under high density, lowers latency and saves client battery. For 90% of Salta businesses it is already the recommended standard for new installs.',
+  },
+  {
+    question: 'Do you install WiFi in hotels, country houses or events in Salta and surroundings?',
+    answer:
+      'Yes. We have experience in boutique hotels in Salta city, country houses in San Lorenzo and Vaqueros, and temporary events in the province. We design outdoor coverage with IP67 APs and continuous roaming between buildings.',
+  },
+];
+---
+
+<CountryLayout
+  country="ar"
+  title={title}
+  description={description}
+  keywords={keywords}
+  faqs={faqs}
+  ogImage="/og/wifi-empresarial-salta.jpg"
+>
+  <section class="relative overflow-hidden">
+    <div class="absolute inset-0 -z-10" aria-hidden="true"
+         style="background: linear-gradient(135deg, #00081A 0%, #001F3F 60%, #00152B 100%);"></div>
+    <div class="absolute inset-0 -z-10 opacity-30" aria-hidden="true"
+         style="background:
+           radial-gradient(ellipse at 20% 25%, rgba(30,144,255,0.32), transparent 60%),
+           radial-gradient(ellipse at 80% 65%, rgba(0,255,255,0.22), transparent 60%);"></div>
+
+    <div class="mx-auto max-w-5xl px-4 py-24 sm:px-6 sm:py-28 lg:px-8 lg:py-32">
+      <span class="cw-chip">
+        <span class="inline-block h-1.5 w-1.5 rounded-full" style="background:#00FFFF;box-shadow:0 0 8px #00FFFF;"></span>
+        B2B · SALTA · ARGENTINA
+      </span>
+      <nav aria-label="Breadcrumb" class="mt-4 text-sm cw-muted">
+        <a href="/ar/en/">Home</a> · <a href="/ar/en/services/business">Services</a> · <span>Enterprise WiFi Salta</span>
+      </nav>
+      <h1 class="cw-bigh1 mt-6">High-density enterprise WiFi in Salta, Argentina</h1>
+      <p class="mt-6 max-w-3xl text-lg leading-relaxed sm:text-xl cw-muted" style="text-wrap: pretty;">
+        Professional WiFi for businesses, hotels and retail in Salta. Site survey first, WiFi 6/6E APs,
+        continuous roaming, captive portal and an isolated guest network. Even coverage, no dead zones.
+      </p>
+      <div class="mt-10 flex flex-wrap gap-4">
+        <a href="/ar/en/contact?ref=enterprise-wifi" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-primary">
+          Book a site survey in Salta
+          <svg class="ml-2 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+        <a href={`https://wa.me/${company.salesWhatsapp}?text=Hi%20Comway%2C%20I%20need%20enterprise%20WiFi%20in%20Salta`} target="_blank" rel="noopener" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-secondary">
+          Direct WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-20 sm:py-24" style="background: linear-gradient(180deg, #00081A 0%, #001025 100%);">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 prose-cw">
+      <h2 class="cw-h2">WiFi that works the way it should</h2>
+      <p>
+        Enterprise WiFi in Salta is not a bigger home router. It is infrastructure designed for 40, 200
+        or 2,000 devices to coexist without stepping on each other: L2 roaming (802.11r/k/v) across APs,
+        per-role VLANs, band steering, auto-regulated power and visibility into which client consumes
+        what. All of it managed from a console operated by our Salta NOC.
+      </p>
+      <p>
+        We deploy professional WiFi in Salta city, Cerrillos, San Lorenzo, Grand Bourg, Vaqueros,
+        Villa Palacios and Ciudad del Milagro. Every project starts with a real <strong>site survey</strong>
+        — not guesswork. We measure, we map, and only then we quote.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Enterprise WiFi services we offer in Salta</h2>
+      <ul class="cw-list">
+        <li><strong>Predictive site survey</strong> with Ekahau AI Pro over your venue's CAD plan in Salta.</li>
+        <li><strong>Active site survey</strong> on site with a reference AP to validate the design.</li>
+        <li><strong>WiFi 6 and WiFi 6E</strong> with Ubiquiti U6, Ruckus R550/R760, HPE Aruba AP-635 and Cisco Meraki MR46 APs.</li>
+        <li><strong>Continuous L2 roaming</strong> across APs (802.11r Fast Transition, 802.11k, 802.11v).</li>
+        <li><strong>Captive portal</strong> with login via SMS, social networks, form or voucher — branded with your Salta business identity.</li>
+        <li><strong>Isolated guest network</strong> on a dedicated VLAN, with QoS and bandwidth limits.</li>
+        <li><strong>Centralized management</strong>: UniFi Network / Aruba Central / Meraki Dashboard with 24/7 access.</li>
+        <li><strong>Outdoor WiFi</strong> IP67 for patios, country houses, parking lots and open spaces in Salta.</li>
+      </ul>
+
+      <h2 class="cw-h2 mt-12">Real use cases in Salta</h2>
+      <h3 class="cw-h3">Boutique hotels in downtown and Grand Bourg</h3>
+      <p>
+        30-80 room hotels in Salta city with even coverage in every room, a captive portal with
+        per-reservation vouchers and a separate administrative network. Ruckus APs with internal
+        antennas for their performance against the thick walls of Salta's traditional construction.
+      </p>
+      <h3 class="cw-h3">Retail and shopping in Ciudad del Milagro</h3>
+      <p>
+        Large stores with customer WiFi (with digital marketing via the captive portal), a separate
+        network for POS and stock, and APs in the warehouse with continuous roaming for mobile scanners.
+      </p>
+      <h3 class="cw-h3">3-floor corporate offices in Tres Cerritos</h3>
+      <p>
+        WiFi 6 with vertical roaming across floors, jitter-free video conferencing and VLANs for guests,
+        employees, IoT and cameras. Installation coordinated without disrupting operations.
+      </p>
+      <h3 class="cw-h3">Industry and warehouses in Villa Palacios and the industrial park</h3>
+      <p>
+        Salta industrial facilities with rugged WiFi for barcode scanners, operator tablets and SCADA
+        equipment. Industrial APs with extended temperature range and high-ceiling mounting.
+      </p>
+      <h3 class="cw-h3">Country houses and clubs in San Lorenzo and Vaqueros</h3>
+      <p>
+        Outdoor WiFi coverage with IP67 APs, mesh between buildings and event networks. Designed with
+        directional antennas so neighbors are not affected.
+      </p>
+
+      <h2 class="cw-h2 mt-12">How we work</h2>
+      <p>
+        We start with a site visit at your Salta location and a professional software survey. In 3-5
+        days you get a proposal with a heatmap, the exact AP count, recommended brand and schedule.
+        Installation by in-house crew, post-install coverage certification and training for your contact.
+      </p>
+
+      <p>
+        Many clients combine WiFi with <a href="/ar/en/dedicated-internet">Dedicated Internet in Salta</a>
+        and <a href="/ar/en/business-networks">business networks</a> as a single turnkey project.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Frequently asked questions</h2>
+      {faqs.map((f) => (
+        <details class="cw-faq">
+          <summary>{f.question}</summary>
+          <p>{f.answer}</p>
+        </details>
+      ))}
+
+      <div class="mt-16 rounded-2xl p-8 sm:p-10" style="background: linear-gradient(135deg, rgba(30,144,255,0.18), rgba(0,255,255,0.10)); border: 1px solid rgba(0,255,255,0.30);">
+        <h2 class="cw-h2" style="margin-top:0;">Free site survey in Salta</h2>
+        <p>
+          We coordinate a free site visit in Salta city and surroundings. Quote with heatmap in 5 days.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-4">
+          <a href="/ar/en/contact?ref=enterprise-wifi" class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-primary">Request site survey</a>
+          <a href={`tel:+${company.salesWhatsapp}`} class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-secondary">Call {company.salesPhone}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .cw-bigh1 { font-size: clamp(2.25rem, 5vw, 4rem); font-weight: 800; line-height: 1.06; letter-spacing: -0.025em; text-wrap: balance; background: linear-gradient(135deg, #FFFFFF 0%, #00FFFF 60%, #1E90FF 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .cw-h2 { font-size: clamp(1.6rem, 3vw, 2.25rem); font-weight: 800; letter-spacing: -0.02em; margin-top: 2.5rem; margin-bottom: 1rem; }
+    .cw-h3 { font-size: 1.25rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.5rem; color: var(--color-accent-cyan, #00FFFF); }
+    .prose-cw p { line-height: 1.75; margin: 0.75rem 0; color: rgba(230, 240, 255, 0.85); text-wrap: pretty; }
+    .prose-cw strong { color: #FFFFFF; }
+    .prose-cw a { color: #00FFFF; text-decoration: underline; }
+    .cw-list { margin: 1rem 0; padding-left: 1.25rem; line-height: 1.85; color: rgba(230,240,255,0.85); }
+    .cw-list li { margin: 0.4rem 0; list-style: disc; }
+    .cw-faq { margin: 0.75rem 0; padding: 1rem 1.25rem; border-radius: 12px; border: 1px solid rgba(0,255,255,0.18); background: linear-gradient(135deg, rgba(0,42,85,0.45), rgba(0,21,43,0.45)); }
+    .cw-faq summary { cursor: pointer; font-weight: 600; color: #FFFFFF; list-style: none; }
+    .cw-faq summary::-webkit-details-marker { display: none; }
+    .cw-faq[open] summary { color: var(--color-accent-cyan, #00FFFF); }
+    .cw-faq p { margin-top: 0.75rem; line-height: 1.7; color: rgba(230,240,255,0.82); }
+  </style>
+</CountryLayout>

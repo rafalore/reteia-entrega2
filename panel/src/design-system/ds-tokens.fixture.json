@@ -1,0 +1,505 @@
+{
+  "contract": "FROZEN@1.0.0",
+  "source": "/mnt/mail/shared/reteia-delivery/ds.css",
+  "sourceSha256": "8129aca14adfc3f07f98650d6875910f9a47ae6b4128d0e439d804e1d34132ff",
+  "note": "Canonical SgChat design-token catalog. Regenerate with scripts/generate-ds-fixture.ts when the canonical ds.css changes; the gate test src/ds-tokens.test.ts compares public/css/design-tokens.css against this fixture.",
+  "tokens": [
+    {
+      "name": "--ds-bg",
+      "theme": "light",
+      "canonical": "#f4f6fb",
+      "panel": "var(--bg)",
+      "role": "Page background (app canvas)"
+    },
+    {
+      "name": "--ds-surface",
+      "theme": "light",
+      "canonical": "#ffffff",
+      "panel": "var(--card)",
+      "role": "Card / elevated surface"
+    },
+    {
+      "name": "--ds-surface-2",
+      "theme": "light",
+      "canonical": "#f7f9fc",
+      "panel": "var(--bg2)",
+      "role": "Secondary surface (subtle fills, footers)"
+    },
+    {
+      "name": "--ds-line",
+      "theme": "light",
+      "canonical": "#e3e8f0",
+      "panel": "var(--border)",
+      "role": "Default border / hairline"
+    },
+    {
+      "name": "--ds-line-strong",
+      "theme": "light",
+      "canonical": "#cfd8e6",
+      "panel": "#cfd8e6",
+      "role": "Emphasized border (inputs, popovers)"
+    },
+    {
+      "name": "--ds-text",
+      "theme": "light",
+      "canonical": "#1b2433",
+      "panel": "var(--text)",
+      "role": "Primary text"
+    },
+    {
+      "name": "--ds-text-soft",
+      "theme": "light",
+      "canonical": "#46566b",
+      "panel": "var(--muted)",
+      "role": "Secondary text"
+    },
+    {
+      "name": "--ds-muted",
+      "theme": "light",
+      "canonical": "#5e6d87",
+      "panel": "var(--muted)",
+      "role": "Muted / helper text"
+    },
+    {
+      "name": "--ds-primary",
+      "theme": "light",
+      "canonical": "var(--sg-color-action)",
+      "panel": "var(--brand-primary)",
+      "role": "Brand action color (comway brand contract: blue-600)"
+    },
+    {
+      "name": "--ds-primary-700",
+      "theme": "light",
+      "canonical": "#4338ca",
+      "panel": "var(--brand-primary-hover)",
+      "role": "Primary hover / active"
+    },
+    {
+      "name": "--ds-primary-soft",
+      "theme": "light",
+      "canonical": "#eef0fe",
+      "panel": "var(--cyan-soft)",
+      "role": "Soft primary tint fill"
+    },
+    {
+      "name": "--ds-btn-primary-text",
+      "theme": "light",
+      "canonical": "#fff",
+      "panel": "var(--on-accent)",
+      "role": "Text on primary buttons"
+    },
+    {
+      "name": "--ds-accent",
+      "theme": "light",
+      "canonical": "#0ea5e9",
+      "panel": "var(--brand-secondary)",
+      "role": "Secondary accent (comway brand contract: violet-600)"
+    },
+    {
+      "name": "--ds-ok",
+      "theme": "light",
+      "canonical": "var(--sg-color-success)",
+      "panel": "var(--success)",
+      "role": "Success action fill"
+    },
+    {
+      "name": "--ds-on-ok",
+      "theme": "light",
+      "canonical": "#062012",
+      "panel": "#062012",
+      "role": "Text on success fills (AA both themes)"
+    },
+    {
+      "name": "--ds-ok-text",
+      "theme": "light",
+      "canonical": "#15803d",
+      "panel": "var(--success-text)",
+      "role": "Success text on surfaces (AA)"
+    },
+    {
+      "name": "--ds-ok-soft",
+      "theme": "light",
+      "canonical": "#e7f6ec",
+      "panel": "var(--success-bg)",
+      "role": "Soft success tint fill"
+    },
+    {
+      "name": "--ds-warn",
+      "theme": "light",
+      "canonical": "var(--sg-color-warning)",
+      "panel": "var(--warning)",
+      "role": "Warning amber"
+    },
+    {
+      "name": "--ds-warn-soft",
+      "theme": "light",
+      "canonical": "#fdf2e0",
+      "panel": "#fdf2e0",
+      "role": "Soft warning tint fill"
+    },
+    {
+      "name": "--ds-danger",
+      "theme": "light",
+      "canonical": "var(--sg-color-danger)",
+      "panel": "var(--danger)",
+      "role": "Danger action fill"
+    },
+    {
+      "name": "--ds-danger-soft",
+      "theme": "light",
+      "canonical": "#fdeaea",
+      "panel": "var(--danger-bg)",
+      "role": "Soft danger tint fill"
+    },
+    {
+      "name": "--ds-info-soft",
+      "theme": "light",
+      "canonical": "#e8f1fd",
+      "panel": "#e8f1fd",
+      "role": "Soft info tint fill"
+    },
+    {
+      "name": "--ds-info-line",
+      "theme": "light",
+      "canonical": "#bcd6f7",
+      "panel": "#bcd6f7",
+      "role": "Info border"
+    },
+    {
+      "name": "--ds-font",
+      "theme": "light",
+      "canonical": "var(--sg-font-ui)",
+      "panel": "var(--font-body)",
+      "role": "UI font family"
+    },
+    {
+      "name": "--ds-font-mono",
+      "theme": "light",
+      "canonical": "var(--sg-font-mono)",
+      "panel": "var(--font-mono)",
+      "role": "Mono font (technical data only)"
+    },
+    {
+      "name": "--ds-fs-xs",
+      "theme": "light",
+      "canonical": ".75rem",
+      "panel": ".75rem",
+      "role": "Font size XS"
+    },
+    {
+      "name": "--ds-fs-sm",
+      "theme": "light",
+      "canonical": ".84rem",
+      "panel": ".84rem",
+      "role": "Font size SM"
+    },
+    {
+      "name": "--ds-fs-md",
+      "theme": "light",
+      "canonical": ".95rem",
+      "panel": ".95rem",
+      "role": "Font size MD (base)"
+    },
+    {
+      "name": "--ds-fs-lg",
+      "theme": "light",
+      "canonical": "1.12rem",
+      "panel": "1.12rem",
+      "role": "Font size LG"
+    },
+    {
+      "name": "--ds-fs-xl",
+      "theme": "light",
+      "canonical": "1.4rem",
+      "panel": "1.4rem",
+      "role": "Font size XL (headings)"
+    },
+    {
+      "name": "--ds-lh",
+      "theme": "light",
+      "canonical": "1.5",
+      "panel": "1.5",
+      "role": "Base line height"
+    },
+    {
+      "name": "--ds-fw-med",
+      "theme": "light",
+      "canonical": "550",
+      "panel": "550",
+      "role": "Medium font weight"
+    },
+    {
+      "name": "--ds-fw-bold",
+      "theme": "light",
+      "canonical": "680",
+      "panel": "680",
+      "role": "Bold font weight"
+    },
+    {
+      "name": "--ds-s1",
+      "theme": "light",
+      "canonical": "var(--sg-space-1)",
+      "panel": "var(--space-1)",
+      "role": "Spacing 4px"
+    },
+    {
+      "name": "--ds-s2",
+      "theme": "light",
+      "canonical": "var(--sg-space-2)",
+      "panel": "var(--space-2)",
+      "role": "Spacing 8px"
+    },
+    {
+      "name": "--ds-s3",
+      "theme": "light",
+      "canonical": "var(--sg-space-3)",
+      "panel": "var(--space-3)",
+      "role": "Spacing 12px"
+    },
+    {
+      "name": "--ds-s4",
+      "theme": "light",
+      "canonical": "var(--sg-space-4)",
+      "panel": "var(--space-4)",
+      "role": "Spacing 16px"
+    },
+    {
+      "name": "--ds-s5",
+      "theme": "light",
+      "canonical": "var(--sg-space-6)",
+      "panel": "var(--space-6)",
+      "role": "Spacing 24px"
+    },
+    {
+      "name": "--ds-s6",
+      "theme": "light",
+      "canonical": "var(--sg-space-8)",
+      "panel": "var(--space-8)",
+      "role": "Spacing 32px"
+    },
+    {
+      "name": "--ds-s8",
+      "theme": "light",
+      "canonical": "var(--sg-space-12)",
+      "panel": "var(--space-12)",
+      "role": "Spacing 48px"
+    },
+    {
+      "name": "--ds-r-sm",
+      "theme": "light",
+      "canonical": "var(--sg-radius-sm)",
+      "panel": "6px",
+      "role": "Radius small (tags, small controls)"
+    },
+    {
+      "name": "--ds-r-md",
+      "theme": "light",
+      "canonical": "10px",
+      "panel": "var(--radius-btn)",
+      "role": "Radius medium (buttons/inputs; comway brand: 8px)"
+    },
+    {
+      "name": "--ds-r-lg",
+      "theme": "light",
+      "canonical": "14px",
+      "panel": "var(--radius-card)",
+      "role": "Radius large (cards; comway brand: 16px)"
+    },
+    {
+      "name": "--ds-r-pill",
+      "theme": "light",
+      "canonical": "999px",
+      "panel": "var(--radius-chip)",
+      "role": "Radius pill (fully round)"
+    },
+    {
+      "name": "--ds-sh-1",
+      "theme": "light",
+      "canonical": "var(--sg-shadow-1)",
+      "panel": "0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08)",
+      "role": "Shadow elevation 1 (cards)"
+    },
+    {
+      "name": "--ds-sh-2",
+      "theme": "light",
+      "canonical": "var(--sg-shadow-2)",
+      "panel": "0 4px 12px rgba(16,24,40,.08), 0 2px 4px rgba(16,24,40,.05)",
+      "role": "Shadow elevation 2 (raised)"
+    },
+    {
+      "name": "--ds-sh-3",
+      "theme": "light",
+      "canonical": "var(--sg-shadow-3)",
+      "panel": "0 12px 32px rgba(16,24,40,.14)",
+      "role": "Shadow elevation 3 (popovers, modals)"
+    },
+    {
+      "name": "--ds-focus",
+      "theme": "light",
+      "canonical": "0 0 0 3px rgba(79,70,229,.30)",
+      "panel": "var(--focus-ring)",
+      "role": "Accessible focus ring"
+    },
+    {
+      "name": "--ds-dur",
+      "theme": "light",
+      "canonical": "var(--sg-dur-normal)",
+      "panel": "var(--transition-fast)",
+      "role": "Base transition duration"
+    },
+    {
+      "name": "--ds-bg",
+      "theme": "dark",
+      "canonical": "#0f1419",
+      "panel": null,
+      "role": "Page background (app canvas)"
+    },
+    {
+      "name": "--ds-surface",
+      "theme": "dark",
+      "canonical": "#1a212b",
+      "panel": null,
+      "role": "Card / elevated surface"
+    },
+    {
+      "name": "--ds-surface-2",
+      "theme": "dark",
+      "canonical": "#222c38",
+      "panel": null,
+      "role": "Secondary surface (subtle fills, footers)"
+    },
+    {
+      "name": "--ds-line",
+      "theme": "dark",
+      "canonical": "#2c3744",
+      "panel": null,
+      "role": "Default border / hairline"
+    },
+    {
+      "name": "--ds-line-strong",
+      "theme": "dark",
+      "canonical": "#3a4757",
+      "panel": "#3a4757",
+      "role": "Emphasized border (inputs, popovers)"
+    },
+    {
+      "name": "--ds-text",
+      "theme": "dark",
+      "canonical": "#e6edf3",
+      "panel": null,
+      "role": "Primary text"
+    },
+    {
+      "name": "--ds-text-soft",
+      "theme": "dark",
+      "canonical": "#c2ccd8",
+      "panel": null,
+      "role": "Secondary text"
+    },
+    {
+      "name": "--ds-muted",
+      "theme": "dark",
+      "canonical": "#8b97a4",
+      "panel": null,
+      "role": "Muted / helper text"
+    },
+    {
+      "name": "--ds-primary",
+      "theme": "dark",
+      "canonical": "var(--sg-color-action)",
+      "panel": null,
+      "role": "Brand action color (comway brand contract: blue-600)"
+    },
+    {
+      "name": "--ds-primary-700",
+      "theme": "dark",
+      "canonical": "#6d63f5",
+      "panel": null,
+      "role": "Primary hover / active"
+    },
+    {
+      "name": "--ds-primary-soft",
+      "theme": "dark",
+      "canonical": "#232a52",
+      "panel": null,
+      "role": "Soft primary tint fill"
+    },
+    {
+      "name": "--ds-btn-primary-text",
+      "theme": "dark",
+      "canonical": "#0d0f1c",
+      "panel": null,
+      "role": "Text on primary buttons"
+    },
+    {
+      "name": "--ds-ok-text",
+      "theme": "dark",
+      "canonical": "#4ade80",
+      "panel": null,
+      "role": "Success text on surfaces (AA)"
+    },
+    {
+      "name": "--ds-ok-soft",
+      "theme": "dark",
+      "canonical": "#14301f",
+      "panel": null,
+      "role": "Soft success tint fill"
+    },
+    {
+      "name": "--ds-warn",
+      "theme": "dark",
+      "canonical": "var(--sg-color-warning)",
+      "panel": null,
+      "role": "Warning amber"
+    },
+    {
+      "name": "--ds-warn-soft",
+      "theme": "dark",
+      "canonical": "#332314",
+      "panel": "#332314",
+      "role": "Soft warning tint fill"
+    },
+    {
+      "name": "--ds-danger-soft",
+      "theme": "dark",
+      "canonical": "#3a1818",
+      "panel": null,
+      "role": "Soft danger tint fill"
+    },
+    {
+      "name": "--ds-info-soft",
+      "theme": "dark",
+      "canonical": "#15263a",
+      "panel": "#15263a",
+      "role": "Soft info tint fill"
+    },
+    {
+      "name": "--ds-info-line",
+      "theme": "dark",
+      "canonical": "#284a72",
+      "panel": "#284a72",
+      "role": "Info border"
+    },
+    {
+      "name": "--ds-sh-1",
+      "theme": "dark",
+      "canonical": "var(--sg-shadow-1)",
+      "panel": "0 1px 2px rgba(0,0,0,.4)",
+      "role": "Shadow elevation 1 (cards)"
+    },
+    {
+      "name": "--ds-sh-2",
+      "theme": "dark",
+      "canonical": "var(--sg-shadow-2)",
+      "panel": "0 4px 12px rgba(0,0,0,.45)",
+      "role": "Shadow elevation 2 (raised)"
+    },
+    {
+      "name": "--ds-sh-3",
+      "theme": "dark",
+      "canonical": "var(--sg-shadow-3)",
+      "panel": "0 12px 32px rgba(0,0,0,.55)",
+      "role": "Shadow elevation 3 (popovers, modals)"
+    }
+  ]
+}

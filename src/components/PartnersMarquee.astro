@@ -1,0 +1,32 @@
+---
+/**
+ * PartnersMarquee — empresas con las que trabajó Comway (carrusel infinito).
+ * Reemplaza Partners.astro (grid → marquee).
+ */
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+import LogoMarquee from './LogoMarquee.astro';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+const partners = [
+  { slug: 'zte',           name: 'ZTE' },
+  { slug: 'huawei',        name: 'Huawei' },
+  { slug: 'telecom',       name: 'Telecom Argentina' },
+  { slug: 'claro',         name: 'Claro' },
+  { slug: 'jujuy_digital', name: 'Jujuy Digital' },
+  { slug: 'refsa',         name: 'REFSA' },
+  { slug: 'gob_salta',     name: 'Gobierno de Salta' },
+  { slug: 'gob_jujuy',     name: 'Gobierno de Jujuy' },
+];
+---
+
+<LogoMarquee
+  id="empresas"
+  heading={t('redesign.partners.heading')}
+  intro={t('redesign.partners.intro')}
+  logos={partners}
+  basePath="/logos/clients"
+  duration={32}
+  background="darkcards"
+/>

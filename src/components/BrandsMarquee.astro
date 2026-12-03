@@ -1,0 +1,46 @@
+---
+/**
+ * BrandsMarquee — marcas que Comway integra/distribuye (carrusel infinito).
+ * Reemplaza Brands.astro (grid agrupado → marquee único).
+ */
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+import LogoMarquee from './LogoMarquee.astro';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+const brands = [
+  { slug: 'mikrotik',    name: 'MikroTik' },
+  { slug: 'ubiquiti',    name: 'Ubiquiti' },
+  { slug: 'cisco',       name: 'Cisco' },
+  { slug: 'huawei',      name: 'Huawei' },
+  { slug: 'zte',         name: 'ZTE' },
+  { slug: 'ruijie',      name: 'Ruijie' },
+  { slug: 'fiberhome',   name: 'FiberHome' },
+  { slug: 'tplink',      name: 'TP-Link' },
+  { slug: 'cambium',     name: 'Cambium Networks' },
+  { slug: 'milesight',   name: 'Milesight', src: '/logos/brands/milesight.webp' },
+  { slug: 'abb',         name: 'ABB' },
+  { slug: 'dahua',       name: 'Dahua' },
+  { slug: 'hikvision',   name: 'Hikvision' },
+  { slug: 'zkteco',      name: 'ZKTeco' },
+  { slug: 'glctec',      name: 'GLC Tec' },
+  { slug: 'qnap',        name: 'QNAP' },
+  { slug: 'shelly',      name: 'Shelly' },
+  { slug: 'control4',    name: 'Control4' },
+  { slug: 'fibaro',      name: 'Fibaro' },
+  { slug: 'grandstream', name: 'Grandstream' },
+  { slug: 'eaton',       name: 'Eaton' },
+  { slug: 'apc',         name: 'APC' },
+];
+---
+
+<LogoMarquee
+  id="marcas"
+  heading={t('redesign.brands.heading')}
+  intro={t('redesign.brands.intro')}
+  logos={brands}
+  basePath="/logos/brands"
+  duration={45}
+  background="darkcards"
+/>

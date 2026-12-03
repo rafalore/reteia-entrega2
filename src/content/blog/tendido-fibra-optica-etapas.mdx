@@ -1,0 +1,189 @@
+---
+title: "Tendido de fibra óptica: etapas reales de un proyecto, del proyecto al splicing"
+description: "Cómo se ejecuta un proyecto de fibra óptica de principio a fin: relevamiento, diseño, tendido, fusión, certificación con OTDR y entrega."
+slug: "tendido-fibra-optica-etapas"
+pubDate: 2026-05-04
+updatedDate: 2026-05-04
+author: "Equipo Comway"
+category: "obras-telco"
+country: "both"
+tags: ["fibra-optica", "obras", "splicing", "otdr", "ftth"]
+heroImage: "/blog/tendido-fibra-optica-etapas-hero.webp"
+heroAlt: "Técnico realizando fusión de fibra óptica con empalmadora arc-fusion y kit de pelado"
+draft: false
+sources:
+  - title: "FOA — Fiber Optic Association Tech Resources"
+    url: "https://www.thefoa.org/tech/"
+  - title: "Wikipedia — Optical fiber cable"
+    url: "https://en.wikipedia.org/wiki/Optical_fiber_cable"
+  - title: "Wikipedia — Optical time-domain reflectometer (OTDR)"
+    url: "https://en.wikipedia.org/wiki/Optical_time-domain_reflectometer"
+  - title: "Wikipedia — Fusion splicing"
+    url: "https://en.wikipedia.org/wiki/Fusion_splicing"
+---
+
+# Tendido de fibra óptica: etapas reales de un proyecto
+
+"Hay que tirar fibra hasta tal lugar" suena simple cuando se dice rápido. En la realidad, un proyecto de fibra óptica bien hecho atraviesa seis etapas, cada una con sus criterios técnicos y sus puntos de control. Saltarse una termina costando el doble en revisitas.
+
+Este post recorre las etapas como las ejecuta una empresa de obras telco, con foco en lo que el cliente final tiene que entender para evaluar presupuestos y validar entregables.
+
+## Etapa 1 — Relevamiento de sitio
+
+Antes de diseñar nada se camina la traza. El relevamiento contempla:
+
+- **Origen** (POP, sala de servidores, central): ubicación exacta, cuarto técnico, energía disponible, tierra, espacio en racks o gabinetes.
+- **Destino**: idem.
+- **Recorrido posible**: ductos existentes, postes (con permiso del propietario de la postería), cámaras de inspección, edificios a atravesar.
+- **Cruces críticos**: rutas, vías de tren, puentes, ríos, propiedades privadas.
+- **Distancia aproximada** y altimetría.
+
+Salida del relevamiento: croquis con cotas, fotos, lista de permisos a gestionar y estimación de hilos / metros / herrajes.
+
+## Etapa 2 — Diseño y selección de materiales
+
+Con el relevamiento se define:
+
+### Tipo de cable
+
+Wikipedia lista los principales tipos de fibra ([fuente](https://en.wikipedia.org/wiki/Optical_fiber_cable)):
+
+- **Single-mode (OS1, OS2)**: para enlaces largos y alta capacidad. Atenuación típica de 0.35 dB/km a 1310 nm y 0.25 dB/km a 1550 nm.
+- **Multi-mode (OM3, OM4, OM5)**: para distancias cortas, típicamente intra-edificio o intra-datacenter.
+- **POF (plástico)**: nichos muy específicos.
+
+Para tendidos de telco se usa casi siempre **single-mode**.
+
+### Construcción del cable
+
+- **ADSS** (*All-Dielectric Self-Supporting*): para postería, sin elementos metálicos, soporta su propio peso.
+- **OPGW** (*Optical Ground Wire*): integrado al cable de guardia de líneas de alta tensión.
+- **Loose-tube**: el más común para canalizaciones, fibra protegida en tubos rellenos de gel.
+- **Tight-buffered**: para uso interior.
+- **Drop-fiber / FTTH-drop**: cable final liviano para acometida al cliente.
+
+### Cantidad de hilos
+
+Se diseña con **margen**. Si el proyecto necesita 6 hilos, se tiende un cable de 12 o 24. El costo incremental es bajo y el costo de no tener hilos cuando se necesitan después es altísimo (rehacer la obra).
+
+### Estándares de referencia
+
+Los cables de telecomunicaciones cumplen normas como **IEC 60794** (familia de especificaciones para cables ópticos) y, en redes externas, las recomendaciones **ITU-T G.652/G.657** para las características de la fibra single-mode.
+
+## Etapa 3 — Logística y permisos
+
+A menudo lo que demora más:
+
+- Permisos municipales para zanjeo o uso de postería.
+- Acuerdos con propietarios de postes (cooperativas eléctricas, otras telcos).
+- Permisos en consorcios para acometida en edificios.
+- Cierres de calzada, señalización vial.
+- Logística de bobinas (las bobinas grandes son pesadas y caras de mover).
+
+Una semana mal estimada en permisos puede atrasar un mes de obra.
+
+## Etapa 4 — Tendido
+
+Según el tipo:
+
+### Aéreo (postería)
+
+Se tienden los cables sobre postería existente con herrajes (preformados, abrazaderas, clamps según fabricante). Importa:
+
+- Respetar **tensión máxima** del cable (NESC tension limits o el equivalente del fabricante).
+- Mantener **flecha** correcta para no pasar tensión a los empalmes.
+- Dejar **reservas** (loops) en cada poste con caja para futuras intervenciones.
+
+### Subterráneo
+
+Se pasa por ductos preexistentes con sondas o se hace zanjeo nuevo. Importa:
+
+- **Tritubos** o triducts para alojar más cables sin volver a romper.
+- **Cinta de advertencia** sobre el ducto (la fibra cortada por una retroexcavadora ajena es la primera causa de cortes).
+- **Cámaras de inspección** cada cierta distancia (típicamente 200-500 m) para acceso futuro.
+
+### Por edificios
+
+- Bandejas portacables, cable-trays.
+- Respetar **radio de curvatura mínimo** (típicamente 30 mm para drop-fiber, 60-150 mm para troncales).
+- Aislación térmica si pasa cerca de motores, transformadores o calefacción.
+
+## Etapa 5 — Empalme (splicing)
+
+Donde termina un cable y empieza otro, hay un empalme. Hay dos métodos:
+
+### Fusión (arc-fusion splicing)
+
+Wikipedia describe el proceso: "el método de unir dos fibras ópticas terminal a terminal con calor" mediante un arco eléctrico controlado en una empalmadora especializada ([fuente](https://en.wikipedia.org/wiki/Fusion_splicing)). Las fibras quedan **fundidas en una sola**.
+
+- Pérdida típica: **0.05 a 0.1 dB** por empalme.
+- Reflectancia: prácticamente nula.
+- Es la opción profesional estándar para troncales.
+
+### Mecánico
+
+Las dos fibras se alinean dentro de un manguito con gel de adaptación de índice. No hay fusión.
+
+- Pérdida típica: **0.1 a 0.3 dB**.
+- Más rápido (no requiere fusionadora) pero menos confiable a largo plazo.
+- Usado en reparaciones de emergencia o en última milla simple.
+
+### Cajas de empalme
+
+Los empalmes terminados se alojan en **cajas estancas** (NAPs, cajas mufa, cierres) que protegen del agua, vibraciones y manipulación. Cada caja debe estar **etiquetada** con el ID del proyecto y mapear cada hilo.
+
+Wikipedia indica que cada empalme agrega **aproximadamente 0.1 dB** de pérdida, y cada conector aproximadamente 0.6 dB ([fuente](https://en.wikipedia.org/wiki/Optical_fiber_cable)). Sumar empalmes y conectores excesivos degrada el balance óptico.
+
+## Etapa 6 — Certificación con OTDR
+
+El **OTDR** (*Optical Time-Domain Reflectometer*) es el instrumento que valida el tendido. Wikipedia lo describe como "un instrumento óptico-electrónico usado para caracterizar una fibra óptica" mediante el envío de pulsos láser y la medición de reflejos ([fuente](https://en.wikipedia.org/wiki/Optical_time-domain_reflectometer)).
+
+Salida del OTDR: una **traza** que muestra la atenuación a lo largo de la fibra, identificando cada empalme y conector como un escalón. Lo que se valida:
+
+1. **Atenuación total** del enlace dentro del balance de diseño.
+2. **Pérdida en cada empalme** dentro de spec (≤ 0.1 dB).
+3. **Reflectancias** dentro de límite (especialmente en conectores APC vs UPC).
+4. **Ausencia de macrocurvaturas** (curvas demasiado cerradas que generan pérdida).
+5. **Longitud real** del enlace.
+
+La certificación se entrega en formato `.sor` (estándar Telcordia) y se guarda como evidencia. Una obra sin trazas OTDR no está terminada.
+
+## Documentación de cierre
+
+Un proyecto cerrado y entregable incluye:
+
+- **Croquis as-built** con la traza real, empalmes y reservas.
+- **Mapeo de hilos** (qué hilo va de dónde a dónde, con etiquetas físicas y ID).
+- **Trazas OTDR** de todos los hilos en al menos un sentido (mejor en ambos).
+- **Lista de materiales utilizados** (cables, conectores, cajas, herrajes).
+- **Permisos** otorgados por terceros, por si hay que volver.
+- **Garantía** del trabajo (típicamente 12-24 meses sobre fusiones y herrajes).
+
+## Errores comunes en obras de fibra
+
+### "El cable es nuevo, no certificamos"
+
+Falso. La fibra puede llegar perfecta de fábrica y degradarse en el traslado, o quedar con curvatura mal hecha en el tendido. La OTDR es la única evidencia objetiva.
+
+### "Hicimos el empalme con un kit mecánico"
+
+Para troncal, no. Para una reparación de emergencia mientras llega el técnico con fusionadora, sí —pero documentado, y reemplazado por fusión en cuanto se pueda.
+
+### "No dejamos reservas"
+
+Cuando un poste se cae o un ducto se inunda, las reservas son lo que permite refusionar sin re-tender. Sin reservas, hay que volver a tirar el cable entero.
+
+### "No etiquetamos las cajas"
+
+Dos años después, nadie sabe qué hilo va a dónde. Cualquier intervención requiere recolección desde cero.
+
+## Conclusión
+
+Un tendido de fibra es una **obra de infraestructura**, no un servicio "que se contrata y se conecta". El valor de hacerla bien se ve a 5 o 10 años: los enlaces siguen funcionando con la atenuación de diseño, las reparaciones son acotadas, y futuras ampliaciones aprovechan los hilos de reserva. Lo barato siempre sale caro cuando hay que volver a abrir la zanja.
+
+## Fuentes y referencias
+
+- [FOA — The Fiber Optic Association](https://www.thefoa.org/tech/)
+- [Wikipedia — Optical fiber cable](https://en.wikipedia.org/wiki/Optical_fiber_cable)
+- [Wikipedia — OTDR](https://en.wikipedia.org/wiki/Optical_time-domain_reflectometer)
+- [Wikipedia — Fusion splicing](https://en.wikipedia.org/wiki/Fusion_splicing)

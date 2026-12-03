@@ -1,0 +1,87 @@
+---
+import { languages, type Lang } from '../i18n/ui';
+import { getLangFromUrl, getLocalizedUrl } from '../i18n/utils';
+
+const currentLang = getLangFromUrl(Astro.url);
+const langs = Object.keys(languages) as Lang[];
+---
+
+<div class="relative" data-lang-switcher>
+  <button
+    type="button"
+    class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium focus:outline-none"
+    style="border: 1px solid rgba(0,255,255,0.3); color: var(--color-text-muted); background: rgba(0,21,43,0.6);"
+    aria-haspopup="true"
+    aria-expanded="false"
+    data-lang-trigger
+  >
+    <span class="font-mono uppercase">{currentLang}</span>
+    <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+      <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.06l3.71-3.83a.75.75 0 111.08 1.04l-4.25 4.39a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+    </svg>
+  </button>
+
+  <ul
+    class="absolute right-0 z-50 mt-2 hidden w-44 rounded-md py-1 shadow-lg"
+    style="background: rgba(0, 21, 43, 0.96); border: 1px solid rgba(0,255,255,0.25); backdrop-filter: blur(8px);"
+    data-lang-menu
+    role="menu"
+  >
+    {langs.map((l) => (
+      <li role="none">
+        <a
+          role="menuitem"
+          href={getLocalizedUrl(Astro.url, l)}
+          class:list={[
+            'block px-3 py-2 text-sm transition',
+            l === currentLang ? 'font-semibold' : '',
+          ]}
+          style={l === currentLang ? 'color: var(--color-accent-cyan);' : 'color: var(--color-text-muted);'}
+          hreflang={l}
+        >
+          <span class="font-mono uppercase mr-2 text-xs" style="color: var(--color-text-dim);">{l}</span>
+          {languages[l]}
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<script>
+  const init = () => {
+    document.querySelectorAll('[data-lang-switcher]').forEach((el) => {
+      if ((el as any)._cwBound) return;
+      (el as any)._cwBound = true;
+      const trigger = el.querySelector('[data-lang-trigger]') as HTMLButtonElement | null;
+      const menu = el.querySelector('[data-lang-menu]') as HTMLElement | null;
+      if (!trigger || !menu) return;
+      const toggle = (e: Event) => {
+        e.stopPropagation();
+        e.preventDefault();
+        const open = !menu.classList.contains('hidden');
+        document.querySelectorAll('[data-lang-menu]').forEach((m) => m.classList.add('hidden'));
+        if (open) {
+          menu.classList.add('hidden');
+          trigger.setAttribute('aria-expanded', 'false');
+        } else {
+          menu.classList.remove('hidden');
+          trigger.setAttribute('aria-expanded', 'true');
+        }
+      };
+      trigger.addEventListener('click', toggle);
+      // Persistir elección al cliquear un idioma
+      menu.querySelectorAll('a[hreflang]').forEach((a) => {
+        a.addEventListener('click', () => {
+          const l = a.getAttribute('hreflang');
+          if (l) try { localStorage.setItem('cw-lang', l); } catch {}
+        });
+      });
+    });
+    document.addEventListener('click', () => {
+      document.querySelectorAll('[data-lang-menu]').forEach((m) => m.classList.add('hidden'));
+      document.querySelectorAll('[data-lang-trigger]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+    });
+  };
+  init();
+  document.addEventListener('astro:page-load', init);
+</script>

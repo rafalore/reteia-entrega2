@@ -1,0 +1,9 @@
+---
+import CountryLayout from '../../../../layouts/CountryLayout.astro';
+import HomeServices from '../../../../components/HomeServices.astro';
+import { useTranslations } from '../../../../i18n/utils';
+const t = useTranslations('pt');
+---
+<CountryLayout country="py" title={t('home.title') + ' — Comway Paraguay'} description="Serviços residenciais Comway: fibra óptica, Wi-Fi, câmeras de segurança, automação residencial e energia solar — projetados, instalados e mantidos pela nossa equipe.">
+  <HomeServices />
+</CountryLayout>

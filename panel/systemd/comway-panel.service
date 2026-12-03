@@ -1,0 +1,17 @@
+[Unit]
+Description=Comway AI Panel
+After=network.target
+
+[Service]
+Type=simple
+# IMPORTANTE: ajustar WorkingDirectory a la ruta real donde se clonó el proyecto.
+# %h se expande al home del usuario (ej. /home/usuario).
+WorkingDirectory=%h/comway-FINAL/panel
+ExecStart=%h/.bun/bin/bun run src/index.ts
+Restart=always
+RestartSec=5
+Environment=NODE_ENV=production
+Environment="PATH=%h/.bun/bin:/usr/local/bin:/usr/bin:/bin"
+
+[Install]
+WantedBy=default.target

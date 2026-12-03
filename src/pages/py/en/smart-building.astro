@@ -1,0 +1,140 @@
+---
+/*
+ * Landing EN (CW-152-PY) — Domótica / smart building en Asunción, Paraguay
+ * Adaptada de la landing AR CW-152 (src/pages/ar/en/smart-building.astro).
+ * - Sin licencia ISP, sin ENACOM, sin precios en USD (presupuesto a medida).
+ * - Tilt B2B: edificio corporativo Asunción; use cases con geo PY.
+ */
+import { COMPANIES, yearsInBusiness } from '../../../i18n/companies';
+import CountryLayout from '../../../layouts/CountryLayout.astro';
+
+const company = COMPANIES.py;
+const years = yearsInBusiness();
+const schemaCities = ['Asunción', 'Fernando de la Mora', 'San Lorenzo', 'Luque', 'Mariano Roque Alonso', 'Ñemby', 'Lambaré'];
+const base = '/py/en';
+const ogImage = '/og/domotica.png';
+
+const title = 'Home Automation Paraguay · Smart homes & building automation in Asunción | Comway';
+const description = `Home automation and smart building in Asunción and the metropolitan area of Paraguay: intelligent lighting, climate, security, blinds and energy control for homes and corporate buildings. ${years}+ years of experience. Get a quote.`;
+const keywords = [
+  'home automation Paraguay',
+  'smart home Asunción',
+  'building automation',
+  'smart building',
+  'intelligent lighting',
+  'climate control',
+  'domotics Paraguay',
+];
+
+const faqs = [
+  {
+    q: 'How much does a home automation installation cost in Paraguay?',
+    a: 'It depends on the size of the property, the systems to automate (lighting, climate, blinds, security) and the level of integration. After a technical visit we give you a closed quote in guaraníes (PYG) with every itemized component and installation task. Request a quote with no obligation.',
+  },
+  {
+    q: 'Can I automate my home without tearing down walls?',
+    a: 'In many cases yes. There are wireless solutions that automate lighting, climate and blinds without major works, ideal for finished homes. In new construction or renovation we can also run wired infrastructure for maximum reliability.',
+  },
+  {
+    q: 'What happens if the Internet connection fails?',
+    a: 'The automation works locally: lights, blinds and climate continue to respond from wall switches and local control, even with no connection. Remote access from your phone needs connectivity, but your house never stops responding.',
+  },
+  {
+    q: 'Do you automate corporate buildings and offices?',
+    a: 'Yes. We design and deploy building automation for corporate offices, meeting rooms, common areas and technical rooms in Asunción: lighting scenes, climate control, presence-based automation and energy management.',
+  },
+];
+---
+
+<CountryLayout
+  country="py"
+  title={title}
+  description={description}
+  keywords={keywords}
+  currentLocale="en"
+  company={company}
+  faqs={faqs}
+  schemaType="service"
+  schemaCities={schemaCities}
+  ogImage={ogImage}
+  ogType="website"
+  heroTitle={`Home automation & smart building in <span class="text-[#4fd8c8]">Paraguay</span>`}
+  heroSubtitle="Smart homes and corporate buildings in Asunción and the metropolitan area: lighting, climate, security, blinds and energy control, designed, installed and supported by one accountable team."
+  chip="B2B · ASUNCIÓN · PARAGUAY"
+  breadcrumbHref={`${base}/services/home`}
+  breadcrumbLabel="Home services"
+>
+
+  <div class="prose-cw">
+    <h2>Home automation and smart building in Asunción and Greater Asunción</h2>
+    <p>Comway designs and installs <strong>home automation and smart building</strong> systems for homes and corporate buildings in Paraguay: intelligent lighting, climate control, blinds, security and energy management, in <strong>Asunción</strong> and the metropolitan area (<strong>Fernando de la Mora, San Lorenzo, Luque, Lambaré, Mariano Roque Alonso, Ñemby</strong>).</p>
+    <p>From the technical survey and the engineering and electrical diagram to commissioning, training and technical service: one accountable team, defined deliverables and local operation support.</p>
+    <h2>Automation solutions for homes and buildings</h2>
+    <ul>
+      <li><strong>Intelligent lighting</strong>: scenes, presence-based automation and control from switches, phone or voice.</li>
+      <li><strong>Climate control</strong>: centralized management of air conditioning for comfort and energy savings.</li>
+      <li><strong>Blinds and curtains</strong>: motorized automation with schedules and scenes integrated with lighting.</li>
+      <li><strong>Security integration</strong>: cameras, sensors and access control working together, with alerts on your phone.</li>
+      <li><strong>Multi-room audio and video</strong>: distributed sound and entertainment for homes and offices.</li>
+      <li><strong>Energy management</strong>: measurement and automation to reduce the electrical consumption of the property.</li>
+      <li><strong>Local operation</strong>: the property keeps responding even if the connection fails — automation does not depend on the cloud.</li>
+      <li><strong>We work with companies in telecommunications and information technology</strong>: automation as part of a complete infrastructure under one accountable provider.</li>
+    </ul>
+    <h2>Homes and buildings that respond</h2>
+    <p>A smart property is not a gadget collection: it is infrastructure. We design the electrical and network diagram so every system works together, with documentation and training for your family or your facilities team.</p>
+    <h2>Where we automate in Paraguay</h2>
+    <p>Base deployments in the metropolitan area of Asunción — <strong>Fernando de la Mora, San Lorenzo, Luque, Lambaré, Mariano Roque Alonso, Ñemby</strong> — and the interior of the country for business projects, coordinated from our base at Ruta Transchaco 1753 km 11.5, Asunción.</p>
+    <ul>
+      <li>Family homes in San Lorenzo and Fernando de la Mora</li>
+      <li>Corporate buildings and offices in Asunción (Villa Morra, Carmelitas)</li>
+      <li>Apartments in the Villa Morra area</li>
+      <li>Weekend houses in Luque and the metropolitan area</li>
+    </ul>
+    <h2>How a home automation project works</h2>
+    <ol>
+      <li><strong>Technical survey</strong>: we visit the property and understand how you live or work in it.</li>
+      <li><strong>Engineering</strong>: electrical and network diagram, equipment list and closed quote in guaraníes (PYG).</li>
+      <li><strong>Installation</strong>: cabling, devices, configuration and integration of every system.</li>
+      <li><strong>Delivery and training</strong>: documentation, scenes configured and training for your family or team.</li>
+      <li><strong>Technical service</strong>: preventive maintenance and support after delivery.</li>
+    </ol>
+    <h2>Frequently asked questions about home automation in Paraguay</h2>
+    <p>These are the questions we hear most often from owners and administrators in Asunción and the metropolitan area before automating a property.</p>
+  </div>
+
+  <div class="faq-list">
+    {faqs.map((f) => (
+      <details class="faq-item">
+        <summary>{f.q}</summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </div>
+
+  <div class="mt-12 rounded-2xl border border-[#28323f] bg-[#161f2b] p-8 text-center">
+    <p class="text-xl font-semibold text-white">Home automation in Paraguay</p>
+    <p class="mt-2 text-[#9fb3c8]">Tell us about your property. We survey, design and automate with defined deliverables.</p>
+    <div class="mt-6 flex flex-wrap justify-center gap-4">
+      <a href={`${base}/contact?ref=smart-building`} class="rounded-lg bg-[#4fd8c8] px-6 py-3 font-semibold text-[#0b0f14] transition hover:opacity-90">Request a quote</a>
+      <a href={`https://wa.me/${company.salesWhatsapp}?text=Hi%20Comway%20Paraguay%2C%20I%20want%20to%20automate%20my%20home%20or%20building.`} target="_blank" rel="noopener" class="rounded-lg border border-[#4fd8c8]/40 px-6 py-3 font-semibold text-[#4fd8c8] transition hover:bg-[#4fd8c8]/10">WhatsApp</a>
+    </div>
+  </div>
+</CountryLayout>
+
+<style>
+  .prose-cw h2 { font-size: 1.5rem; font-weight: 700; color: #fff; margin-top: 2.5rem; margin-bottom: 1rem; }
+  .prose-cw p, .prose-cw li { color: #c3d0e0; line-height: 1.75; margin-bottom: 0.75rem; }
+  .prose-cw strong { color: #fff; font-weight: 600; }
+  .prose-cw ul, .prose-cw ol { list-style: none; padding-left: 0; }
+  .prose-cw li { position: relative; padding-left: 1.5rem; margin-bottom: 0.6rem; }
+  .prose-cw ul li::before { content: '▸'; color: #4fd8c8; position: absolute; left: 0; }
+  .prose-cw ol { counter-reset: step; }
+  .prose-cw ol li::before { counter-increment: step; content: counter(step); position: absolute; left: 0; color: #4fd8c8; font-weight: 700; }
+  .faq-list { margin-top: 2rem; display: flex; flex-direction: column; gap: 0.75rem; }
+  .faq-item { border: 1px solid #28323f; border-radius: 0.75rem; background: #0f151d; }
+  .faq-item summary { cursor: pointer; padding: 1rem 1.25rem; font-weight: 600; color: #fff; list-style: none; }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary::after { content: '+'; float: right; color: #4fd8c8; font-size: 1.25rem; line-height: 1; }
+  .faq-item[open] summary::after { content: '−'; }
+  .faq-item p { padding: 0 1.25rem 1rem; color: #9fb3c8; line-height: 1.6; }
+</style>

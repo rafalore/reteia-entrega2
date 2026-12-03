@@ -1,0 +1,55 @@
+---
+/**
+ * Landing raíz — redirección inmediata por TLD.
+ * El servidor (.htaccess) ya redirige / → /ar/ o /py/ según el dominio.
+ * Este HTML es solo fallback para accesos que no pasen por esa regla.
+ */
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Comway</title>
+    <meta name="robots" content="noindex,follow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      body {
+        margin: 0;
+        background: #001F3F;
+        color: #fff;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+      }
+    </style>
+  </head>
+  <body>
+    <p>Redirigiendo…</p>
+    <script is:inline>
+      (function () {
+        const host = window.location.hostname.toLowerCase();
+        if (host.endsWith('.com.ar') || host.endsWith('.ar')) {
+          window.location.replace('/ar/');
+          return;
+        }
+        if (host.endsWith('.com.py') || host.endsWith('.py')) {
+          window.location.replace('/py/');
+          return;
+        }
+        fetch('https://ipapi.co/country/', { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.text() : null; })
+          .then(function (code) {
+            if (!code) return;
+            var c = code.trim().toUpperCase();
+            if (c === 'AR') window.location.replace('/ar/');
+            else if (c === 'PY') window.location.replace('/py/');
+          })
+          .catch(function () {});
+      })();
+    </script>
+  </body>
+</html>

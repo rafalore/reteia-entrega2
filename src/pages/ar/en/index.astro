@@ -1,0 +1,27 @@
+---
+import CountryLayout from '../../../layouts/CountryLayout.astro';
+import HeroV2 from '../../../components/HeroV2.astro';
+import PillarsV2 from '../../../components/PillarsV2.astro';
+import AboutHomeSection from '../../../components/AboutHomeSection.astro';
+import InnovationV2 from '../../../components/InnovationV2.astro';
+import PartnersMarquee from '../../../components/PartnersMarquee.astro';
+import BrandsMarquee from '../../../components/BrandsMarquee.astro';
+import CasesSection from '../../../components/CasesSection.astro';
+import FinalCTA from '../../../components/FinalCTA.astro';
+import { useTranslations } from '../../../i18n/utils';
+const t = useTranslations('en');
+---
+<CountryLayout
+  country="ar"
+  title={t('site.title') + ' — Argentina'}
+  description={t('site.description')}
+>
+  <HeroV2 />
+  <PillarsV2 />
+  <AboutHomeSection />
+  <InnovationV2 />
+  <PartnersMarquee />
+  <BrandsMarquee />
+  <CasesSection />
+  <FinalCTA />
+</CountryLayout>

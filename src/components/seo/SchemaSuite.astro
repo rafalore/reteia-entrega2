@@ -1,0 +1,690 @@
+---
+/**
+ * SchemaSuite.astro
+ *
+ * Suite completa de Schema.org JSON-LD para Comway. Inyecta automáticamente
+ * en cada página vía CountryLayout:
+ *
+ *   1. Organization (delegado a CountryStructuredData — ya existente y por país)
+ *   2. LocalBusiness — datos físicos: dirección, geo, horarios, teléfono
+ *      por país (AR / PY).
+ *   3. BreadcrumbList — generado desde Astro.url.pathname.
+ *   4. Service — un bloque por servicio principal con `areaServed`
+ *      (NOA: Salta, Jujuy, Tucumán) en AR.
+ *   5. FAQPage — preguntas frecuentes específicas por sección
+ *      (servicios/empresas, servicios/hogar, ia, contacto…) y país.
+ *
+ * Nota CW-148: las reseñas/AggregateRating placeholder se eliminaron.
+ * Google penaliza markup de reseñas no publicadas en la página; volver a
+ * agregarlas solo con reviews reales y verificables.
+ *
+ * Importante:
+ *   - Comway SRL (AR) y Comway Paraguay SA (PY) son entidades INDEPENDIENTES.
+ *     Cada Schema usa @id distinto y no se cruzan referencias societarias.
+ *   - Si el país no se puede inferir (ej. landing raíz), solo se emite el
+ *     BreadcrumbList básico para no contaminar el grafo.
+ *
+ * Uso:
+ *   <SchemaSuite />
+ *
+ * Embebido en CountryLayout.astro → todas las páginas país lo reciben gratis.
+ */
+import { getCountryFromPath } from '../../i18n/utils';
+import { COMPANIES, COMWAY_FOUNDING_DATE } from '../../i18n/companies';
+
+const SITE_AR = 'https://comway.com.ar';
+const SITE_PY = 'https://comway.com.py';
+
+const country = getCountryFromPath(Astro.url);
+const site = country === 'py' ? SITE_PY : SITE_AR;
+const pageUrl = new URL(Astro.url.pathname, site).toString();
+
+/* =========================================================================
+ * 1. LocalBusiness — datos canónicos vienen de COMPANIES; el resto (geo,
+ * openingHours, areaServed, hasCredential) son metadata específica de schema.
+ * ========================================================================= */
+
+const OPENING_HOURS = [
+  {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+    opens: '09:30',
+    closes: '13:00',
+  },
+  {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+    opens: '16:30',
+    closes: '20:00',
+  },
+  {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: 'Saturday',
+    opens: '09:30',
+    closes: '13:00',
+  },
+];
+
+const arCompany = COMPANIES.ar;
+const pyCompany = COMPANIES.py;
+
+const OFFER_CATALOG_AR = {
+  '@type': 'OfferCatalog',
+  name: 'Servicios Comway Argentina',
+  itemListElement: [
+    { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Internet dedicado (fibra óptica FTTH)', serviceType: 'Internet Service' } },
+    { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Radioenlaces PTP/PMP', serviceType: 'Telecommunications' } },
+    { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Redes empresariales LAN/WAN/Wi-Fi', serviceType: 'Network Integration' } },
+    { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Domótica e IoT', serviceType: 'IoT Solutions' } },
+    { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Cámaras de vigilancia IP', serviceType: 'Security Services' } },
+    { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Ciberseguridad', serviceType: 'Cybersecurity' } },
+    { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Inteligencia Artificial aplicada', serviceType: 'AI Consulting' } },
+    { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Consultoría IT', serviceType: 'IT Consulting' } },
+    { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'NOC 24/7', serviceType: 'Network Operations' } },
+    { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Servicios telco para operadores', serviceType: 'Telecommunications' } },
+  ],
+};
+
+const OFFER_CATALOG_PY = {
+  '@type': 'OfferCatalog',
+  name: 'Servicios Comway Paraguay',
+  itemListElement: [
+    { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Obras de telecomunicaciones', serviceType: 'Telecommunications Construction' } },
+    { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Radioenlaces PTP/PMP', serviceType: 'Telecommunications' } },
+    { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Redes empresariales', serviceType: 'Network Integration' } },
+    { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Domótica e IoT', serviceType: 'IoT Solutions' } },
+    { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Cámaras de vigilancia IP', serviceType: 'Security Services' } },
+    { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Ciberseguridad', serviceType: 'Cybersecurity' } },
+    { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Inteligencia Artificial aplicada', serviceType: 'AI Consulting' } },
+    { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Consultoría IT', serviceType: 'IT Consulting' } },
+  ],
+};
+
+const SAME_AS_AR = [
+  'https://www.linkedin.com/company/comway-s-r-l',
+  'https://www.instagram.com/comwaylatam/',
+  'https://wa.me/5493874766788',
+  'https://wa.me/5493876050860',
+];
+
+const SAME_AS_PY = [
+  'https://www.linkedin.com/company/comway-s-r-l',
+  'https://www.instagram.com/comwaylatam/',
+  'https://wa.me/5493874766788',
+  'https://wa.me/5493876050860',
+];
+
+const LOCAL_BUSINESS_AR = {
+  '@context': 'https://schema.org',
+  '@type': ['ProfessionalService', 'LocalBusiness', 'TelecommunicationsCompany', 'InternetServiceProvider'],
+  '@id': `${SITE_AR}/#localbusiness-ar`,
+  name: arCompany.legalName,
+  legalName: arCompany.legalName,
+  description: 'Comway SRL — Telecomunicaciones B2B, Internet dedicado FTTH, IoT, Domótica, Ciberseguridad, IA aplicada y NOC 24/7 en Argentina (Salta, Jujuy, Tucumán) y Paraguay.',
+  url: SITE_AR,
+  logo: `${SITE_AR}/brand/logo-azul.webp`,
+  image: `${SITE_AR}/brand/logo-azul.webp`,
+  email: arCompany.email,
+  // Teléfono principal del schema = línea de VENTAS; soporte va en contactPoint.
+  telephone: arCompany.salesPhone.replace(/\s+/g, ''),
+  contactPoint: [
+    {
+      '@type': 'ContactPoint',
+      contactType: 'sales',
+      telephone: arCompany.salesPhone.replace(/\s+/g, ''),
+      email: arCompany.email,
+      areaServed: 'AR',
+      availableLanguage: ['Spanish'],
+    },
+    {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      telephone: arCompany.phone.replace(/\s+/g, ''),
+      email: arCompany.email,
+      areaServed: 'AR',
+      availableLanguage: ['Spanish'],
+    },
+  ],
+  priceRange: '$$',
+  foundingDate: COMWAY_FOUNDING_DATE,
+  vatID: arCompany.taxId.number,
+  taxID: arCompany.taxId.number,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Av. de los Incas 04, Bº Grand Bourg',
+    addressLocality: 'Salta',
+    addressRegion: 'Salta',
+    postalCode: 'A4400',
+    addressCountry: 'AR',
+  },
+  geo: { '@type': 'GeoCoordinates', latitude: -24.7886, longitude: -65.4106 },
+  openingHoursSpecification: OPENING_HOURS,
+  areaServed: [
+    { '@type': 'City', name: 'Salta' },
+    { '@type': 'City', name: 'San Salvador de Jujuy' },
+    { '@type': 'City', name: 'San Miguel de Tucumán' },
+    { '@type': 'AdministrativeArea', name: 'Salta' },
+    { '@type': 'AdministrativeArea', name: 'Jujuy' },
+    { '@type': 'AdministrativeArea', name: 'Tucumán' },
+    { '@type': 'AdministrativeArea', name: 'NOA' },
+    { '@type': 'Country', name: 'Argentina' },
+    { '@type': 'Country', name: 'Paraguay' },
+  ],
+  hasOfferCatalog: OFFER_CATALOG_AR,
+  hasCredential: {
+    '@type': 'EducationalOccupationalCredential',
+    credentialCategory: 'license',
+    name: `Licencia ${arCompany.regulator} ${arCompany.licenseId}`,
+    recognizedBy: { '@type': 'GovernmentOrganization', name: arCompany.regulator },
+  },
+  sameAs: SAME_AS_AR,
+};
+
+// PY: sin teléfono local; contacto por email (NO se replica el AR para evitar cruce).
+const LOCAL_BUSINESS_PY = {
+  '@context': 'https://schema.org',
+  '@type': ['ProfessionalService', 'LocalBusiness', 'TelecommunicationsCompany'],
+  '@id': `${SITE_PY}/#localbusiness-py`,
+  name: pyCompany.legalName,
+  legalName: pyCompany.legalName,
+  description: 'Comway Paraguay S.A. — Obras de telecomunicaciones, IoT, Domótica, Ciberseguridad, IA aplicada y consultoría IT en Paraguay.',
+  url: SITE_PY,
+  logo: `${SITE_PY}/brand/logo-azul.webp`,
+  image: `${SITE_PY}/brand/logo-azul.webp`,
+  email: pyCompany.email,
+  // Teléfono principal del schema = línea de VENTAS; soporte va en contactPoint.
+  telephone: pyCompany.salesPhone.replace(/\s+/g, ''),
+  contactPoint: [
+    {
+      '@type': 'ContactPoint',
+      contactType: 'sales',
+      telephone: pyCompany.salesPhone.replace(/\s+/g, ''),
+      email: pyCompany.email,
+      areaServed: 'PY',
+      availableLanguage: ['Spanish'],
+    },
+    {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      telephone: pyCompany.phone.replace(/\s+/g, ''),
+      email: pyCompany.email,
+      areaServed: 'PY',
+      availableLanguage: ['Spanish'],
+    },
+  ],
+  priceRange: '$$',
+  foundingDate: COMWAY_FOUNDING_DATE,
+  vatID: pyCompany.taxId.number,
+  taxID: pyCompany.taxId.number,
+  ...(pyCompany.patente
+    ? { identifier: { '@type': 'PropertyValue', propertyID: 'Patente Comercial', value: pyCompany.patente } }
+    : {}),
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Ruta Transchaco 1753 km 11,5',
+    addressLocality: 'Asunción',
+    addressRegion: 'Central',
+    postalCode: '001510',
+    addressCountry: 'PY',
+  },
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: -25.2466831,
+    longitude: -57.5499306,
+  },
+  openingHoursSpecification: OPENING_HOURS,
+  areaServed: [
+    { '@type': 'City', name: 'Asunción' },
+    { '@type': 'AdministrativeArea', name: 'Central' },
+    { '@type': 'Country', name: 'Paraguay' },
+  ],
+  hasOfferCatalog: OFFER_CATALOG_PY,
+  sameAs: SAME_AS_PY,
+};
+
+const localBusiness = country === 'py' ? LOCAL_BUSINESS_PY
+  : country === 'ar' ? LOCAL_BUSINESS_AR
+  : null;
+
+/* =========================================================================
+ * 2. BreadcrumbList — auto desde Astro.url.pathname
+ * ========================================================================= */
+
+interface Crumb { name: string; item?: string; }
+
+function buildBreadcrumbs(pathname: string): Crumb[] {
+  // Limpiar trailing slash y split
+  const segments = pathname.replace(/\/$/, '').split('/').filter(Boolean);
+
+  // Mapeo de slug → label legible
+  const LABELS: Record<string, string> = {
+    ar: 'Argentina',
+    py: 'Paraguay',
+    en: 'English',
+    zh: '中文',
+    pt: 'Português',
+    servicios: 'Servicios',
+    services: 'Services',
+    servicos: 'Serviços',
+    empresas: 'Empresas',
+    business: 'Business',
+    hogar: 'Hogar',
+    home: 'Home',
+    residencial: 'Residencial',
+    telco: 'Telco',
+    contacto: 'Contacto',
+    contact: 'Contact',
+    contato: 'Contato',
+    nosotros: 'Nosotros',
+    about: 'About',
+    sobre: 'Sobre',
+    blog: 'Blog',
+    legal: 'Legal',
+    ia: 'IA',
+    'internet-dedicado-salta': 'Internet Dedicado Salta',
+    'internet-dedicado-jujuy': 'Internet Dedicado Jujuy',
+    'automatizacion-salta': 'Automatización Salta',
+    'automatizacion-asuncion': 'Automatización Asunción',
+  };
+
+  const crumbs: Crumb[] = [{ name: 'Inicio', item: site + '/' }];
+  let acc = '';
+  for (const seg of segments) {
+    acc += '/' + seg;
+    const label = LABELS[seg] ?? seg.replace(/-/g, ' ').replace(/\b\w/g, (m) => m.toUpperCase());
+    crumbs.push({ name: label, item: site + acc });
+  }
+  return crumbs;
+}
+
+const crumbs = buildBreadcrumbs(Astro.url.pathname);
+
+const breadcrumbLd = crumbs.length > 1 ? {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  '@id': `${pageUrl}#breadcrumbs`,
+  itemListElement: crumbs.map((c, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: c.name,
+    ...(c.item ? { item: c.item } : {}),
+  })),
+} : null;
+
+/* =========================================================================
+ * 3. Service schemas — areaServed por país
+ * ========================================================================= */
+
+const AR_AREA_SERVED = [
+  { '@type': 'AdministrativeArea', name: 'Salta' },
+  { '@type': 'AdministrativeArea', name: 'Jujuy' },
+  { '@type': 'AdministrativeArea', name: 'Tucumán' },
+  { '@type': 'AdministrativeArea', name: 'NOA (Noroeste Argentino)' },
+];
+
+const PY_AREA_SERVED = [
+  { '@type': 'AdministrativeArea', name: 'Asunción' },
+  { '@type': 'Country', name: 'Paraguay' },
+];
+
+const SERVICES_AR = [
+  {
+    name: 'Internet Dedicado Empresarial',
+    description: 'Internet dedicado simétrico con SLA 99,5%, IP fija y soporte 24/7 para empresas en NOA.',
+    serviceType: 'Internet Service',
+  },
+  {
+    name: 'Obras de Telecomunicaciones',
+    description: 'Tendido de fibra óptica aérea y subterránea, FTTH, splicing OTDR, radioenlaces PTP/PMP.',
+    serviceType: 'Telecommunications Construction',
+  },
+  {
+    name: 'Consultoría IA y Agentes Autónomos',
+    description: 'Diagnóstico, diseño e implementación de soluciones de IA, agentes autónomos y RPA para empresas.',
+    serviceType: 'AI Consulting',
+  },
+  {
+    name: 'IoT Industrial',
+    description: 'Sensores LoRaWAN/NB-IoT, telemetría y monitoreo remoto integrado a SCADA/ERP.',
+    serviceType: 'IoT Solutions',
+  },
+];
+
+const SERVICES_PY = [
+  {
+    name: 'Obras de Telecomunicaciones',
+    description: 'Tendido de fibra óptica, splicing y radioenlaces para empresas e integradores en Paraguay.',
+    serviceType: 'Telecommunications Construction',
+  },
+  {
+    name: 'Consultoría IA y Agentes Autónomos',
+    description: 'Diseño e implementación de soluciones de IA y automatización para empresas paraguayas.',
+    serviceType: 'AI Consulting',
+  },
+  {
+    name: 'IoT Industrial',
+    description: 'Sensores, telemetría y monitoreo remoto para industria, agroindustria y logística.',
+    serviceType: 'IoT Solutions',
+  },
+];
+
+const services = country === 'py' ? SERVICES_PY : country === 'ar' ? SERVICES_AR : [];
+const areaServed = country === 'py' ? PY_AREA_SERVED : AR_AREA_SERVED;
+const providerId = country === 'py' ? `${SITE_PY}/#localbusiness-py` : `${SITE_AR}/#localbusiness-ar`;
+
+const serviceLdList = services.map((s) => ({
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: s.name,
+  description: s.description,
+  serviceType: s.serviceType,
+  provider: { '@id': providerId },
+  areaServed,
+}));
+
+/* =========================================================================
+ * 4. FAQPage — por país y por sección
+ * ========================================================================= */
+
+// FAQs base servicios/empresas (AR) — Internet Dedicado, fibra, IA, IoT.
+const FAQ_EMPRESAS_AR = [
+  {
+    question: '¿Qué es Internet Dedicado y en qué se diferencia de Internet hogareño?',
+    answer:
+      'Internet Dedicado es una conexión simétrica (subida = bajada) sin contención (1:1), con IP fija, SLA contractual y soporte 24/7 con NOC propio. A diferencia del internet residencial — que es compartido (contención típica 1:8 a 1:32) y best-effort — el dedicado garantiza el ancho de banda contratado en todo momento.',
+  },
+  {
+    question: '¿Cuál es el SLA y qué pasa si Comway no lo cumple?',
+    answer:
+      'El SLA estándar para Internet Dedicado es de 99,5% de uptime mensual. Si el servicio cae por debajo de ese umbral por causas atribuibles a Comway, se aplica una compensación monetaria proporcional al incumplimiento, regulada en el contrato bajo nuestra licencia ENACOM Resolución 52-E/2017.',
+  },
+  {
+    question: '¿En qué localidades de Salta y NOA llega el servicio empresarial?',
+    answer:
+      'Cobertura activa en Salta capital, Cerrillos, Vaqueros, San Lorenzo, Rosario de Lerma, General Güemes, Cafayate y zonas industriales del Valle de Lerma. En Jujuy: San Salvador, Palpalá y Perico. En Tucumán: SMT, Yerba Buena y Tafí Viejo (en expansión). Casos puntuales fuera de cobertura urbana se evalúan con radioenlace.',
+  },
+  {
+    question: '¿Cuánto tarda la instalación de Internet Dedicado en una empresa?',
+    answer:
+      'Para enlaces estándar dentro de zona FTTH Comway, entre 5 y 10 días hábiles desde la firma del contrato. Para enlaces que requieren tendido aéreo o subterráneo nuevo, entre 15 y 30 días según el largo de la traza y los permisos municipales necesarios.',
+  },
+  {
+    question: '¿Comway sólo conecta fibra o también hace integraciones más complejas?',
+    answer:
+      'Hacemos el ciclo completo: tendido de fibra, configuración de redes corporativas (LAN/WAN/Wi-Fi), instalación de equipos en racks, integración de CCTV / control de acceso / IoT, ciberseguridad OT y consultoría e implementación de IA. Un solo partner para toda la operación tecnológica.',
+  },
+  {
+    question: '¿Qué tipos de proyectos de IA pueden implementar?',
+    answer:
+      'Agentes IA en WhatsApp / web / canales internos, automatización de procesos (RPA + IA), visión artificial sobre CCTV existente, modelos predictivos sobre datos del cliente y consultoría de adopción organizacional. Todo con compromiso de ROI medible y propiedad del modelo del cliente cuando aplica.',
+  },
+  {
+    question: '¿Cómo facturan? ¿Hay períodos mínimos?',
+    answer:
+      'Facturamos en pesos argentinos (ARS) con IVA discriminado. Los planes empresariales tienen contrato mínimo de 12 meses para Internet Dedicado; los servicios de obra civil y consultoría se cotizan por proyecto cerrado. Aceptamos transferencia, cheque y eCheq.',
+  },
+];
+
+// FAQs servicios/hogar (AR)
+const FAQ_HOGAR_AR = [
+  {
+    question: '¿Qué es la domótica y para qué sirve realmente en mi casa?',
+    answer:
+      'Domótica es el conjunto de sistemas que automatizan funciones del hogar: iluminación, climatización, persianas, riego, audio multiroom, seguridad y acceso. Aporta confort (rutinas automáticas), ahorro energético (programación inteligente) y seguridad (control remoto, alertas).',
+  },
+  {
+    question: '¿Es compatible con Alexa, Google Home y Apple HomeKit?',
+    answer:
+      'Sí. Trabajamos con plataformas multi-protocolo (Z-Wave, Zigbee, Matter, Wi-Fi, KNX) que se integran nativamente con Alexa, Google Assistant y Apple HomeKit. La elección del controlador depende del alcance del proyecto y las marcas presentes.',
+  },
+  {
+    question: '¿Cuánto cuesta domotizar una casa en Salta?',
+    answer:
+      'Depende del alcance. Un kit base (iluminación + climatización + cerradura) parte desde valores accesibles para departamentos. Casas completas con audio multiroom, CCTV con IA y riego automatizado pueden escalar varios órdenes. Hacemos visita técnica sin costo y armamos presupuesto a medida.',
+  },
+  {
+    question: '¿Tienen servicio de Internet residencial?',
+    answer:
+      'Sí, Comway opera bajo licencia ENACOM Resolución 52-E/2017 y brinda servicio de internet residencial vía FTTH (fibra al hogar) en zonas habilitadas de Salta y NOA. Si tu domicilio está fuera del área FTTH, evaluamos enlace radio.',
+  },
+  {
+    question: '¿Cómo es el soporte post-instalación?',
+    answer:
+      'Soporte técnico 24/7 vía WhatsApp, teléfono y portal. Mantenimiento preventivo anual incluido el primer año en proyectos de domótica integral. Garantía de obra y equipos según fabricante.',
+  },
+  {
+    question: '¿Pueden hacer instalación en barrios cerrados con reglamento?',
+    answer:
+      'Sí. Estamos habilitados para trabajar en los principales barrios cerrados de Salta y NOA, cumpliendo reglamentos de copropiedad, horarios de obra y certificaciones eléctricas exigidas por el consorcio.',
+  },
+];
+
+// FAQs PY — sin Internet Dedicado (PY no tiene licencia ISP).
+const FAQ_EMPRESAS_PY = [
+  {
+    question: '¿Qué servicios ofrece Comway Paraguay?',
+    answer:
+      'Comway Paraguay S.A. brinda servicios de obras de telecomunicaciones (tendido de fibra, splicing, radioenlaces), consultoría e implementación de IA, IoT industrial, redes corporativas (LAN/WAN/Wi-Fi), CCTV, control de acceso, domótica y ciberseguridad. NO opera como ISP en Paraguay.',
+  },
+  {
+    question: '¿En qué se diferencian Comway Argentina y Comway Paraguay?',
+    answer:
+      'Son sociedades INDEPENDIENTES. Comway Paraguay S.A. (RUC 80129634-0, Patente 0138484) opera bajo su propio marco regulatorio, fiscal y de protección de datos. Comparte marca y know-how con la sociedad argentina por acuerdo licenciado, pero cada contrato aplica solo a la sociedad firmante.',
+  },
+  {
+    question: '¿Realizan obras de telecomunicaciones en todo Paraguay?',
+    answer:
+      'Sí. Operamos a nivel nacional con base en Asunción (Ruta Transchaco). Cubrimos Asunción y Gran Asunción, Ciudad del Este, Encarnación y zonas industriales del país. Para proyectos en zonas remotas trabajamos con radioenlaces PTP/PMP.',
+  },
+  {
+    question: '¿Qué tipo de proyectos de IA pueden implementar en empresas paraguayas?',
+    answer:
+      'Agentes IA en WhatsApp Business y canales internos, automatización de procesos (RPA + IA), visión artificial para CCTV, modelos predictivos sobre datos operativos y consultoría de adopción. Trabajamos con clientes de retail, agroindustria, logística y banca.',
+  },
+  {
+    question: '¿Cómo facturan? ¿Aceptan dólares?',
+    answer:
+      'Facturamos en guaraníes (PYG) con IVA discriminado, según el RUC 80129634-0 y la Patente Comercial 0138484. Para proyectos internacionales podemos facturar en USD bajo régimen de exportación de servicios cuando aplica.',
+  },
+  {
+    question: '¿Tienen experiencia en automatización industrial e IoT?',
+    answer:
+      'Sí. Desplegamos sensores LoRaWAN, NB-IoT y 4G para telemetría de plantas, depósitos y flotas; integración con SCADA y ERP existentes; dashboards en tiempo real y alertas. Experiencia en agroindustria (silos, riego), retail (climatización, energía) y manufactura.',
+  },
+];
+
+// Detección de sección
+const path = Astro.url.pathname;
+let sectionFaqs: { question: string; answer: string }[] = [];
+
+if (/\/(servicios|services|servicos)\/(empresas|business)/.test(path)) {
+  sectionFaqs = country === 'py' ? FAQ_EMPRESAS_PY : FAQ_EMPRESAS_AR;
+} else if (/\/(servicios|services|servicos)\/(hogar|home|residencial)/.test(path) && country === 'ar') {
+  sectionFaqs = FAQ_HOGAR_AR;
+}
+// IaPage ya tiene su FAQ propio dentro del componente — no duplicamos aquí.
+
+const faqLd = sectionFaqs.length > 0 ? {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  '@id': `${pageUrl}#faq`,
+  mainEntity: sectionFaqs.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: f.answer,
+    },
+  })),
+} : null;
+
+/* =========================================================================
+ * 5. Reviews — REMOVED in CW-148.
+ * The previous block shipped "verosímil" testimonials with invented authors
+ * and a 5.0 AggregateRating. Google treats unpublished/fake review markup as
+ * structured-data spam (rich-result loss + manual actions), and the owner
+ * mandated: real data only. When signed, verifiable customer reviews exist,
+ * re-add them here as a single source of truth.
+ * ========================================================================= */
+
+/* =========================================================================
+ * 6. WebSite (con SearchAction) — country-aware (AR / PY).
+ * El @id apunta al dominio activo y el publisher referencia la Organization
+ * canónica generada por CountryStructuredData.
+ * ========================================================================= */
+
+const WEBSITE_AR = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${SITE_AR}/#website`,
+  url: `${SITE_AR}/`,
+  name: 'Comway',
+  description:
+    'Telecomunicaciones, Inteligencia Artificial e IoT para empresas, hogares y operadores en Argentina y Paraguay.',
+  publisher: { '@id': `${SITE_AR}/#organization` },
+  inLanguage: ['es-AR', 'es-PY', 'en-US', 'pt-BR', 'zh-CN'],
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: {
+      '@type': 'EntryPoint',
+      urlTemplate: `${SITE_AR}/blog/?q={search_term_string}`,
+    },
+    'query-input': 'required name=search_term_string',
+  },
+};
+
+const WEBSITE_PY = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${SITE_PY}/#website`,
+  url: `${SITE_PY}/`,
+  name: 'Comway',
+  description:
+    'Telecomunicaciones, Inteligencia Artificial e IoT para empresas, hogares y operadores en Argentina y Paraguay.',
+  publisher: { '@id': `${SITE_PY}/#organization` },
+  inLanguage: ['es-PY', 'es-AR', 'en-US', 'pt-BR', 'zh-CN'],
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: {
+      '@type': 'EntryPoint',
+      urlTemplate: `${SITE_PY}/blog/?q={search_term_string}`,
+    },
+    'query-input': 'required name=search_term_string',
+  },
+};
+
+const websiteLd = country === 'py' ? WEBSITE_PY : WEBSITE_AR;
+
+/* =========================================================================
+ * 7. FAQPage genérico Comway — preguntas top-level que ayudan al ranking
+ * en SERP. Country-aware: el set PY (CW-152-PY) no declara servicios de
+ * Internet/FTTH ni menciona ENACOM, porque Comway PY no tiene licencia ISP.
+ * ========================================================================= */
+
+const FAQ_GENERIC_COMWAY = [
+  {
+    question: '¿Qué servicios de Internet ofrece Comway?',
+    answer:
+      'Internet dedicado simétrico, FTTH residencial, radioenlaces empresariales, IP fija, SLA con bonificación.',
+  },
+  {
+    question: '¿Qué es Comway?',
+    answer:
+      'Empresa argentina con licencia ENACOM (AR) y operaciones en Paraguay, especializada en telecomunicaciones, IA, IoT y ciberseguridad desde 2004.',
+  },
+  {
+    question: '¿En qué provincias opera Comway en Argentina?',
+    answer:
+      'Salta (sede central), Jujuy, Tucumán y resto del país a través de soluciones empresariales y radioenlaces.',
+  },
+  {
+    question: '¿Comway brinda servicios de Inteligencia Artificial?',
+    answer:
+      'Sí: visión artificial para CCTV, agentes autónomos, dashboards en vivo y consultoría en IA aplicada a empresas.',
+  },
+  {
+    question: '¿Cómo doy de baja mi servicio?',
+    answer:
+      'Exclusivamente por el formulario web https://comway.com.ar/baja, validado con Turnstile, sin penalidad ni demoras.',
+  },
+  {
+    question: '¿Comway tiene cobertura en Paraguay?',
+    answer:
+      'Sí, vía Comway Paraguay SA (entidad legal independiente). Servicios B2B y de operadores telco con sede en Asunción.',
+  },
+];
+
+const FAQ_GENERIC_PY = [
+  {
+    question: '¿Qué servicios ofrece Comway Paraguay?',
+    answer:
+      'Obras de telecomunicaciones, redes empresariales, WiFi, fibra óptica para operadores, IoT, domótica, ciberseguridad y consultoría en IA. No vende Internet al público.',
+  },
+  {
+    question: '¿Qué es Comway?',
+    answer:
+      'Empresa especializada en telecomunicaciones, IA, IoT y ciberseguridad desde 2004, con operaciones en Argentina y en Paraguay vía Comway Paraguay S.A. (Asunción).',
+  },
+  {
+    question: '¿Dónde opera Comway en Paraguay?',
+    answer:
+      'Asunción y el área metropolitana (Fernando de la Mora, San Lorenzo, Luque, Lambaré, Mariano Roque Alonso, Ñemby), con proyectos en el interior del país.',
+  },
+  {
+    question: '¿Comway brinda servicios de Inteligencia Artificial?',
+    answer:
+      'Sí: visión artificial para CCTV, agentes autónomos, dashboards en vivo y consultoría en IA aplicada a empresas.',
+  },
+  {
+    question: '¿Cómo contacto a Comway Paraguay?',
+    answer:
+      'Por el formulario web, WhatsApp o teléfono. Todas las vías de contacto están publicadas en comway.com.py.',
+  },
+  {
+    question: '¿Comway tiene cobertura en Paraguay?',
+    answer:
+      'Sí, vía Comway Paraguay SA (entidad legal independiente). Servicios B2B y de operadores telco con sede en Asunción.',
+  },
+];
+
+// CW-152-PY: el FAQ genérico es country-aware. En PY no declaramos servicios
+// de Internet/FTTH (Comway PY no tiene licencia ISP) ni mencionamos ENACOM.
+const faqGeneric = country === 'py' ? FAQ_GENERIC_PY : FAQ_GENERIC_COMWAY;
+
+const genericFaqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  '@id': `${site}/#faq-generic`,
+  mainEntity: faqGeneric.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: { '@type': 'Answer', text: f.answer },
+  })),
+};
+---
+
+{/* LocalBusiness JSON-LD — solo si tenemos país detectado */}
+{localBusiness && (
+  <script type="application/ld+json" set:html={JSON.stringify(localBusiness)} />
+)}
+
+{/* BreadcrumbList JSON-LD */}
+{breadcrumbLd && (
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />
+)}
+
+{/* Service JSON-LD (uno por servicio) */}
+{serviceLdList.map((s) => (
+  <script type="application/ld+json" set:html={JSON.stringify(s)} />
+))}
+
+{/* FAQPage JSON-LD por sección */}
+{faqLd && (
+  <script type="application/ld+json" set:html={JSON.stringify(faqLd)} />
+)}
+
+{/* WebSite + SearchAction (country-aware) */}
+<script type="application/ld+json" set:html={JSON.stringify(websiteLd)} />
+
+{/* FAQPage genérico Comway (top-level, country-aware) */}
+<script type="application/ld+json" set:html={JSON.stringify(genericFaqLd)} />

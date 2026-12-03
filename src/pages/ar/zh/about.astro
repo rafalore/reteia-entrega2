@@ -1,0 +1,9 @@
+---
+import CountryLayout from '../../../layouts/CountryLayout.astro';
+import AboutSection from '../../../components/AboutSectionV2.astro';
+import { useTranslations } from '../../../i18n/utils';
+const t = useTranslations('zh');
+---
+<CountryLayout country="ar" title={t('about.title') + ' — Comway SRL'} description="了解 Comway SRL：自 2012 年起扎根阿根廷萨尔塔，专注电信、人工智能、连接、自动化与安防领域的端到端方案。十余年行业经验、自有工程团队与区域化交付能力，为企业和家庭打造可靠、可扩展的技术底座，凭借扎实工程能力与本地化服务赢得长期信任，并提供免费现场勘察与方案咨询服务。">
+  <AboutSection />
+</CountryLayout>

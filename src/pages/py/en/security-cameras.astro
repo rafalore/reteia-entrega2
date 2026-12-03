@@ -1,0 +1,135 @@
+---
+/*
+ * Landing EN (CW-152-PY) — Cámaras de seguridad / videovigilancia IP en Asunción, Paraguay
+ * Adaptada de la landing AR CW-152 (src/pages/ar/en/security-cameras.astro).
+ * - Sin licencia ISP, sin ENACOM, sin precios en USD.
+ * - Sin afirmar "instaladores oficiales Hikvision/Dahua" (no verificado para PY):
+ *   se dice "técnicos entrenados y configuración documentada".
+ * - Privacidad: ley PY de datos personales 6534/2020 (mención genérica, sin inventar resoluciones).
+ */
+import { COMPANIES, yearsInBusiness } from '../../../i18n/companies';
+import CountryLayout from '../../../layouts/CountryLayout.astro';
+
+const company = COMPANIES.py;
+const years = yearsInBusiness();
+const schemaCities = ['Asunción', 'Fernando de la Mora', 'San Lorenzo', 'Luque', 'Mariano Roque Alonso', 'Ñemby', 'Lambaré'];
+const base = '/py/en';
+const ogImage = '/og/camaras.png';
+
+const title = 'Security Cameras Paraguay · Professional IP video surveillance in Asunción | Comway';
+const description = `Professional security camera installation in Asunción and the metropolitan area of Paraguay: IP cameras, NVR, remote monitoring and official technical service. ${years}+ years of experience. Get a quote.`;
+const keywords = [
+  'security cameras Paraguay',
+  'camera installation Asunción',
+  'IP cameras',
+  'video surveillance',
+  'CCTV Paraguay',
+  'NVR',
+  'remote monitoring',
+];
+
+const faqs = [
+  {
+    q: 'Is it legal to install security cameras at my business or home in Paraguay?',
+    a: 'Yes. Private installations require no specific telecom license. We recommend informing people on the premises, pointing cameras at your own property, and handling recordings responsibly — in line with Paraguayan personal-data protection law 6534/2020. If a camera captures a public street, we advise you on signage and responsible recording practices.',
+  },
+  {
+    q: 'Can I monitor the cameras from my phone when traveling?',
+    a: 'Yes. We configure secure remote access from your phone, tablet or computer, with encrypted connection and multi-user access if you need it.',
+  },
+  {
+    q: 'How many days of recording does the system keep?',
+    a: 'It depends on the number of cameras, resolution and storage capacity. We dimension the NVR hard drives so you keep the history you need — typically weeks to months — and can expand later.',
+  },
+  {
+    q: 'Do you install cameras in locations outside Asunción?',
+    a: 'We cover the entire metropolitan area — Fernando de la Mora, San Lorenzo, Luque, Lambaré, Mariano Roque Alonso, Ñemby — and the interior of the country for business projects, subject to evaluation.',
+  },
+];
+---
+
+<CountryLayout
+  country="py"
+  title={title}
+  description={description}
+  keywords={keywords}
+  currentLocale="en"
+  company={company}
+  faqs={faqs}
+  schemaType="service"
+  schemaCities={schemaCities}
+  ogImage={ogImage}
+  ogType="website"
+  heroTitle={`Security cameras & video surveillance in <span class="text-[#4fd8c8]">Paraguay</span>`}
+  heroSubtitle="IP cameras, NVR, remote monitoring and professional installation for businesses and homes in Asunción and the metropolitan area, with official technical service and documented configuration."
+  chip="B2B · ASUNCIÓN · PARAGUAY"
+  breadcrumbHref={`${base}/services`}
+  breadcrumbLabel="Services"
+>
+
+  <div class="prose-cw">
+    <h2>Professional security camera installation in Asunción and Greater Asunción</h2>
+    <p>Comway designs and installs <strong>professional video surveillance systems</strong> for companies and homes in Paraguay: IP cameras, recording (NVR), remote monitoring and maintenance, in <strong>Asunción</strong> and the metropolitan area (<strong>Fernando de la Mora, San Lorenzo, Luque, Lambaré, Mariano Roque Alonso, Ñemby</strong>) and the interior of the country for business projects.</p>
+    <p>From the security survey and the engineering and electrical diagram to commissioning, training and official technical service: one accountable team, defined deliverables and trained installers with documented configuration.</p>
+    <h2>Video surveillance solutions for companies and homes</h2>
+    <ul>
+      <li><strong>IP cameras</strong>: indoor, outdoor, dome, bullet and PTZ (motorized), selected for each point of your property.</li>
+      <li><strong>Video recording (NVR)</strong>: local storage sized for the history you need, with remote viewing from your phone.</li>
+      <li><strong>Remote monitoring</strong>: real-time access from anywhere, with encrypted connection and alerts.</li>
+      <li><strong>Structured cabling</strong>: camera runs integrated with the property's network for a clean, documented installation.</li>
+      <li><strong>Access control integration</strong>: video intercoms, gates and barriers working with the cameras.</li>
+      <li><strong>Official technical service</strong>: preventive maintenance, firmware updates and support after installation.</li>
+      <li><strong>Multi-brand</strong>: we integrate equipment from different manufacturers into a single system, without vendor lock-in.</li>
+      <li><strong>We work with companies in telecommunications and information technology</strong>: security as part of a complete infrastructure under one accountable provider.</li>
+    </ul>
+    <h2>Trained installers, documented configuration</h2>
+    <p>Our technicians are trained on the main video surveillance platforms and deliver every project with configuration documentation, network diagrams and user training, so your team operates the system with confidence from day one.</p>
+    <h2>Where we install cameras in Paraguay</h2>
+    <p>Base deployments in the metropolitan area of Asunción — <strong>Fernando de la Mora, San Lorenzo, Luque, Lambaré, Mariano Roque Alonso, Ñemby</strong> — and the interior of the country for business projects, coordinated from our base at Ruta Transchaco 1753 km 11.5, Asunción.</p>
+    <ul>
+      <li>Retail and stores in Asunción's microcentro and shopping corridors</li>
+      <li>Condominiums and residential complexes in Fernando de la Mora and San Lorenzo</li>
+      <li>Hotels and offices in Villa Morra and Carmelitas</li>
+      <li>Industrial plants in Mariano Roque Alonso</li>
+      <li>Farms and rural properties in the interior with solar cameras and LTE link</li>
+    </ul>
+    <h2>Regulatory framework and privacy</h2>
+    <p>We carry out installations following applicable local and municipal regulations for installations and works, applying data-protection best practices (in line with Paraguayan personal-data protection law 6534/2020): signage, defined retention of recordings and restricted access to the video. No invented permits or licenses: where a specific permit applies, we tell you before starting.</p>
+    <h2>Frequently asked questions about security cameras in Paraguay</h2>
+    <p>These are the questions we hear most often from owners and administrators in Asunción and the metropolitan area before installing a video surveillance system.</p>
+  </div>
+
+  <div class="faq-list">
+    {faqs.map((f) => (
+      <details class="faq-item">
+        <summary>{f.q}</summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </div>
+
+  <div class="mt-12 rounded-2xl border border-[#28323f] bg-[#161f2b] p-8 text-center">
+    <p class="text-xl font-semibold text-white">Security cameras in Paraguay</p>
+    <p class="mt-2 text-[#9fb3c8]">Tell us what you need to protect. We survey, install and maintain your video surveillance system.</p>
+    <div class="mt-6 flex flex-wrap justify-center gap-4">
+      <a href={`${base}/contact?ref=security-cameras`} class="rounded-lg bg-[#4fd8c8] px-6 py-3 font-semibold text-[#0b0f14] transition hover:opacity-90">Request a quote</a>
+      <a href={`https://wa.me/${company.salesWhatsapp}?text=Hi%20Comway%20Paraguay%2C%20I%20need%20a%20professional%20security%20camera%20system.`} target="_blank" rel="noopener" class="rounded-lg border border-[#4fd8c8]/40 px-6 py-3 font-semibold text-[#4fd8c8] transition hover:bg-[#4fd8c8]/10">WhatsApp</a>
+    </div>
+  </div>
+</CountryLayout>
+
+<style>
+  .prose-cw h2 { font-size: 1.5rem; font-weight: 700; color: #fff; margin-top: 2.5rem; margin-bottom: 1rem; }
+  .prose-cw p, .prose-cw li { color: #c3d0e0; line-height: 1.75; margin-bottom: 0.75rem; }
+  .prose-cw strong { color: #fff; font-weight: 600; }
+  .prose-cw ul { list-style: none; padding-left: 0; }
+  .prose-cw li { position: relative; padding-left: 1.5rem; margin-bottom: 0.6rem; }
+  .prose-cw li::before { content: '▸'; color: #4fd8c8; position: absolute; left: 0; }
+  .faq-list { margin-top: 2rem; display: flex; flex-direction: column; gap: 0.75rem; }
+  .faq-item { border: 1px solid #28323f; border-radius: 0.75rem; background: #0f151d; }
+  .faq-item summary { cursor: pointer; padding: 1rem 1.25rem; font-weight: 600; color: #fff; list-style: none; }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary::after { content: '+'; float: right; color: #4fd8c8; font-size: 1.25rem; line-height: 1; }
+  .faq-item[open] summary::after { content: '−'; }
+  .faq-item p { padding: 0 1.25rem 1rem; color: #9fb3c8; line-height: 1.6; }
+</style>

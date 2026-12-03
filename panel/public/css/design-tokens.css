@@ -1,0 +1,227 @@
+/* ==========================================================================
+   Design tokens — Reteia admin panel (single source of truth, Fase 1)
+   Brand values per docs/project/brand-alignment-landing.md (landing wins).
+   Light is the architectural base; [data-theme="dark"] applies elevated
+   slate surfaces. Every text/background pair meets WCAG AA (>= 4.5:1).
+   ========================================================================== */
+
+:root {
+  /* --- Color: neutrals (light base, zinc scale) --- */
+  --bg: #FAFAFA;
+  --bg2: #F4F4F5;
+  --card: #FFFFFF;
+  --border: #E4E4E7;
+  --text: #18181B;
+  --muted: #52525B;
+
+  /* --- Color: brand accents (from the public landing) --- */
+  --brand-primary: #2563EB;
+  --brand-primary-hover: #1D4ED8;
+  --brand-secondary: #7C3AED;
+  --brand-secondary-hover: #6D28D9;
+  --brand-accent: #F59E0B;
+  --brand-accent-hover: #D97706;
+
+  /* --- Color: semantic (pass AA on both light and dark surfaces) --- */
+  --danger: #B91C1C;
+  --danger-text: #991B1B;
+  --danger-bg: rgba(239, 68, 68, 0.12);
+  --success: #15803D;
+  --success-text: #166534;
+  --success-bg: rgba(34, 197, 94, 0.12);
+  --warning: #92400E;
+
+  /* --- Aliases: legacy component variable names keep working --- */
+  --cyan: var(--brand-primary);
+  --cyan-soft: rgba(37, 99, 235, 0.10);
+  /* Text-on-soft-fill accent: AA on --cyan-soft in light (#1D4ED8 on #E9EFFD ≈ 6:1). */
+  --cyan-strong: #1D4ED8;
+
+  /* --- Radius (landing values) --- */
+  --radius-btn: 8px;
+  --radius-cta: 12px;
+  --radius-card: 16px;
+  --radius-chip: 9999px;
+
+  /* --- Spacing: strict 4px scale --- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* --- Typography --- */
+  --font-heading: 'Montserrat', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  /* Mono is reserved for technical data only (API keys, IDs, tokens). */
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* --- Shadows: landing colored-glow diffuse pattern, no hard shadows --- */
+  --shadow-accent: 0 0 24px -6px rgba(37, 99, 235, 0.45);
+  --shadow-accent-hover: 0 10px 30px -6px rgba(37, 99, 235, 0.55);
+  --shadow-cta: 0 0 28px -6px rgba(245, 158, 11, 0.55);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -12px rgba(15, 23, 42, 0.12);
+
+  /* --- Motion --- */
+  --transition-fast: 150ms ease-out;
+  --transition-theme: 200ms ease-out;
+
+  /* --- Focus ring --- */
+  --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.35);
+
+  /* --- Skeleton loaders (shimmer base + moving highlight) --- */
+  --skeleton-bg: #E9E9EE;
+  --skeleton-highlight: rgba(255, 255, 255, 0.65);
+
+  /* Text/elements that sit on brand accent fills in both themes. */
+  --on-accent: #FFFFFF;
+
+  /* --- SgChat contract tokens (FROZEN@1.0.0): canonical --ds-* names.
+     Every value aliases the panel token with the same semantic role so both
+     vocabularies resolve identically; where the panel has no equivalent
+     token, the canonical contract literal ships as-is. Do NOT hand-edit:
+     keep in sync with src/design-system/ds-tokens.fixture.json (gate test:
+     src/ds-tokens.test.ts; regenerate the fixture with
+     scripts/generate-ds-fixture.ts when the canonical ds.css changes). --- */
+  --ds-bg: var(--bg);
+  --ds-surface: var(--card);
+  --ds-surface-2: var(--bg2);
+  --ds-line: var(--border);
+  --ds-line-strong: #cfd8e6;
+  --ds-text: var(--text);
+  --ds-text-soft: var(--muted);
+  --ds-muted: var(--muted);
+  --ds-primary: var(--brand-primary);
+  --ds-primary-700: var(--brand-primary-hover);
+  --ds-primary-soft: var(--cyan-soft);
+  --ds-btn-primary-text: var(--on-accent);
+  --ds-accent: var(--brand-secondary);
+  --ds-ok: var(--success);
+  --ds-on-ok: #062012;
+  --ds-ok-text: var(--success-text);
+  --ds-ok-soft: var(--success-bg);
+  --ds-warn: var(--warning);
+  --ds-warn-soft: #fdf2e0;
+  --ds-danger: var(--danger);
+  --ds-danger-soft: var(--danger-bg);
+  --ds-info-soft: #e8f1fd;
+  --ds-info-line: #bcd6f7;
+  --ds-font: var(--font-body);
+  --ds-font-mono: var(--font-mono);
+  --ds-fs-xs: .75rem;
+  --ds-fs-sm: .84rem;
+  --ds-fs-md: .95rem;
+  --ds-fs-lg: 1.12rem;
+  --ds-fs-xl: 1.4rem;
+  --ds-lh: 1.5;
+  --ds-fw-med: 550;
+  --ds-fw-bold: 680;
+  --ds-s1: var(--space-1);
+  --ds-s2: var(--space-2);
+  --ds-s3: var(--space-3);
+  --ds-s4: var(--space-4);
+  --ds-s5: var(--space-6);
+  --ds-s6: var(--space-8);
+  --ds-s8: var(--space-12);
+  --ds-r-sm: 6px;
+  --ds-r-md: var(--radius-btn);
+  --ds-r-lg: var(--radius-card);
+  --ds-r-pill: var(--radius-chip);
+  --ds-sh-1: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+  --ds-sh-2: 0 4px 12px rgba(16,24,40,.08), 0 2px 4px rgba(16,24,40,.05);
+  --ds-sh-3: 0 12px 32px rgba(16,24,40,.14);
+  --ds-focus: var(--focus-ring);
+  --ds-dur: var(--transition-fast);
+}
+
+/* --- Dark theme: elevated slate glassmorphism (never flat black) --- */
+[data-theme="dark"] {
+  --bg: #0F172A;
+  --bg2: #1E293B;
+  --card: rgba(248, 250, 252, 0.04);
+  --border: rgba(255, 255, 255, 0.08);
+  --text: #F8FAFC;
+  --muted: #94A3B8;
+
+  /* Lighter accent for text-on-surface: AA on #0F172A / cards / soft fills. */
+  --cyan: #60A5FA;
+  --cyan-soft: rgba(96, 165, 250, 0.15);
+  --cyan-strong: #93C5FD;
+
+  --danger: #F87171;
+  --danger-text: #fecaca;
+  --success: #4ADE80;
+  --success-text: #bbf7d0;
+  --warning: #FBBF24;
+
+  /* Elevated-surface skeletons: lighter slate at low opacity. */
+  --skeleton-bg: rgba(148, 163, 184, 0.16);
+  --skeleton-highlight: rgba(255, 255, 255, 0.06);
+
+  /* Same accent-on-fill text as light (brand fills stay saturated). */
+  --on-accent: #FFFFFF;
+}
+
+/* --- SgChat contract tokens (FROZEN@1.0.0): dark overrides for the LITERAL
+   --ds-* values (the canonical [data-ds-theme="dark"] block). Aliased --ds-*
+   tokens auto-flip via the panel tokens in the [data-theme="dark"] block
+   above. [data-ds-theme="dark"] is included so SgChat surfaces scoped with
+   the canonical attribute also get the dark literal values. --- */
+[data-theme="dark"], [data-ds-theme="dark"] {
+  --ds-line-strong: #3a4757;
+  --ds-warn-soft: #332314;
+  --ds-info-soft: #15263a;
+  --ds-info-line: #284a72;
+  --ds-sh-1: 0 1px 2px rgba(0,0,0,.4);
+  --ds-sh-2: 0 4px 12px rgba(0,0,0,.45);
+  --ds-sh-3: 0 12px 32px rgba(0,0,0,.55);
+}
+
+
+/* --- Confirm dialog (CW-53): shared modal for window.confirmDialog(data-confirm) --- */
+.cds-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10002;
+  background: color-mix(in srgb, var(--text) 30%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+}
+.cds-backdrop[hidden] { display: none; }
+.cds-dialog {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-6);
+  max-width: 420px;
+  width: 100%;
+}
+.cds-title {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-heading);
+}
+.cds-message {
+  margin: 0;
+  line-height: 1.5;
+  color: var(--muted);
+  white-space: pre-line;
+}
+.cds-actions {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.cds-actions button:focus-visible {
+  outline: 2px solid var(--cyan, #2563EB);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cds-backdrop { transition: none; }
+}

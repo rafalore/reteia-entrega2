@@ -1,0 +1,242 @@
+---
+/**
+ * CountryLayout.astro
+ *
+ * Layout para páginas que viven bajo /ar/* o /py/*. Usa el header existente
+ * (visualmente igual) pero reemplaza el Footer por CountryFooter (datos
+ * fiscales separados) y agrega CountryStructuredData con la Organization
+ * de la entidad correspondiente — sin cruzar referencias societarias.
+ *
+ * Mantiene SeoHead igual (el SEO técnico es el mismo).
+ */
+import { ClientRouter } from 'astro:transitions';
+import SeoHead from '../components/SeoHead.astro';
+import type { FaqItem as SeoFaqItem } from '../components/SeoHead.astro';
+import CountryStructuredData from '../components/CountryStructuredData.astro';
+import SchemaSuite from '../components/seo/SchemaSuite.astro';
+import SeoSchema from '../components/SeoSchema.astro';
+import Header from '../components/Header.astro';
+import CountryFooter from '../components/CountryFooter.astro';
+import TrustStrip from '../components/TrustStrip.astro';
+import StickyUI from '../components/StickyUI.astro';
+import MobileStickyCta from '../components/MobileStickyCta.astro';
+import CookiesBanner from '../components/CookiesBanner.astro';
+import AiFirstWidget from '../components/AiFirstWidget.astro';
+import { ASSISTANT_ENABLED, ASSISTANT_API_URL } from '../config/assistant';
+import { COOKIES_BANNER_ENABLED } from '../config/cookies';
+import { COMPANIES, type CountryCode } from '../i18n/companies';
+import '../styles/global.css';
+
+interface Props {
+  country: CountryCode;
+  title?: string;
+  description?: string;
+  canonical?: string;
+  noindex?: boolean;
+  keywords?: string[];
+  faqs?: SeoFaqItem[];
+  /** Per-page Open Graph image (falls back to /og/default.png). */
+  ogImage?: string;
+  ogImageAlt?: string;
+  /** SoftwareApplication/Product JSON-LD for product pages (no invented ratings). */
+  productSchema?: Record<string, unknown>;
+  /** Cities for the Service areaServed node in the consolidated JSON-LD graph. */
+  schemaCities?: string[];
+}
+
+const {
+  country,
+  title,
+  description,
+  canonical,
+  noindex,
+  keywords,
+  faqs,
+  ogImage,
+  ogImageAlt,
+  productSchema,
+  schemaCities,
+} = Astro.props;
+
+const company = COMPANIES[country];
+const htmlLang = company.locale;
+---
+
+<!doctype html>
+<html lang={htmlLang}>
+  <head>
+    <SeoHead
+      title={title}
+      description={description}
+      canonical={canonical}
+      noindex={noindex}
+      keywords={keywords}
+      ogImage={ogImage}
+      ogImageAlt={ogImageAlt}
+      productSchema={productSchema}
+    />
+    <CountryStructuredData country={country} />
+    <SchemaSuite />
+    <SeoSchema
+      country={country}
+      title={title}
+      description={description}
+      faqs={faqs}
+      serviceCities={schemaCities}
+    />
+    <ClientRouter />
+  </head>
+  <body class="flex min-h-screen flex-col">
+    {/* Ambient background global — capa fija ultra-sutil que sigue al scroll y
+        da sensación de innovación / movimiento sin distraer del contenido. */}
+    <div class="cw-ambient-global" aria-hidden="true">
+      <div class="cw-amb-blob cw-amb-blob-1"></div>
+      <div class="cw-amb-blob cw-amb-blob-2"></div>
+      <div class="cw-amb-blob cw-amb-blob-3"></div>
+      <div class="cw-amb-grid"></div>
+    </div>
+    {/* Overlay con mix-blend-mode: screen — atraviesa TODAS las secciones,
+        incluso las que tienen background propio (gradientes, colores sólidos). */}
+    <div class="cw-ambient-overlay" aria-hidden="true">
+      <div class="cw-amb-ovr cw-amb-ovr-1"></div>
+      <div class="cw-amb-ovr cw-amb-ovr-2"></div>
+      <div class="cw-amb-ovr cw-amb-ovr-3"></div>
+      <div class="cw-amb-scan"></div>
+    </div>
+    <Header />
+    <main class="flex-1">
+      <slot />
+    </main>
+    <TrustStrip />
+    <CountryFooter />
+    <StickyUI />
+    <MobileStickyCta />
+
+    <style is:global>
+      .cw-ambient-global {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        overflow: hidden;
+      }
+      .cw-amb-blob {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(100px);
+        will-change: transform;
+        opacity: 0.14;
+      }
+      .cw-amb-blob-1 {
+        width: 50vmax; height: 50vmax;
+        top: -15vmax; left: -10vmax;
+        background: radial-gradient(circle, rgba(0,255,255,0.55), transparent 60%);
+        animation: cwAmbDrift1 38s ease-in-out infinite;
+      }
+      .cw-amb-blob-2 {
+        width: 45vmax; height: 45vmax;
+        bottom: -18vmax; right: -10vmax;
+        background: radial-gradient(circle, rgba(30,144,255,0.50), transparent 60%);
+        animation: cwAmbDrift2 44s ease-in-out infinite;
+      }
+      .cw-amb-blob-3 {
+        width: 35vmax; height: 35vmax;
+        top: 50%; left: 50%;
+        transform: translate(-50%, -40%);
+        background: radial-gradient(circle, rgba(0,180,220,0.30), transparent 65%);
+        animation: cwAmbDrift3 52s ease-in-out infinite;
+      }
+      .cw-amb-grid {
+        position: absolute;
+        inset: -10%;
+        background-image:
+          linear-gradient(rgba(0,255,255,0.025) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0,255,255,0.025) 1px, transparent 1px);
+        background-size: 72px 72px;
+        animation: cwAmbGridDrift 60s linear infinite;
+        mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.75) 30%, transparent 75%);
+        -webkit-mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.75) 30%, transparent 75%);
+      }
+      @keyframes cwAmbDrift1 {
+        0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+        50%      { transform: translate3d(80px, 60px, 0) scale(1.08); }
+      }
+      @keyframes cwAmbDrift2 {
+        0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+        50%      { transform: translate3d(-70px, -50px, 0) scale(1.10); }
+      }
+      @keyframes cwAmbDrift3 {
+        0%, 100% { transform: translate(-50%, -40%) scale(1); }
+        50%      { transform: translate(-45%, -45%) scale(1.06); }
+      }
+      @keyframes cwAmbGridDrift {
+        from { transform: translate(0, 0); }
+        to   { transform: translate(72px, 72px); }
+      }
+      /* === Overlay que atraviesa secciones via mix-blend-mode === */
+      .cw-ambient-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 5;
+        pointer-events: none;
+        mix-blend-mode: screen;
+        overflow: hidden;
+      }
+      .cw-amb-ovr {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(120px);
+        opacity: 0.16;
+        will-change: transform;
+      }
+      .cw-amb-ovr-1 {
+        width: 55vmax; height: 55vmax;
+        top: -12vmax; left: 55%;
+        background: radial-gradient(circle, rgba(0,255,255,0.85), transparent 60%);
+        animation: cwOvrA 32s ease-in-out infinite;
+      }
+      .cw-amb-ovr-2 {
+        width: 48vmax; height: 48vmax;
+        top: 35%; left: -18vmax;
+        background: radial-gradient(circle, rgba(30,144,255,0.75), transparent 60%);
+        animation: cwOvrB 40s ease-in-out infinite;
+      }
+      .cw-amb-ovr-3 {
+        width: 38vmax; height: 38vmax;
+        bottom: -12vmax; right: -10vmax;
+        background: radial-gradient(circle, rgba(0,200,255,0.65), transparent 60%);
+        animation: cwOvrC 46s ease-in-out infinite;
+      }
+      .cw-amb-scan {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, transparent 45%, rgba(0,255,255,0.06) 50%, transparent 55%);
+        background-size: 100% 220vh;
+        animation: cwScan 18s linear infinite;
+        opacity: 0.5;
+      }
+      @keyframes cwOvrA {
+        0%,100% { transform: translate3d(0,0,0) scale(1); }
+        50%     { transform: translate3d(-18vw, 28vh, 0) scale(1.1); }
+      }
+      @keyframes cwOvrB {
+        0%,100% { transform: translate3d(0,0,0) scale(1); }
+        50%     { transform: translate3d(22vw, -12vh, 0) scale(0.95); }
+      }
+      @keyframes cwOvrC {
+        0%,100% { transform: translate3d(0,0,0) scale(1); }
+        50%     { transform: translate3d(-25vw, -28vh, 0) scale(1.08); }
+      }
+      @keyframes cwScan {
+        from { background-position: 0 -120vh; }
+        to   { background-position: 0 120vh; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .cw-amb-blob, .cw-amb-grid, .cw-amb-ovr, .cw-amb-scan { animation: none !important; }
+      }
+    </style>
+
+    {COOKIES_BANNER_ENABLED && <CookiesBanner />}
+    {ASSISTANT_ENABLED && <AiFirstWidget assistantUrl={ASSISTANT_API_URL} />}
+  </body>
+</html>

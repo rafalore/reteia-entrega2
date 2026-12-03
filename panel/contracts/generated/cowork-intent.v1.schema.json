@@ -1,0 +1,63 @@
+{
+ "$id": "cw:contract:cowork-intent:1.0.0",
+ "title": "Co-Work intent payload (UI -> agent)",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "type": "object",
+ "properties": {
+  "selected_ids": {
+   "minItems": 1,
+   "maxItems": 200,
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 128
+   }
+  },
+  "current_view": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+  },
+  "human_intent": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 500
+  },
+  "constraints": {
+   "default": {},
+   "type": "object",
+   "propertyNames": {
+    "type": "string",
+    "maxLength": 64
+   },
+   "additionalProperties": {
+    "anyOf": [
+     {
+      "type": "string",
+      "maxLength": 500
+     },
+     {
+      "type": "number"
+     },
+     {
+      "type": "boolean"
+     },
+     {
+      "type": "null"
+     }
+    ]
+   }
+  },
+  "trace_id": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9_-]{8,64}$"
+  }
+ },
+ "required": [
+  "selected_ids",
+  "current_view",
+  "human_intent",
+  "constraints"
+ ],
+ "additionalProperties": false
+}

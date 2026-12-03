@@ -1,0 +1,225 @@
+---
+/**
+ * Landing SEO local: Internet Dedicado Jujuy.
+ *
+ * Solo ES (target SEO local AR). Cobertura San Salvador / Palpalá / Perico.
+ */
+import CountryLayout from '../../layouts/CountryLayout.astro';
+import { COMPANIES } from '../../i18n/companies';
+
+const company = COMPANIES.ar;
+
+const title = 'Internet Dedicado Argentina · Fibra Empresarial · Jujuy';
+const description =
+  'Internet Dedicado en San Salvador de Jujuy, Palpalá y Perico. Fibra simétrica con SLA 99,5%, IP fija y soporte 24/7 desde Salta. Licencia ENACOM. Cotizá hoy.';
+
+const keywords = [
+  'internet dedicado Jujuy',
+  'fibra óptica empresarial Jujuy',
+  'internet empresas San Salvador de Jujuy',
+  'internet Palpalá',
+  'internet Perico Jujuy',
+  'enlace dedicado Jujuy',
+  'ISP empresarial Jujuy',
+  'banda ancha simétrica Jujuy',
+];
+
+const faqs = [
+  {
+    question: '¿Comway tiene cobertura empresarial en San Salvador de Jujuy?',
+    answer:
+      'Sí. Cobertura activa en San Salvador de Jujuy (centro, Alto Comedero, Ciudad de Nieva, Bº Los Perales y zonas industriales), Palpalá (parque industrial Centro 9 de Julio) y Perico (zona aeroportuaria y barrios residenciales).',
+  },
+  {
+    question: '¿Cuánto tarda la instalación en Jujuy?',
+    answer:
+      'Entre 7 y 12 días hábiles si el domicilio está en zona FTTH. Si requiere obra civil nueva o radioenlace, entre 15 y 35 días. Equipo de campo se moviliza desde la sede de Salta y mantiene stock local.',
+  },
+  {
+    question: '¿Qué pasa con el soporte si tengo una urgencia un sábado a la noche?',
+    answer:
+      'NOC propio 24/7 los 365 días del año. Detección automática de caídas en menos de 60 segundos. Tickets críticos con técnico en sitio garantizado en menos de 4 horas dentro de zonas urbanas de Jujuy.',
+  },
+  {
+    question: '¿Cubren empresas en zona industrial de Palpalá?',
+    answer:
+      'Sí. El parque industrial Centro 9 de Julio de Palpalá es zona de cobertura prioritaria, con enlaces de hasta 10 Gbps simétricos para empresas de logística, manufactura y minería del corredor norte.',
+  },
+  {
+    question: '¿Comway opera con licencia válida en Jujuy?',
+    answer:
+      'Sí. Comway SRL (CUIT 30-71227020-5) opera bajo licencia ENACOM Resolución 52-E/2017, habilitada nacionalmente para servicios de Internet a clientes residenciales y empresariales en todo el territorio argentino, incluyendo la provincia de Jujuy.',
+  },
+];
+---
+
+<CountryLayout
+  country="ar"
+  title={title}
+  description={description}
+  keywords={keywords}
+  faqs={faqs}
+  ogImage="/og/internet-dedicado-jujuy.jpg"
+>
+  <section class="relative overflow-hidden">
+    <div class="absolute inset-0 -z-10" aria-hidden="true"
+         style="background: linear-gradient(135deg, #00081A 0%, #001F3F 60%, #00152B 100%);"></div>
+    <div class="absolute inset-0 -z-10 opacity-30" aria-hidden="true"
+         style="background:
+           radial-gradient(ellipse at 20% 25%, rgba(30,144,255,0.32), transparent 60%),
+           radial-gradient(ellipse at 80% 65%, rgba(0,255,255,0.22), transparent 60%);"></div>
+
+    <div class="mx-auto max-w-5xl px-4 py-24 sm:px-6 sm:py-28 lg:px-8 lg:py-32">
+      <span class="cw-chip">
+        <span class="inline-block h-1.5 w-1.5 rounded-full" style="background:#00FFFF;box-shadow:0 0 8px #00FFFF;"></span>
+        SEO LOCAL · JUJUY · NOA
+      </span>
+      <h1 class="cw-bigh1 mt-6">Internet Dedicado Jujuy · Fibra Empresarial</h1>
+      <p class="mt-6 max-w-3xl text-lg leading-relaxed sm:text-xl cw-muted" style="text-wrap: pretty;">
+        Conectividad simétrica para empresas en San Salvador, Palpalá y Perico. SLA 99,5%, IP fija,
+        NOC 24/7 y equipo de campo radicado en NOA. Licencia ENACOM Resolución 52-E/2017.
+      </p>
+      <div class="mt-10 flex flex-wrap gap-4">
+        <a href="/ar/contacto" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-primary">
+          Cotizá tu enlace en Jujuy
+          <svg class="ml-2 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+        <a href={`https://wa.me/${company.salesWhatsapp}?text=Hola%20Comway%2C%20quiero%20cotizar%20Internet%20Dedicado%20en%20Jujuy`} target="_blank" rel="noopener" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-secondary">
+          WhatsApp directo
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-20 sm:py-24" style="background: linear-gradient(180deg, #00081A 0%, #001025 100%);">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 prose-cw">
+      <h2 class="cw-h2">¿Por qué Comway en Jujuy?</h2>
+      <p>
+        Operamos en Jujuy desde nuestra base regional de Salta, con equipo técnico que se moviliza
+        diariamente al corredor San Salvador – Palpalá – Perico. Tenemos torre propia en San Salvador
+        para radioenlaces troncales y mantenemos <strong>stock de equipamiento</strong> y fibra en
+        depósito jujeño para minimizar tiempos de respuesta. No somos una marca delegada con call center
+        remoto: cuando un enlace empresarial se cae en el centro o el parque industrial, un técnico
+        Comway llega <strong>en menos de 4 horas garantizadas por contrato</strong>.
+      </p>
+      <p>
+        Comway SRL (CUIT 30-71227020-5) opera bajo licencia ENACOM Resolución 52-E/2017, vigente y
+        habilitada para todo el territorio argentino. La provincia de Jujuy está dentro del área de
+        despliegue activo de FTTH y radioenlaces empresariales.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Cobertura empresarial en Jujuy</h2>
+      <p>
+        Mantenemos cobertura activa en las siguientes localidades del corredor industrial y residencial
+        de Jujuy:
+      </p>
+      <ul class="cw-list">
+        <li><strong>San Salvador de Jujuy:</strong> centro, Ciudad de Nieva, Alto Comedero, Bº Los Perales, Bº Mariano Moreno, zonas industriales del valle.</li>
+        <li><strong>Palpalá:</strong> parque industrial Centro 9 de Julio, zona céntrica, Bº Antártida Argentina y barrios circundantes.</li>
+        <li><strong>Perico:</strong> zona aeroportuaria, centro y nuevos barrios residenciales.</li>
+        <li><strong>Quebrada de Humahuaca:</strong> proyectos turísticos en Tilcara y Humahuaca con radioenlace.</li>
+        <li><strong>Norte cordillerano:</strong> La Quiaca y Susques (sólo radioenlace, evaluación caso por caso).</li>
+      </ul>
+
+      <h2 class="cw-h2 mt-12">Casos de uso reales en Jujuy</h2>
+      <h3 class="cw-h3">Logística minera en parque industrial Palpalá</h3>
+      <p>
+        Empresa de transporte y logística minera con sede en el parque industrial Centro 9 de Julio
+        operando con enlace dedicado de 500 Mbps simétricos + radioenlace de respaldo activo-pasivo.
+        Telemetría LoRaWAN sobre flota propia y CCTV con visión artificial sobre playones de carga.
+        Cero downtime durante el último año fiscal.
+      </p>
+      <h3 class="cw-h3">Estudio contable en San Salvador</h3>
+      <p>
+        Estudio profesional con 20 puestos en el centro jujeño usando enlace de 200 Mbps simétricos con
+        IP fija para acceso a sistemas AFIP, gestión de obras sociales y videoconferencia con clientes.
+        Soporte técnico con respuesta en menos de 15 minutos vía WhatsApp y NOC propio.
+      </p>
+      <h3 class="cw-h3">Hotel boutique en Tilcara (Quebrada de Humahuaca)</h3>
+      <p>
+        Establecimiento turístico con radioenlace de 100 Mbps desde torre Comway en cerro local.
+        Internet estable para huéspedes, sistema de reservas online sin cortes y CCTV con almacenamiento
+        en la nube. Instalación completa en 18 días hábiles, incluyendo obra civil del enlace radio.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Más allá del Internet: integración tecnológica completa</h2>
+      <p>
+        Comway no es solo un ISP. Para empresas en Jujuy, sumamos al enlace dedicado todo el stack
+        tecnológico necesario: <strong>obras de fibra óptica</strong> (tendido aéreo y subterráneo,
+        splicing OTDR), <strong>redes corporativas LAN/WAN/Wi-Fi</strong> con segmentación VLAN y
+        firewall, <strong>seguridad electrónica</strong> (CCTV con IA, control de acceso biométrico,
+        alarmas monitoreadas), <strong>IoT industrial</strong> para minería y agroindustria del NOA, y
+        <strong>consultoría e implementación de IA</strong>. Un único proveedor responsable del extremo
+        a extremo.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Preguntas frecuentes</h2>
+      {faqs.map((f) => (
+        <details class="cw-faq">
+          <summary>{f.question}</summary>
+          <p>{f.answer}</p>
+        </details>
+      ))}
+
+      <div class="mt-16 rounded-2xl p-8 sm:p-10" style="background: linear-gradient(135deg, rgba(30,144,255,0.18), rgba(0,255,255,0.10)); border: 1px solid rgba(0,255,255,0.30);">
+        <h2 class="cw-h2" style="margin-top:0;">¿Listo para conectar tu empresa en Jujuy?</h2>
+        <p>
+          Visita técnica sin cargo, presupuesto en 24 hs y contrato bajo licencia ENACOM. Sin
+          sorpresas en la factura, sin call center remoto.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-4">
+          <a href="/ar/contacto" class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-primary">Pedir cotización</a>
+          <a href={`tel:+${company.salesWhatsapp}`} class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-secondary">Llamar {company.salesPhone}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .cw-bigh1 {
+      font-size: clamp(2.25rem, 5vw, 4rem);
+      font-weight: 800;
+      line-height: 1.06;
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+      background: linear-gradient(135deg, #FFFFFF 0%, #00FFFF 60%, #1E90FF 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .cw-h2 {
+      font-size: clamp(1.6rem, 3vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 2.5rem;
+      margin-bottom: 1rem;
+    }
+    .cw-h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-top: 1.5rem;
+      margin-bottom: 0.5rem;
+      color: var(--color-accent-cyan, #00FFFF);
+    }
+    .prose-cw p { line-height: 1.75; margin: 0.75rem 0; color: rgba(230, 240, 255, 0.85); text-wrap: pretty; }
+    .prose-cw strong { color: #FFFFFF; }
+    .cw-list { margin: 1rem 0; padding-left: 1.25rem; line-height: 1.85; color: rgba(230,240,255,0.85); }
+    .cw-list li { margin: 0.4rem 0; list-style: disc; }
+    .cw-faq {
+      margin: 0.75rem 0;
+      padding: 1rem 1.25rem;
+      border-radius: 12px;
+      border: 1px solid rgba(0,255,255,0.18);
+      background: linear-gradient(135deg, rgba(0,42,85,0.45), rgba(0,21,43,0.45));
+    }
+    .cw-faq summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: #FFFFFF;
+      list-style: none;
+    }
+    .cw-faq summary::-webkit-details-marker { display: none; }
+    .cw-faq[open] summary { color: var(--color-accent-cyan, #00FFFF); }
+    .cw-faq p { margin-top: 0.75rem; line-height: 1.7; color: rgba(230,240,255,0.82); }
+  </style>
+</CountryLayout>

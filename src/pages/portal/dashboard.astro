@@ -1,0 +1,386 @@
+---
+/**
+ * /portal/dashboard — Dashboard demo del customer portal.
+ *
+ * Datos completamente MOCK (estado, IP, velocidad, factura, tickets).
+ * No hay backend, no hay sesión: cualquiera que entre ve los mismos datos.
+ * Propósito: preview visual para que el cliente decida priorización del
+ * portal real cuando se conecte a Supabase / API.
+ */
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import { COMPANIES } from '../../i18n/companies';
+
+const company = COMPANIES.ar;
+---
+
+<PortalLayout title="Dashboard — Portal Comway" active="account">
+  <div class="cw-portal-greet">
+    <p class="text-xs uppercase tracking-widest cw-muted" data-dash-i18n="welcome">Bienvenido</p>
+    <h1 class="text-2xl font-bold sm:text-3xl mt-1" data-dash-i18n="hello">Hola, cliente demo</h1>
+    <p class="text-sm cw-muted mt-1" data-dash-i18n="customerId">Cliente #DEMO-2026-001 · Plan Empresarial 200 Mbps simétricos</p>
+  </div>
+
+  <div class="cw-portal-grid">
+    {/* Mi conexión */}
+    <section id="connection" class="cw-portal-cardbox">
+      <header class="cw-portal-cardhead">
+        <h2 data-dash-i18n="conn.title">Mi conexión</h2>
+        <span class="cw-status-pill is-ok" data-dash-i18n="conn.status">
+          <span class="cw-status-dot" aria-hidden="true"></span>
+          Activa
+        </span>
+      </header>
+      <dl class="cw-portal-dl">
+        <div>
+          <dt data-dash-i18n="conn.ip">IP fija</dt>
+          <dd>200.45.118.42</dd>
+        </div>
+        <div>
+          <dt data-dash-i18n="conn.dl">Descarga</dt>
+          <dd>198.4 Mbps</dd>
+        </div>
+        <div>
+          <dt data-dash-i18n="conn.ul">Subida</dt>
+          <dd>197.2 Mbps</dd>
+        </div>
+        <div>
+          <dt data-dash-i18n="conn.lat">Latencia</dt>
+          <dd>4 ms</dd>
+        </div>
+        <div>
+          <dt data-dash-i18n="conn.uptime">Uptime 30d</dt>
+          <dd>99.97%</dd>
+        </div>
+        <div>
+          <dt data-dash-i18n="conn.lastcheck">Último chequeo</dt>
+          <dd data-dash-i18n="conn.lastcheckVal">hace 2 minutos</dd>
+        </div>
+      </dl>
+      <p class="text-xs cw-muted mt-3 italic" data-dash-i18n="mock.note">
+        Datos de ejemplo — la versión final mostrará telemetría real desde el NOC.
+      </p>
+    </section>
+
+    {/* Tickets */}
+    <section id="tickets" class="cw-portal-cardbox">
+      <header class="cw-portal-cardhead">
+        <h2 data-dash-i18n="tk.title">Tickets abiertos</h2>
+        <span class="cw-portal-count" data-dash-i18n="tk.count">0</span>
+      </header>
+      <div class="cw-portal-empty">
+        <p data-dash-i18n="tk.empty">No tenés tickets abiertos. Todo en orden.</p>
+        <a href={`https://wa.me/${company.whatsapp}?text=Hola%20Comway%2C%20quiero%20abrir%20un%20ticket`} target="_blank" rel="noopener" class="cw-cta-link mt-2 inline-block" data-dash-i18n="tk.new">
+          Abrir un ticket nuevo →
+        </a>
+      </div>
+      <ul class="cw-portal-tk-history mt-4">
+        <li>
+          <span class="cw-portal-tk-tag is-ok">RESUELTO</span>
+          <span class="cw-portal-tk-text" data-dash-i18n="tk.h1">Cambio de Wi-Fi por uno con 6 GHz · cerrado el 12/04/2026</span>
+        </li>
+        <li>
+          <span class="cw-portal-tk-tag is-ok">RESUELTO</span>
+          <span class="cw-portal-tk-text" data-dash-i18n="tk.h2">Mantenimiento programado en sede norte · cerrado el 28/03/2026</span>
+        </li>
+      </ul>
+    </section>
+
+    {/* Pagos */}
+    <section id="payments" class="cw-portal-cardbox">
+      <header class="cw-portal-cardhead">
+        <h2 data-dash-i18n="pay.title">Pagos</h2>
+        <span class="cw-status-pill is-ok" data-dash-i18n="pay.status">
+          <span class="cw-status-dot" aria-hidden="true"></span>
+          Al día
+        </span>
+      </header>
+      <div class="cw-portal-invoice">
+        <div>
+          <p class="text-xs uppercase cw-muted" data-dash-i18n="pay.last">Última factura</p>
+          <p class="text-2xl font-bold mt-1">ARS 145.200</p>
+          <p class="text-xs cw-muted" data-dash-i18n="pay.lastDate">Emitida 01/05/2026 · pagada 03/05/2026</p>
+        </div>
+        <div>
+          <p class="text-xs uppercase cw-muted" data-dash-i18n="pay.next">Próxima factura</p>
+          <p class="text-2xl font-bold mt-1">ARS 145.200</p>
+          <p class="text-xs cw-muted" data-dash-i18n="pay.nextDate">Vence el 01/06/2026</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2 mt-4">
+        <button type="button" class="cw-portal-action" data-dash-i18n="pay.btnPdf">Descargar última factura</button>
+        <button type="button" class="cw-portal-action" data-dash-i18n="pay.btnCbu">Ver datos para transferencia</button>
+      </div>
+    </section>
+
+    {/* Soporte rápido */}
+    <section class="cw-portal-cardbox">
+      <header class="cw-portal-cardhead">
+        <h2 data-dash-i18n="sup.title">Soporte rápido</h2>
+      </header>
+      <p class="text-sm cw-muted" data-dash-i18n="sup.lead">
+        Estamos disponibles 24/7. Elegí el canal que prefieras.
+      </p>
+      <div class="cw-portal-channels mt-4">
+        <a href={`https://wa.me/${company.whatsapp}?text=Hola%20Comway%20soporte`} target="_blank" rel="noopener" class="cw-portal-channel is-wa">
+          <span class="cw-portal-channel-icon" aria-hidden="true">💬</span>
+          <span>
+            <strong>WhatsApp</strong>
+            <span class="text-xs cw-muted block" data-dash-i18n="sup.waSub">Respuesta &lt; 5 min en horario hábil</span>
+          </span>
+        </a>
+        <a href="mailto:info@comway.com.ar" class="cw-portal-channel">
+          <span class="cw-portal-channel-icon" aria-hidden="true">✉️</span>
+          <span>
+            <strong>Email</strong>
+            <span class="text-xs cw-muted block">info@comway.com.ar</span>
+          </span>
+        </a>
+        <a href={`tel:+${company.whatsapp}`} class="cw-portal-channel">
+          <span class="cw-portal-channel-icon" aria-hidden="true">📞</span>
+          <span>
+            <strong data-dash-i18n="sup.phone">Teléfono</strong>
+            <span class="text-xs cw-muted block">+54 9 387 605 0860</span>
+          </span>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <style>
+    .cw-portal-greet { margin-bottom: 1.5rem; }
+    .cw-portal-grid {
+      display: grid;
+      gap: 1.25rem;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 900px) {
+      .cw-portal-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .cw-portal-cardbox {
+      padding: 1.5rem;
+      border-radius: 12px;
+      border: 1px solid rgba(0,255,255,0.16);
+      background: linear-gradient(180deg, rgba(0,42,85,0.4) 0%, rgba(0,21,43,0.55) 100%);
+    }
+    .cw-portal-cardhead {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .cw-portal-cardhead h2 {
+      font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em;
+    }
+
+    .cw-status-pill {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.22rem 0.65rem;
+      border-radius: 9999px;
+      font-size: 0.72rem; font-weight: 600;
+      background: rgba(34,197,94,0.12);
+      border: 1px solid rgba(34,197,94,0.4);
+      color: #4ade80;
+    }
+    .cw-status-pill .cw-status-dot {
+      width: 7px; height: 7px; border-radius: 9999px; background: currentColor;
+    }
+
+    .cw-portal-dl {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem 1rem;
+    }
+    .cw-portal-dl dt {
+      font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--color-text-dim);
+    }
+    .cw-portal-dl dd {
+      font-size: 1rem; font-weight: 600; color: #fff;
+      margin-top: 0.15rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cw-portal-count {
+      font-size: 1.5rem; font-weight: 700;
+      color: var(--color-accent-cyan);
+    }
+    .cw-portal-empty {
+      padding: 1rem;
+      border-radius: 8px;
+      border: 1px dashed rgba(0,255,255,0.18);
+      background: rgba(0,21,43,0.35);
+      color: var(--color-text-muted);
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    .cw-portal-tk-history {
+      list-style: none; padding: 0; margin: 0;
+      display: flex; flex-direction: column; gap: 0.5rem;
+    }
+    .cw-portal-tk-history li {
+      display: flex; gap: 0.6rem; align-items: flex-start;
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+    }
+    .cw-portal-tk-tag {
+      font-size: 0.62rem; font-weight: 700;
+      padding: 0.18rem 0.5rem;
+      border-radius: 4px;
+      letter-spacing: 0.08em;
+      flex-shrink: 0;
+      background: rgba(34,197,94,0.12);
+      color: #4ade80;
+      border: 1px solid rgba(34,197,94,0.3);
+    }
+
+    .cw-portal-invoice {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .cw-portal-action {
+      padding: 0.55rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.82rem; font-weight: 600;
+      background: transparent;
+      border: 1px solid rgba(0,255,255,0.3);
+      color: var(--color-accent-cyan);
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s;
+    }
+    .cw-portal-action:hover {
+      background: rgba(0,255,255,0.10);
+      color: #fff;
+    }
+
+    .cw-portal-channels {
+      display: flex; flex-direction: column; gap: 0.6rem;
+    }
+    .cw-portal-channel {
+      display: flex; align-items: center; gap: 0.85rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid rgba(0,255,255,0.16);
+      background: rgba(0,8,26,0.4);
+      transition: border-color 0.18s, background 0.18s;
+    }
+    .cw-portal-channel:hover {
+      border-color: var(--color-accent-cyan);
+      background: rgba(0,255,255,0.06);
+    }
+    .cw-portal-channel.is-wa:hover {
+      border-color: #4ade80;
+      background: rgba(37,211,102,0.10);
+    }
+    .cw-portal-channel-icon {
+      font-size: 1.4rem;
+    }
+  </style>
+
+  <script is:inline>
+    const DASH_I18N = {
+      es: {
+        'welcome': 'Bienvenido',
+        'hello': 'Hola, cliente demo',
+        'customerId': 'Cliente #DEMO-2026-001 · Plan Empresarial 200 Mbps simétricos',
+        'conn.title': 'Mi conexión',
+        'conn.status': 'Activa',
+        'conn.ip': 'IP fija',
+        'conn.dl': 'Descarga',
+        'conn.ul': 'Subida',
+        'conn.lat': 'Latencia',
+        'conn.uptime': 'Uptime 30d',
+        'conn.lastcheck': 'Último chequeo',
+        'conn.lastcheckVal': 'hace 2 minutos',
+        'mock.note': 'Datos de ejemplo — la versión final mostrará telemetría real desde el NOC.',
+        'tk.title': 'Tickets abiertos',
+        'tk.count': '0',
+        'tk.empty': 'No tenés tickets abiertos. Todo en orden.',
+        'tk.new': 'Abrir un ticket nuevo →',
+        'tk.h1': 'Cambio de Wi-Fi por uno con 6 GHz · cerrado el 12/04/2026',
+        'tk.h2': 'Mantenimiento programado en sede norte · cerrado el 28/03/2026',
+        'pay.title': 'Pagos',
+        'pay.status': 'Al día',
+        'pay.last': 'Última factura',
+        'pay.lastDate': 'Emitida 01/05/2026 · pagada 03/05/2026',
+        'pay.next': 'Próxima factura',
+        'pay.nextDate': 'Vence el 01/06/2026',
+        'pay.btnPdf': 'Descargar última factura',
+        'pay.btnCbu': 'Ver datos para transferencia',
+        'sup.title': 'Soporte rápido',
+        'sup.lead': 'Estamos disponibles 24/7. Elegí el canal que prefieras.',
+        'sup.waSub': 'Respuesta < 5 min en horario hábil',
+        'sup.phone': 'Teléfono',
+      },
+      en: {
+        'welcome': 'Welcome',
+        'hello': 'Hi, demo customer',
+        'customerId': 'Customer #DEMO-2026-001 · Business plan 200 Mbps symmetric',
+        'conn.title': 'My connection',
+        'conn.status': 'Active',
+        'conn.ip': 'Static IP',
+        'conn.dl': 'Download',
+        'conn.ul': 'Upload',
+        'conn.lat': 'Latency',
+        'conn.uptime': 'Uptime 30d',
+        'conn.lastcheck': 'Last check',
+        'conn.lastcheckVal': '2 minutes ago',
+        'mock.note': 'Sample data — production will show real telemetry from the NOC.',
+        'tk.title': 'Open tickets',
+        'tk.count': '0',
+        'tk.empty': 'No open tickets. You are all set.',
+        'tk.new': 'Open a new ticket →',
+        'tk.h1': 'Wi-Fi swap for a 6 GHz unit · closed 12/04/2026',
+        'tk.h2': 'Scheduled maintenance at north site · closed 28/03/2026',
+        'pay.title': 'Payments',
+        'pay.status': 'Up to date',
+        'pay.last': 'Last invoice',
+        'pay.lastDate': 'Issued 01/05/2026 · paid 03/05/2026',
+        'pay.next': 'Next invoice',
+        'pay.nextDate': 'Due 01/06/2026',
+        'pay.btnPdf': 'Download last invoice',
+        'pay.btnCbu': 'View bank-transfer details',
+        'sup.title': 'Fast support',
+        'sup.lead': 'We are available 24/7. Pick your favorite channel.',
+        'sup.waSub': 'Reply < 5 min during business hours',
+        'sup.phone': 'Phone',
+      },
+    };
+    const dashGetLang = () => {
+      try {
+        const u = new URL(window.location.href);
+        const q = u.searchParams.get('lang');
+        if (q === 'en' || q === 'es') return q;
+      } catch (e) {}
+      return 'es';
+    };
+    const applyDashI18n = () => {
+      const lang = dashGetLang();
+      const dict = DASH_I18N[lang];
+      document.querySelectorAll('[data-dash-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-dash-i18n');
+        if (key && dict[key]) {
+          // status pill / count have a leading dot/icon — solo overwrite el último nodo de texto
+          if (key === 'conn.status' || key === 'pay.status') {
+            // Mantenemos el dot interno
+            const dot = el.querySelector('.cw-status-dot');
+            el.innerHTML = '';
+            if (dot) el.appendChild(dot);
+            el.appendChild(document.createTextNode(' ' + dict[key]));
+          } else {
+            el.textContent = dict[key];
+          }
+        }
+      });
+    };
+    applyDashI18n();
+    document.addEventListener('astro:page-load', applyDashI18n);
+
+    // Demo: los botones de acción muestran un toast simple
+    document.querySelectorAll('.cw-portal-action').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const lang = dashGetLang();
+        alert(lang === 'en' ? 'Demo only — feature available in the production portal.' : 'Solo demo — disponible en el portal en producción.');
+      });
+    });
+  </script>
+</PortalLayout>

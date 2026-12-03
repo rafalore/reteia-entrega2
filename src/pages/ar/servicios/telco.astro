@@ -1,0 +1,31 @@
+---
+import CountryLayout from '../../../layouts/CountryLayout.astro';
+import TelcoServices from '../../../components/TelcoServices.astro';
+import BrandsMarquee from '../../../components/BrandsMarquee.astro';
+import { useTranslations } from '../../../i18n/utils';
+
+const t = useTranslations('es');
+---
+
+<CountryLayout
+  country="ar"
+  title={`${t('services_telco.meta_title')} — Comway Argentina`}
+  description={t('services_telco.meta_description')}
+  ogImage="/og/telco.jpg"
+  keywords={[
+    'servicios telco',
+    'servicios para operadores',
+    'NOC 24/7',
+    'mediciones IP',
+    'consultoría ENACOM',
+    'tendido fibra óptica',
+    'FTTH',
+    'radioenlaces',
+    'WISP',
+    'ISP',
+    'integradores telecomunicaciones',
+  ]}
+>
+  <TelcoServices />
+  <BrandsMarquee />
+</CountryLayout>

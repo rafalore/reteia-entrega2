@@ -1,0 +1,117 @@
+---
+/**
+ * SeoSchema.astro (CW-152)
+ *
+ * Grafo JSON-LD consolidado por landing: emite UN bloque con @graph que
+ * fusiona (por @id) con la Organization de CountryStructuredData:
+ *
+ *   1. Organization — @id `https://<site>/#organization-<country>` (igual que
+ *      CountryStructuredData, para que el grafo se una, no se duplique).
+ *   2. Service — el servicio de la landing, con provider referenciando al
+ *      Organization y areaServed = país + ciudades.
+ *   3. FAQPage — solo si la landing pasa `faqs` (vía CountryLayout).
+ *
+ * Uso (dentro de CountryLayout):
+ *   <SeoSchema country={country} title={title} description={description} faqs={faqs} />
+ *
+ * Si no hay ni title ni faqs, no renderiza nada.
+ */
+import { COMPANIES, type CountryCode } from '../i18n/companies';
+
+export interface SeoFaqItem {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  country: CountryCode;
+  title?: string;
+  description?: string;
+  faqs?: SeoFaqItem[];
+  /** Schema.org serviceType (opcional, ej. 'Internet Service'). */
+  serviceType?: string;
+  /** Ciudades para areaServed (default: Salta para ar, Asunción para py). */
+  serviceCities?: string[];
+}
+
+const {
+  country,
+  title,
+  description,
+  faqs,
+  serviceType,
+  serviceCities,
+} = Astro.props;
+
+const hasContent = Boolean(title) || (faqs && faqs.length > 0);
+
+const company = COMPANIES[country];
+const site = country === 'py' ? 'https://comway.com.py' : 'https://comway.com.ar';
+const pageUrl = new URL(Astro.url.pathname, site).toString();
+const orgId = `${site}/#organization-${country}`;
+
+const defaultCities = country === 'py' ? ['Asunción'] : ['Salta'];
+const cities = serviceCities ?? defaultCities;
+
+// Comway Paraguay S.A. NO tiene licencia ISP/CONATEL: el tipo
+// InternetServiceProvider solo se afirma para la entidad AR (Res. ENACOM
+// 52-E/2017). En PY la Organization es solo 'Organization'.
+const organization = {
+  '@type': country === 'py' ? 'Organization' : ['Organization', 'InternetServiceProvider'],
+  '@id': orgId,
+  name: company.legalName,
+  url: site,
+  logo: `${site}/brand/logo-azul.webp`,
+  sameAs: [
+    'https://www.linkedin.com/company/comway-s-r-l',
+    'https://www.instagram.com/comwaylatam/',
+    `https://wa.me/${company.whatsapp}`,
+  ],
+};
+
+const service = title
+  ? {
+      '@type': 'Service',
+      '@id': `${pageUrl}#service`,
+      name: title,
+      provider: { '@id': orgId },
+      areaServed: [
+        { '@type': 'Country', name: company.countryName },
+        ...cities.map((c) => ({ '@type': 'City', name: c })),
+      ],
+      ...(description ? { description } : {}),
+      url: pageUrl,
+      ...(serviceType ? { serviceType } : {}),
+    }
+  : null;
+
+const faqsNode =
+  faqs && faqs.length > 0
+    ? {
+        '@type': 'FAQPage',
+        '@id': `${pageUrl}#faq`,
+        mainEntity: faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: f.answer,
+          },
+        })),
+      }
+    : null;
+
+const graph = [organization, service, faqsNode].filter(Boolean) as Record<
+  string,
+  unknown
+>[];
+
+const payload = {
+  '@context': 'https://schema.org',
+  '@graph': graph,
+};
+---
+
+{hasContent && (
+  <script type="application/ld+json" set:html={JSON.stringify(payload)} />
+)}

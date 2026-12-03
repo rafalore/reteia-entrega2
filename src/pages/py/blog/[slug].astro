@@ -1,0 +1,178 @@
+---
+/**
+ * /py/blog/[slug] — Renderizado de un post para Paraguay.
+ */
+import { getCollection, render } from 'astro:content';
+import CountryLayout from '../../../layouts/CountryLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft && (data.country === 'py' || data.country === 'both'));
+  return posts.map((p) => ({ params: { slug: p.id }, props: { post: p } }));
+}
+
+const { post } = Astro.props as { post: any };
+const { Content, headings } = await render(post);
+
+const allPosts = (await getCollection('blog', ({ data }) => !data.draft && (data.country === 'py' || data.country === 'both')))
+  .filter((p) => p.id !== post.id);
+
+const related = allPosts
+  .filter((p) => p.data.category === post.data.category)
+  .slice(0, 3);
+
+const CATEGORY_LABELS: Record<string, string> = {
+  'internet-dedicado': 'Internet Dedicado',
+  'obras-telco': 'Obras Telco',
+  'ia': 'IA',
+  'iot': 'IoT',
+  'desarrollo-web': 'Desarrollo Web',
+};
+
+const fmtDate = (d: Date) => d.toLocaleDateString('es-PY', { day: '2-digit', month: 'long', year: 'numeric' });
+const readingMinutes = Math.max(3, Math.round(JSON.stringify(post.body || '').length / 1100));
+
+const url = Astro.url.toString();
+const shareTitle = encodeURIComponent(post.data.title);
+const shareUrl = encodeURIComponent(url);
+---
+
+<CountryLayout
+  country="py"
+  title={post.data.seoTitle || `${post.data.title} — Blog Comway`}
+  description={post.data.description}
+  canonical={post.data.canonicalUrl}
+  noindex={post.data.noIndex}
+  ogImage={post.data.ogImage || post.data.heroImage}
+  ogImageAlt={post.data.ogImageAlt || post.data.heroAlt}
+>
+  <article class="cw-post">
+    <header class="relative overflow-hidden">
+      <div class="absolute inset-0 -z-10" aria-hidden="true"
+           style="background:
+             radial-gradient(circle at 20% 0%, rgba(0,255,255,0.10), transparent 55%),
+             linear-gradient(135deg, #001F3F 0%, #00152B 100%);"></div>
+      <div class="absolute inset-0 -z-10 cw-grid-bg opacity-20" aria-hidden="true"></div>
+
+      <div class="relative mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+        <div class="flex flex-wrap items-center gap-3 text-sm">
+          <a href="/py/blog" class="text-sm hover:text-white" style="color: var(--color-accent-cyan);">← Blog</a>
+          <span class="cw-chip" style="font-size:0.65rem;">{CATEGORY_LABELS[post.data.category]}</span>
+        </div>
+        <h1 class="mt-5 text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl">{post.data.title}</h1>
+        <p class="mt-5 text-lg cw-muted" style="text-wrap: pretty;">{post.data.description}</p>
+        <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm cw-muted">
+          <span><strong style="color: var(--color-text-primary);">{post.data.author}</strong></span>
+          <time datetime={post.data.pubDate.toISOString()}>{fmtDate(post.data.pubDate)}</time>
+          <span>· {readingMinutes} min de lectura</span>
+        </div>
+      </div>
+
+      {post.data.heroImage && (
+        <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <img src={post.data.heroImage} alt={post.data.heroAlt || post.data.title}
+               class="w-full rounded-2xl border" style="border-color: rgba(0,255,255,0.20); aspect-ratio: 16/9; object-fit: cover;"
+               loading="eager" fetchpriority="high" decoding="async" />
+        </div>
+      )}
+    </header>
+
+    <div class="mx-auto grid max-w-6xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_240px] lg:px-8">
+      <div class="cw-prose" data-post-body>
+        <Content />
+
+        {post.data.sources && post.data.sources.length > 0 && (
+          <section class="cw-prose-sources">
+            <h2>Fuentes</h2>
+            <ul>
+              {post.data.sources.map((s: any) => (
+                <li><a href={s.url} target="_blank" rel="noopener nofollow">{s.title}</a></li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <div class="cw-share mt-12">
+          <span class="text-sm font-semibold cw-muted">Compartir:</span>
+          <a href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`} target="_blank" rel="noopener" aria-label="Compartir en X / Twitter">X / Twitter</a>
+          <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}`} target="_blank" rel="noopener" aria-label="Compartir en LinkedIn">LinkedIn</a>
+          <a href={`https://wa.me/?text=${shareTitle}%20${shareUrl}`} target="_blank" rel="noopener" aria-label="Compartir en WhatsApp">WhatsApp</a>
+          <button type="button" data-share class="cw-share-native">Compartir…</button>
+        </div>
+      </div>
+
+      <aside class="cw-toc lg:sticky lg:top-24 lg:self-start">
+        <p class="text-xs uppercase tracking-wider cw-muted">En este artículo</p>
+        <ol class="mt-3 space-y-1.5 text-sm" data-toc>
+          {headings.filter((hh: any) => hh.depth === 2 || hh.depth === 3).map((hh: any) => (
+            <li class={hh.depth === 3 ? 'pl-3' : ''}>
+              <a href={`#${hh.slug}`} class="cw-muted hover:text-white">{hh.text}</a>
+            </li>
+          ))}
+        </ol>
+      </aside>
+    </div>
+
+    {related.length > 0 && (
+      <section class="relative py-16" style="background: linear-gradient(180deg, #00081A 0%, #001F3F 100%);">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <h2 class="text-2xl font-bold sm:text-3xl">Posts relacionados</h2>
+          <div class="mt-8 grid gap-6 lg:grid-cols-3">
+            {related.map((r: any) => (
+              <article class="cw-card overflow-hidden p-0 flex flex-col">
+                {r.data.heroImage && (
+                  <a href={`/py/blog/${r.id}`} class="block aspect-[16/10] overflow-hidden border-b" style="aspect-ratio: 16/10; border-color: rgba(0,255,255,0.15);">
+                    <img src={r.data.heroImage} alt={r.data.heroAlt || r.data.title} loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 hover:scale-105" />
+                  </a>
+                )}
+                <div class="p-6">
+                  <span class="cw-chip" style="font-size:0.65rem;">{CATEGORY_LABELS[r.data.category]}</span>
+                  <h3 class="mt-3 text-base font-semibold leading-snug"><a href={`/py/blog/${r.id}`} class="hover:text-white">{r.data.title}</a></h3>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+  </article>
+</CountryLayout>
+
+<style is:global>
+  /* (estilos en /ar/blog/[slug].astro están globales — comparten con /py/) */
+</style>
+
+<script is:inline>
+  (function () {
+    const init = () => {
+      const btn = document.querySelector('[data-share]');
+      if (btn && navigator.share) {
+        btn.addEventListener('click', () => {
+          navigator.share({
+            title: document.title,
+            url: location.href,
+          }).catch(() => {});
+        });
+      } else if (btn) {
+        btn.style.display = 'none';
+      }
+      const tocLinks = document.querySelectorAll('[data-toc] a');
+      if (!tocLinks.length) return;
+      const headings = Array.from(document.querySelectorAll('[data-post-body] h2, [data-post-body] h3'));
+      const onScroll = () => {
+        const y = window.scrollY + 120;
+        let active = headings[0];
+        for (const h of headings) {
+          if (h.offsetTop <= y) active = h;
+        }
+        tocLinks.forEach((a) => {
+          const href = a.getAttribute('href') || '';
+          a.classList.toggle('is-active', active && href === '#' + active.id);
+        });
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    };
+    init();
+    document.addEventListener('astro:page-load', init);
+  })();
+</script>

@@ -1,0 +1,18 @@
+---
+import CountryLayout from '../../../layouts/CountryLayout.astro';
+import BusinessServices from '../../../components/BusinessServices.astro';
+import BrandsMarquee from '../../../components/BrandsMarquee.astro';
+import { useTranslations } from '../../../i18n/utils';
+
+const t = useTranslations('es');
+---
+
+<CountryLayout
+  country="py"
+  title={`${t('biz.title')} — Comway Paraguay`}
+  description={t('biz.lead')}
+  ogImage="/og/empresas.jpg"
+>
+  <BusinessServices />
+  <BrandsMarquee />
+</CountryLayout>

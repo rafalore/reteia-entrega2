@@ -1,0 +1,63 @@
+{
+ "$id": "cw:contract:logrecord:1.2.0",
+ "title": "One JSON log line (OpenTelemetry Logs Data Model subset)",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "type": "object",
+ "properties": {
+  "ts": {
+   "type": "string",
+   "description": "RFC 3339 UTC with ms, e.g. 2026-11-28T03:10:00.123Z"
+  },
+  "severity": {
+   "type": "string",
+   "enum": [
+    "TRACE",
+    "DEBUG",
+    "INFO",
+    "WARN",
+    "ERROR",
+    "FATAL"
+   ]
+  },
+  "body": {
+   "type": "string"
+  },
+  "service": {
+   "type": "string",
+   "description": "veneia | reteia | <component>"
+  },
+  "logger": {
+   "type": "string"
+  },
+  "trace_id": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{32}$"
+  },
+  "span_id": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{16}$"
+  },
+  "tenant_id": {
+   "type": "string"
+  },
+  "attrs": {
+   "type": "object",
+   "propertyNames": {
+    "type": "string"
+   },
+   "additionalProperties": {},
+   "description": "extra fields; values under sensitive keys are '[REDACTED]'"
+  },
+  "redaction": {
+   "type": "string",
+   "description": "redaction rules version applied, e.g. '1.2'"
+  }
+ },
+ "required": [
+  "ts",
+  "severity",
+  "body",
+  "service"
+ ],
+ "additionalProperties": false
+}

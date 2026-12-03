@@ -1,0 +1,48 @@
+---
+/**
+ * Home Paraguay — Comway Paraguay S.A.
+ *
+ * IMPORTANTE: Comway Paraguay S.A. NO tiene licencia ISP (CONATEL).
+ * El sitio PY NO menciona Internet Dedicado en ningún lugar visible.
+ *
+ *  - Hero: speech genérico de Comway sin Internet Dedicado.
+ *  - Pilares: 3 (Obras Telco, Consultoría IA, IoT/Domótica). NO incluye Internet.
+ *  - "Lo que Hacemos": 3 sub-cards (sin Internet, sin IA — IA va en Innovation).
+ *  - "Sobre Comway": speech corporativo genérico (sin nombrar países).
+ *
+ * Datos legales: RUC 80129634-0, Patente 0138484, Ruta Transchaco 1753 km. 11,5,
+ * Asunción, Paraguay. Email: info.py@comway.com.ar.
+ */
+import CountryLayout from '../../layouts/CountryLayout.astro';
+import HeroV2 from '../../components/HeroV2.astro';
+import PillarsV2 from '../../components/PillarsV2.astro';
+import AboutHomeSection from '../../components/AboutHomeSection.astro';
+import InnovationV2 from '../../components/InnovationV2.astro';
+import BrandsMarquee from '../../components/BrandsMarquee.astro';
+import CasesSection from '../../components/CasesSection.astro';
+import FinalCTA from '../../components/FinalCTA.astro';
+
+const keywords = [
+  'obras telecomunicaciones Paraguay',
+  'consultoría IA empresas Paraguay',
+  'IoT industrial Paraguay',
+  'domótica Paraguay',
+  'Comway Paraguay',
+  'tecnología empresas Paraguay',
+];
+---
+
+<CountryLayout
+  country="py"
+  title="Comway Paraguay — Telecomunicaciones, IA e IoT para empresas"
+  description="Comway Paraguay S.A.: obras de telecomunicaciones, consultoría en IA agéntica e IoT industrial para empresas y organismos. RUC 80129634-0."
+  keywords={keywords}
+>
+  <HeroV2 />
+  <PillarsV2 />
+  <AboutHomeSection />
+  <InnovationV2 />
+  <BrandsMarquee />
+  <CasesSection />
+  <FinalCTA />
+</CountryLayout>

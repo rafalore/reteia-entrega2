@@ -1,0 +1,13 @@
+{
+  "phase": "non-border-backlog",
+  "plan": ".reteia/cowork/plan-non-border-backlog.md",
+  "started_at": "2026-08-24T00:01:11Z",
+  "agents": {
+    "telegram": "agent-351",
+    "reddit": "agent-352",
+    "twitch": "agent-353",
+    "coediting": "agent-354",
+    "tutorials": "agent-355",
+    "capacitor": "agent-356"
+  }
+}

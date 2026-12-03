@@ -1,0 +1,132 @@
+---
+/**
+ * AfipDataFiscal.astro
+ *
+ * Botón "Data Fiscal" obligatorio para sitios web argentinos que ofrecen
+ * bienes o servicios, según RG AFIP 3.561/2013 y RG 5577/2024.
+ *
+ * Para que el botón sea VÁLIDO Y VERIFICABLE:
+ *   1. Comway SRL debe ingresar a https://www.afip.gob.ar con clave fiscal.
+ *   2. Servicio "Formulario 960/NM - Data Fiscal" → "Generar para sitio web".
+ *   3. AFIP devuelve un código HTML único (incluye iframe + token).
+ *   4. Pegar ese token en este componente (variable AFIP_TOKEN abajo).
+ *
+ * Mientras no esté el token oficial, el componente renderiza un PLACEHOLDER
+ * que linkea al consultor genérico de constancia de inscripción AFIP — lo
+ * mínimo legal para no quedar omiso, pero no es el QR oficial.
+ */
+
+interface Props {
+  /** Clase adicional para posicionar */
+  class?: string;
+  /** Tamaño del botón en px (default 60) */
+  size?: number;
+}
+
+const { class: className = '', size = 60 } = Astro.props;
+
+// CUIT de Comway SRL (Argentina). Solo aplicable al sitio AR.
+const CUIT = '30-71227020-5';
+const CUIT_PLAIN = CUIT.replace(/-/g, '');
+
+// Token oficial generado vía Formulario 960/NM en AFIP para Comway SRL.
+const AFIP_TOKEN = `<a href="http://qr.afip.gob.ar/?qr=pIkFDcw3Tp7Ktb8Gt79GeA,," target="_F960AFIPInfo"><img src="https://www.afip.gob.ar/images/f960/DATAWEB.jpg" border="0" alt="Data Fiscal AFIP"></a>`;
+
+// URL placeholder al constatar (consulta pública de constancia de inscripción)
+const AFIP_LOOKUP_URL = `https://serviciosweb.afip.gob.ar/genericos/cInscripcion/`;
+---
+
+{AFIP_TOKEN ? (
+  /* Token oficial AFIP renderiza su propio <a><img></a> — solo controlamos tamaño */
+  <span class={`cw-afip-btn ${className}`} style={`--afip-size: ${size}px;`}>
+    <Fragment set:html={AFIP_TOKEN} />
+  </span>
+) : (
+  <a
+    href={AFIP_LOOKUP_URL}
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label={`Data Fiscal AFIP — Comway SRL CUIT ${CUIT}`}
+    title="Data Fiscal AFIP - Resolución General 3.561/2013"
+    class={`cw-afip-btn ${className}`}
+    style={`--afip-size: ${size}px;`}
+  >
+    <div class="cw-afip-fallback">
+      <svg viewBox="0 0 64 64" aria-hidden="true" class="cw-afip-shield">
+        <defs>
+          <linearGradient id="afipGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0072CE" />
+            <stop offset="100%" stop-color="#003B7A" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M32 4 L56 14 L56 32 C56 46 44 56 32 60 C20 56 8 46 8 32 L8 14 Z"
+          fill="url(#afipGrad)"
+          stroke="#FFFFFF"
+          stroke-width="1.5"
+        />
+        <text x="32" y="30" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="9" font-weight="700" fill="#FFFFFF">AFIP</text>
+        <text x="32" y="44" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="6" font-weight="500" fill="#FFFFFF">DATA FISCAL</text>
+      </svg>
+      <span class="sr-only">Constancia AFIP - Comway SRL CUIT {CUIT}</span>
+    </div>
+  </a>
+)}
+
+<style>
+  .cw-afip-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--afip-size, 36px);
+    height: var(--afip-size, 36px);
+    background: transparent;
+    border-radius: 6px;
+    transition: transform 0.2s, filter 0.2s;
+    cursor: pointer;
+    line-height: 0;
+  }
+  /* Asegurar que el <img> oficial AFIP entre dentro del contenedor */
+  .cw-afip-btn img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border: 0;
+  }
+  .cw-afip-btn a {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .cw-afip-btn:hover {
+    transform: scale(1.05);
+    filter: drop-shadow(0 0 8px rgba(0, 114, 206, 0.4));
+  }
+  .cw-afip-btn:focus-visible {
+    outline: 2px solid #0072CE;
+    outline-offset: 2px;
+  }
+  .cw-afip-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cw-afip-shield {
+    width: 100%;
+    height: 100%;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>

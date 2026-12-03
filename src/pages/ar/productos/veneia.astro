@@ -1,0 +1,23 @@
+---
+import CountryLayout from '../../../layouts/CountryLayout.astro';
+import ResumenVeneia from '../../../components/productos/ResumenVeneia.astro';
+import { veneiaSoftwareApplication } from '../../../data/product-schema';
+
+const keywords = [
+  'asistente de IA omnicanal',
+  'chatbot WhatsApp Telegram web',
+  'leads al CRM',
+  'automatización atención al cliente IA',
+  'MCP host universal',
+];
+---
+
+<CountryLayout
+  country="ar"
+  title="Veneia — Tu asistente de IA en todos tus canales | Comway"
+  description="Un solo asistente de IA atiende a tus clientes en tu web, WhatsApp, Telegram y más; califica leads y los carga en tu CRM. Sin código. Un producto de Comway."
+  keywords={keywords}
+  productSchema={veneiaSoftwareApplication()}
+>
+  <ResumenVeneia lang="es" />
+</CountryLayout>

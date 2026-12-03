@@ -1,0 +1,303 @@
+---
+/**
+ * /ar/blog/[slug] — Renderizado de un post.
+ *
+ * - Hero image + meta (autor, fecha, lectura).
+ * - Sticky TOC en sidebar (auto-generated desde headings via JS vanilla).
+ * - Compartir (Twitter, LinkedIn, WhatsApp) con navigator.share fallback.
+ * - Posts relacionados al final (misma categoría).
+ */
+import { getCollection, render } from 'astro:content';
+import CountryLayout from '../../../layouts/CountryLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft && (data.country === 'ar' || data.country === 'both'));
+  return posts.map((p) => ({ params: { slug: p.id }, props: { post: p } }));
+}
+
+const { post } = Astro.props as { post: any };
+const { Content, headings } = await render(post);
+
+const allPosts = (await getCollection('blog', ({ data }) => !data.draft && (data.country === 'ar' || data.country === 'both')))
+  .filter((p) => p.id !== post.id);
+
+const related = allPosts
+  .filter((p) => p.data.category === post.data.category)
+  .slice(0, 3);
+
+const CATEGORY_LABELS: Record<string, string> = {
+  'internet-dedicado': 'Internet Dedicado',
+  'obras-telco': 'Obras Telco',
+  'ia': 'IA',
+  'iot': 'IoT',
+  'desarrollo-web': 'Desarrollo Web',
+};
+
+const fmtDate = (d: Date) => d.toLocaleDateString('es-AR', { day: '2-digit', month: 'long', year: 'numeric' });
+
+// Reading time: rough estimate based on body word count (~200 wpm).
+// Astro doesn't expose body length directly here, so use a simple heuristic
+// based on description / title (will be overwritten client-side ideally).
+// Actually compute from rendered HTML on client; here just emit a placeholder.
+const readingMinutes = Math.max(3, Math.round(JSON.stringify(post.body || '').length / 1100));
+
+const url = Astro.url.toString();
+const shareTitle = encodeURIComponent(post.data.title);
+const shareUrl = encodeURIComponent(url);
+---
+
+<CountryLayout
+  country="ar"
+  title={post.data.seoTitle || `${post.data.title} — Blog Comway`}
+  description={post.data.description}
+  canonical={post.data.canonicalUrl}
+  noindex={post.data.noIndex}
+  ogImage={post.data.ogImage || post.data.heroImage}
+  ogImageAlt={post.data.ogImageAlt || post.data.heroAlt}
+>
+  <article class="cw-post">
+    <header class="relative overflow-hidden">
+      <div class="absolute inset-0 -z-10" aria-hidden="true"
+           style="background:
+             radial-gradient(circle at 20% 0%, rgba(0,255,255,0.10), transparent 55%),
+             linear-gradient(135deg, #001F3F 0%, #00152B 100%);"></div>
+      <div class="absolute inset-0 -z-10 cw-grid-bg opacity-20" aria-hidden="true"></div>
+
+      <div class="relative mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+        <div class="flex flex-wrap items-center gap-3 text-sm">
+          <a href="/ar/blog" class="text-sm hover:text-white" style="color: var(--color-accent-cyan);">← Blog</a>
+          <span class="cw-chip" style="font-size:0.65rem;">{CATEGORY_LABELS[post.data.category]}</span>
+        </div>
+        <h1 class="mt-5 text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl">{post.data.title}</h1>
+        <p class="mt-5 text-lg cw-muted" style="text-wrap: pretty;">{post.data.description}</p>
+        <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm cw-muted">
+          <span><strong style="color: var(--color-text-primary);">{post.data.author}</strong></span>
+          <time datetime={post.data.pubDate.toISOString()}>{fmtDate(post.data.pubDate)}</time>
+          <span>· {readingMinutes} min de lectura</span>
+        </div>
+      </div>
+
+      {post.data.heroImage && (
+        <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <img src={post.data.heroImage} alt={post.data.heroAlt || post.data.title}
+               class="w-full rounded-2xl border" style="border-color: rgba(0,255,255,0.20); aspect-ratio: 16/9; object-fit: cover;"
+               loading="eager" fetchpriority="high" decoding="async" />
+        </div>
+      )}
+    </header>
+
+    <div class="mx-auto grid max-w-6xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_240px] lg:px-8">
+      <div class="cw-prose" data-post-body>
+        <Content />
+
+        {post.data.sources && post.data.sources.length > 0 && (
+          <section class="cw-prose-sources">
+            <h2>Fuentes</h2>
+            <ul>
+              {post.data.sources.map((s: any) => (
+                <li><a href={s.url} target="_blank" rel="noopener nofollow">{s.title}</a></li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <div class="cw-share mt-12">
+          <span class="text-sm font-semibold cw-muted">Compartir:</span>
+          <a href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`} target="_blank" rel="noopener" aria-label="Compartir en X / Twitter">X / Twitter</a>
+          <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}`} target="_blank" rel="noopener" aria-label="Compartir en LinkedIn">LinkedIn</a>
+          <a href={`https://wa.me/?text=${shareTitle}%20${shareUrl}`} target="_blank" rel="noopener" aria-label="Compartir en WhatsApp">WhatsApp</a>
+          <button type="button" data-share class="cw-share-native">Compartir…</button>
+        </div>
+      </div>
+
+      <aside class="cw-toc lg:sticky lg:top-24 lg:self-start">
+        <p class="text-xs uppercase tracking-wider cw-muted">En este artículo</p>
+        <ol class="mt-3 space-y-1.5 text-sm" data-toc>
+          {headings.filter((hh: any) => hh.depth === 2 || hh.depth === 3).map((hh: any) => (
+            <li class={hh.depth === 3 ? 'pl-3' : ''}>
+              <a href={`#${hh.slug}`} class="cw-muted hover:text-white">{hh.text}</a>
+            </li>
+          ))}
+        </ol>
+      </aside>
+    </div>
+
+    {related.length > 0 && (
+      <section class="relative py-16" style="background: linear-gradient(180deg, #00081A 0%, #001F3F 100%);">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <h2 class="text-2xl font-bold sm:text-3xl">Posts relacionados</h2>
+          <div class="mt-8 grid gap-6 lg:grid-cols-3">
+            {related.map((r: any) => (
+              <article class="cw-card overflow-hidden p-0 flex flex-col">
+                {r.data.heroImage && (
+                  <a href={`/ar/blog/${r.id}`} class="block aspect-[16/10] overflow-hidden border-b" style="aspect-ratio: 16/10; border-color: rgba(0,255,255,0.15);">
+                    <img src={r.data.heroImage} alt={r.data.heroAlt || r.data.title} loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 hover:scale-105" />
+                  </a>
+                )}
+                <div class="p-6">
+                  <span class="cw-chip" style="font-size:0.65rem;">{CATEGORY_LABELS[r.data.category]}</span>
+                  <h3 class="mt-3 text-base font-semibold leading-snug"><a href={`/ar/blog/${r.id}`} class="hover:text-white">{r.data.title}</a></h3>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+  </article>
+</CountryLayout>
+
+<style is:global>
+  .cw-prose {
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: var(--color-text-muted);
+  }
+  .cw-prose h1, .cw-prose h2, .cw-prose h3, .cw-prose h4 {
+    color: var(--color-text-primary);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .cw-prose > h1 { display: none; }  /* The frontmatter title already renders the H1 in the hero */
+  .cw-prose h2 {
+    font-size: 1.65rem;
+    margin: 2.5rem 0 0.75rem;
+    color: var(--color-accent-cyan);
+  }
+  .cw-prose h3 {
+    font-size: 1.25rem;
+    margin: 1.75rem 0 0.5rem;
+    color: var(--color-text-primary);
+  }
+  .cw-prose p { margin: 0.85rem 0; text-wrap: pretty; }
+  .cw-prose ul, .cw-prose ol { margin: 0.85rem 0 0.85rem 1.5rem; }
+  .cw-prose ul { list-style: disc; }
+  .cw-prose ol { list-style: decimal; }
+  .cw-prose li { margin: 0.3rem 0; }
+  .cw-prose a {
+    color: var(--color-accent-cyan);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .cw-prose strong { color: var(--color-text-primary); }
+  .cw-prose code {
+    background: rgba(0,255,255,0.08);
+    padding: 0.1rem 0.35rem;
+    border-radius: 4px;
+    font-size: 0.85em;
+    color: var(--color-accent-cyan);
+  }
+  .cw-prose pre {
+    background: rgba(0, 8, 26, 0.85);
+    border: 1px solid rgba(0,255,255,0.18);
+    border-radius: 12px;
+    padding: 1rem 1.15rem;
+    overflow-x: auto;
+    margin: 1.25rem 0;
+    font-size: 0.9rem;
+  }
+  .cw-prose pre code {
+    background: transparent;
+    color: var(--color-text-primary);
+    padding: 0;
+  }
+  .cw-prose blockquote {
+    border-left: 3px solid var(--color-accent-cyan);
+    padding-left: 1rem;
+    margin: 1.25rem 0;
+    color: var(--color-text-muted);
+    font-style: italic;
+  }
+  .cw-prose hr {
+    border: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,255,255,0.3), transparent);
+    margin: 2rem 0;
+  }
+  .cw-prose img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 12px;
+    border: 1px solid rgba(0,255,255,0.18);
+    margin: 1.5rem 0;
+  }
+  .cw-prose table { width: 100%; border-collapse: collapse; margin: 1.25rem 0; font-size: 0.92rem; }
+  .cw-prose th, .cw-prose td { border: 1px solid rgba(0,255,255,0.2); padding: 0.5rem 0.75rem; }
+  .cw-prose th { background: rgba(0,255,255,0.06); color: var(--color-text-primary); }
+
+  .cw-prose-sources {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(0,255,255,0.20);
+  }
+  .cw-prose-sources h2 { font-size: 1.15rem; color: var(--color-text-primary); }
+  .cw-prose-sources ul { font-size: 0.9rem; }
+
+  .cw-share {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(0,255,255,0.18);
+  }
+  .cw-share a, .cw-share-native {
+    border-radius: 9999px;
+    padding: 0.4rem 0.85rem;
+    background: rgba(0,255,255,0.06);
+    border: 1px solid rgba(0,255,255,0.25);
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .cw-share a:hover, .cw-share-native:hover {
+    background: rgba(0,255,255,0.16);
+    border-color: var(--color-accent-cyan);
+    color: var(--color-accent-cyan);
+  }
+
+  .cw-toc { font-size: 0.875rem; }
+  .cw-toc a { transition: color 0.2s; }
+  .cw-toc a.is-active { color: var(--color-accent-cyan); }
+</style>
+
+<script is:inline>
+  (function () {
+    const init = () => {
+      // Native share
+      const btn = document.querySelector('[data-share]');
+      if (btn && navigator.share) {
+        btn.addEventListener('click', () => {
+          navigator.share({
+            title: document.title,
+            url: location.href,
+          }).catch(() => {});
+        });
+      } else if (btn) {
+        btn.style.display = 'none';
+      }
+      // TOC active state on scroll
+      const tocLinks = document.querySelectorAll('[data-toc] a');
+      if (!tocLinks.length) return;
+      const headings = Array.from(document.querySelectorAll('[data-post-body] h2, [data-post-body] h3'));
+      const onScroll = () => {
+        const y = window.scrollY + 120;
+        let active = headings[0];
+        for (const h of headings) {
+          if (h.offsetTop <= y) active = h;
+        }
+        tocLinks.forEach((a) => {
+          const href = a.getAttribute('href') || '';
+          a.classList.toggle('is-active', active && href === '#' + active.id);
+        });
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    };
+    init();
+    document.addEventListener('astro:page-load', init);
+  })();
+</script>

@@ -1,0 +1,13 @@
+{
+  "name": "COMWAY",
+  "short_name": "COMWAY",
+  "description": "Tecnología que conecta, protege y transforma. Redes, seguridad, IA aplicada y energía solar.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#3B5F92",
+  "icons": [
+    { "src": "/brand/logo-solo.webp", "sizes": "192x192", "type": "image/webp" },
+    { "src": "/brand/logo-solo.webp", "sizes": "512x512", "type": "image/webp" }
+  ]
+}

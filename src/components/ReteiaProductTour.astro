@@ -1,0 +1,551 @@
+---
+/**
+ * ReteiaProductTour.astro
+ *
+ * Interactive click-through product tour for the Reteia landing (ES/EN).
+ * 100% client-side: sample data is static HTML, the inline script only
+ * toggles step visibility (prev/next, dots, arrow keys). No backend, no
+ * iframes, no external libraries. Sample data is clearly labelled.
+ */
+interface Props {
+  lang?: 'es' | 'en';
+}
+
+const { lang = 'es' } = Astro.props;
+
+const copy = {
+  es: {
+    regionLabel: 'Tour interactivo del producto',
+    eyebrow: 'Probá el producto',
+    title: 'Recorré el panel sin crear una cuenta',
+    subtitle:
+      'Tour interactivo con datos de muestra: recorré las pantallas principales de Reteia y mirá cómo fluye tu contenido de la idea a la publicación.',
+    sampleBadge: 'Datos de ejemplo',
+    stepLabel: 'Paso {n} de {t}',
+    prev: 'Anterior',
+    next: 'Siguiente',
+    prevAria: 'Paso anterior',
+    nextAria: 'Paso siguiente',
+    dotAria: 'Ir al paso {n}',
+    keyboardHint: 'Usá las flechas ← → para navegar',
+    approved: 'Aprobado',
+    rejected: 'Rechazado',
+    approve: 'Aprobar',
+    reject: 'Rechazar',
+    steps: [
+      {
+        kicker: 'Calendario editorial',
+        title: 'Planificá todo el mes en minutos',
+        text: 'Todas las publicaciones de todas tus marcas y redes en una sola vista. Arrastrá, reprogramá y detectá huecos de contenido de un vistazo.',
+        bullets: ['Vista mensual, semanal y de lista', 'Arrastrar y soltar para reprogramar', 'Huecos y superposiciones visibles'],
+      },
+      {
+        kicker: 'Generación con IA',
+        title: 'De una consigna a un post listo',
+        text: 'El asistente redacta texto, propone imágenes y adapta el tono a tu marca. Generá variaciones hasta que quede como lo querés.',
+        bullets: ['Texto, imagen, video y audio', 'Tono y voz de marca configurables', 'Varias versiones por generación'],
+      },
+      {
+        kicker: 'Aprobación humana (HITL)',
+        title: 'Vos tenés la última palabra',
+        text: 'Nada se publica sin tu OK. La bandeja de aprobación concentra todo lo pendiente: aprobá, rechazá o corregí cada pieza en segundos.',
+        bullets: ['Nada publica automáticamente', 'Aprobar, rechazar o editar', 'Trazabilidad de quién aprobó qué'],
+      },
+      {
+        kicker: 'Métricas',
+        title: 'Resultados claros, sin planillas',
+        text: 'Alcance, interacciones y crecimiento por red y por marca, actualizados después de cada publicación. Exportá cuando lo necesites.',
+        bullets: ['KPIs por red y por marca', 'Comparación de períodos', 'Reportes exportables'],
+      },
+      {
+        kicker: 'Publicación multi-red',
+        title: 'Un clic, todas tus redes',
+        text: 'Cada pieza sale a la red correcta, en el formato correcto y en el horario que maximiza alcance. Fallos reintentados automáticamente.',
+        bullets: ['Formatos adaptados por red', 'Horarios óptimos sugeridos', 'Reintentos automáticos ante fallos'],
+      },
+    ],
+  },
+  en: {
+    regionLabel: 'Interactive product tour',
+    eyebrow: 'Try the product',
+    title: 'Walk through the panel without an account',
+    subtitle:
+      'Interactive tour with sample data: browse Reteia’s main screens and see how your content flows from idea to published post.',
+    sampleBadge: 'Sample data',
+    stepLabel: 'Step {n} of {t}',
+    prev: 'Back',
+    next: 'Next',
+    prevAria: 'Previous step',
+    nextAria: 'Next step',
+    dotAria: 'Go to step {n}',
+    keyboardHint: 'Use the ← → arrow keys to navigate',
+    approved: 'Approved',
+    rejected: 'Rejected',
+    approve: 'Approve',
+    reject: 'Reject',
+    steps: [
+      {
+        kicker: 'Editorial calendar',
+        title: 'Plan the whole month in minutes',
+        text: 'Every post from every brand and network in a single view. Drag, reschedule, and spot content gaps at a glance.',
+        bullets: ['Month, week and list views', 'Drag and drop to reschedule', 'Gaps and overlaps made visible'],
+      },
+      {
+        kicker: 'AI generation',
+        title: 'From a brief to a ready post',
+        text: 'The assistant writes copy, suggests images and adapts tone to your brand. Generate variations until it sounds right.',
+        bullets: ['Text, image, video and audio', 'Configurable brand tone of voice', 'Multiple versions per generation'],
+      },
+      {
+        kicker: 'Human approval (HITL)',
+        title: 'You have the final word',
+        text: 'Nothing gets published without your OK. The approval inbox gathers everything pending: approve, reject or fix each piece in seconds.',
+        bullets: ['Nothing publishes automatically', 'Approve, reject or edit', 'Full audit of who approved what'],
+      },
+      {
+        kicker: 'Metrics',
+        title: 'Clear results, no spreadsheets',
+        text: 'Reach, engagement and growth per network and per brand, refreshed after every post. Export whenever you need.',
+        bullets: ['KPIs per network and per brand', 'Period-over-period comparison', 'Exportable reports'],
+      },
+      {
+        kicker: 'Multi-network publishing',
+        title: 'One click, every network',
+        text: 'Each piece goes to the right network, in the right format, at the time that maximizes reach. Failures retried automatically.',
+        bullets: ['Formats adapted per network', 'Suggested best times to post', 'Automatic retries on failure'],
+      },
+    ],
+  },
+};
+
+const t = copy[lang];
+const stepLabel = (n: number) => t.stepLabel.replace('{n}', String(n)).replace('{t}', String(t.steps.length));
+---
+
+<section id="product-tour" class="rt-reveal relative isolate overflow-hidden py-12 sm:py-16 lg:py-16" style="--rt-reveal-delay: 100ms;">
+  <div class="rt-orb rt-orb--violet -left-40 top-1/4 h-96 w-96 opacity-15 lg:-left-56"></div>
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-3xl text-center">
+      <span class="text-sm font-semibold uppercase tracking-wider text-amber-400 sm:text-base lg:text-sm">{t.eyebrow}</span>
+      <h2 class="mt-3 text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-5xl xl:text-6xl">{t.title}</h2>
+      <p class="mt-3 text-base text-slate-400 sm:text-lg lg:text-xl">{t.subtitle}</p>
+    </div>
+
+    <div
+      class="rt-card rt-glow relative mx-auto mt-8 w-full max-w-6xl overflow-hidden rounded-2xl border border-white/10 bg-slate-900/80 shadow-2xl"
+      data-tour
+      role="region"
+      aria-roledescription="tour"
+      aria-label={t.regionLabel}
+      tabindex="0"
+    >
+      {/* Demo badge */}
+      <div class="absolute right-3 top-3 z-10 sm:right-4 sm:top-4">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-amber-300 sm:text-xs">
+          <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          {t.sampleBadge}
+        </span>
+      </div>
+
+      <div class="grid gap-0 lg:grid-cols-5">
+        {/* Step info column */}
+        <div class="flex flex-col justify-between p-5 sm:p-6 lg:col-span-2 lg:p-8">
+          <div data-tour-step-info>
+            {t.steps.map((step, i) => (
+              <div data-tour-step-info-panel hidden={i !== 0}>
+                <p class="text-xs font-semibold uppercase tracking-wider text-blue-400 sm:text-sm">{step.kicker}</p>
+                <h3 class="mt-2 text-xl font-bold leading-tight text-white sm:text-2xl">{step.title}</h3>
+                <p class="mt-2 text-sm leading-relaxed text-slate-400 sm:text-base">{step.text}</p>
+                <ul class="mt-4 space-y-1.5">
+                  {step.bullets.map((b) => (
+                    <li class="flex items-start gap-2 text-sm text-slate-300 sm:text-base">
+                      <svg class="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                      </svg>
+                      {b}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+
+          {/* Controls */}
+          <div class="mt-6">
+            <div class="flex items-center justify-between gap-3">
+              <button
+                type="button"
+                data-tour-prev
+                class="rt-tour-btn"
+                aria-label={t.prevAria}
+              >
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+                <span>{t.prev}</span>
+              </button>
+              <span data-tour-counter data-label={t.stepLabel} class="text-xs font-medium tabular-nums text-slate-400 sm:text-sm" aria-live="polite">{stepLabel(1)}</span>
+              <button
+                type="button"
+                data-tour-next
+                class="rt-tour-btn rt-tour-btn--primary"
+                aria-label={t.nextAria}
+              >
+                <span>{t.next}</span>
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+            <div class="mt-3 flex items-center justify-center gap-2" role="group" aria-label={t.regionLabel}>
+              {t.steps.map((_, i) => (
+                <button
+                  type="button"
+                  data-tour-dot
+                  class="rt-tour-dot"
+                  aria-label={t.dotAria.replace('{n}', String(i + 1))}
+                  aria-current={i === 0 ? 'step' : undefined}
+                ></button>
+              ))}
+            </div>
+            <p class="mt-3 text-center text-[11px] text-slate-500 sm:text-xs">{t.keyboardHint}</p>
+          </div>
+        </div>
+
+        {/* Screen column */}
+        <div class="border-t border-white/10 bg-slate-950/50 p-4 sm:p-6 lg:col-span-3 lg:border-l lg:border-t-0">
+          <div class="relative min-h-[24rem] sm:min-h-[26rem] lg:min-h-[28rem]">
+
+            {/* Step 1: Calendar */}
+            <div data-tour-step hidden={false}>
+              <div class="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                <div class="mb-3 flex items-center justify-between">
+                  <span class="text-sm font-medium text-slate-200 sm:text-base">{lang === 'es' ? 'Calendario editorial' : 'Editorial calendar'}</span>
+                  <span class="rounded bg-blue-500/20 px-2 py-0.5 text-xs font-semibold text-blue-300">{lang === 'es' ? 'Septiembre 2026' : 'September 2026'}</span>
+                </div>
+                <div class="grid grid-cols-7 gap-1 sm:gap-1.5">
+                  {(lang === 'es' ? ['D', 'L', 'M', 'M', 'J', 'V', 'S'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S']).map((d) => (
+                    <div class="text-center text-[10px] font-medium text-slate-500 sm:text-xs">{d}</div>
+                  ))}
+                  {Array.from({ length: 28 }).map((_, i) => {
+                    const hasPost = [1, 4, 7, 9, 12, 15, 18, 21, 24, 26].includes(i);
+                    const isMulti = [7, 18, 26].includes(i);
+                    return (
+                      <div class={`relative flex h-7 items-start justify-end rounded p-1 text-[10px] sm:h-9 sm:text-xs ${hasPost ? 'bg-blue-500/15 text-blue-200' : 'bg-white/[0.03] text-slate-500'}`}>
+                        {i + 1}
+                        {isMulti && <span class="absolute bottom-1 left-1 h-1.5 w-1.5 rounded-full bg-amber-400" />}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+              <div class="mt-3 space-y-2">
+                {[
+                  { net: 'Instagram', time: '09:30', text: lang === 'es' ? 'Lanzamiento: nueva guía de IA' : 'Launch: new AI playbook' },
+                  { net: 'LinkedIn', time: '18:00', text: lang === 'es' ? 'Caso de éxito: retail regional' : 'Case study: regional retail' },
+                ].map((p) => (
+                  <div class="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5">
+                    <span class="h-2 w-2 flex-shrink-0 rounded-full bg-blue-400" />
+                    <span class="rounded-full bg-white/5 px-2 py-0.5 text-[10px] font-medium text-slate-300 sm:text-xs">{p.net}</span>
+                    <span class="flex-1 truncate text-xs text-slate-300 sm:text-sm">{p.text}</span>
+                    <span class="text-[10px] tabular-nums text-slate-500 sm:text-xs">{p.time}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Step 2: AI generation */}
+            <div data-tour-step hidden>
+              <div class="rounded-xl border border-white/10 bg-gradient-to-br from-blue-500/10 to-violet-500/10 p-4">
+                <div class="flex items-center gap-2">
+                  <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-500/20 text-blue-300">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                  </span>
+                  <span class="text-sm font-semibold text-white sm:text-base">{lang === 'es' ? 'Asistente de IA' : 'AI assistant'}</span>
+                </div>
+                <div class="mt-3 rounded-lg border border-white/10 bg-slate-950/60 px-3 py-2 text-xs text-slate-300 sm:text-sm">
+                  {lang === 'es'
+                    ? '“Escribí un post sobre tendencias de IA en marketing para Instagram, tono cercano.”'
+                    : '“Write a post about AI trends in marketing for Instagram, friendly tone.”'}
+                </div>
+                <div class="mt-3 rounded-lg border border-white/10 bg-white/[0.04] p-3">
+                  <p class="text-xs leading-relaxed text-slate-200 sm:text-sm">
+                    {lang === 'es'
+                      ? '🚀 El 70% de los equipos de marketing ya prueba IA generativa. La diferencia no está en usarla, sino en cómo: con tu voz, tu marca y tu aprobación. Acá te contamos cómo empezar hoy. 👇'
+                      : '🚀 70% of marketing teams already experiment with generative AI. The difference is not using it, but how: your voice, your brand, your approval. Here is how to start today. 👇'}
+                  </p>
+                </div>
+                <div class="mt-3 flex flex-wrap items-center gap-2">
+                  {['Instagram', 'LinkedIn', 'X'].map((n) => (
+                    <span class="rounded-full bg-white/5 px-2.5 py-1 text-[10px] text-slate-400 sm:text-xs">{n}</span>
+                  ))}
+                  <span class="ml-auto rounded-lg bg-blue-500/20 px-3 py-1.5 text-[10px] font-semibold text-blue-300 sm:text-xs">
+                    {lang === 'es' ? 'Generar variación' : 'Generate variation'}
+                  </span>
+                </div>
+              </div>
+              <div class="mt-3 grid grid-cols-3 gap-2">
+                {[
+                  { v: '3', l: lang === 'es' ? 'Variaciones' : 'Variations' },
+                  { v: '12s', l: lang === 'es' ? 'Generación' : 'Generation' },
+                  { v: '98%', l: lang === 'es' ? 'Tono de marca' : 'Brand tone' },
+                ].map((s) => (
+                  <div class="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-center">
+                    <div class="text-lg font-bold text-blue-400 sm:text-2xl">{s.v}</div>
+                    <div class="mt-0.5 text-[10px] text-slate-400 sm:text-xs">{s.l}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Step 3: HITL approval inbox */}
+            <div data-tour-step hidden>
+              <div class="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                <div class="mb-3 flex items-center justify-between">
+                  <span class="text-sm font-medium text-slate-200 sm:text-base">{lang === 'es' ? 'Pendientes de aprobación' : 'Pending approval'}</span>
+                  <span class="rounded-full bg-amber-500/20 px-2.5 py-0.5 text-xs font-semibold text-amber-300">3</span>
+                </div>
+                <div class="space-y-2">
+                  {[
+                    { net: 'Instagram', text: lang === 'es' ? 'Carrusel: “5 mitos de la IA en pymes”' : 'Carousel: “5 SMB AI myths”' },
+                    { net: 'LinkedIn', text: lang === 'es' ? 'Artículo: “Cómo medir ROI en redes”' : 'Article: “How to measure social ROI”' },
+                    { net: 'X', text: lang === 'es' ? 'Hilo: “Detrás de nuestro pipeline de contenido”' : 'Thread: “Behind our content pipeline”' },
+                  ].map((item) => (
+                    <div data-hitl-item class="rounded-lg border border-white/10 bg-slate-950/50 p-3">
+                      <div class="flex items-start gap-2.5">
+                        <span class="mt-1 h-2 w-2 flex-shrink-0 rounded-full bg-amber-400" />
+                        <div class="min-w-0 flex-1">
+                          <span class="rounded-full bg-white/5 px-2 py-0.5 text-[10px] font-medium text-slate-300 sm:text-xs">{item.net}</span>
+                          <p class="mt-1 truncate text-xs text-slate-200 sm:text-sm">{item.text}</p>
+                          <p data-hitl-status data-approved={t.approved} data-rejected={t.rejected} class="rt-hitl-status mt-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500 sm:text-xs" aria-live="polite" />
+                        </div>
+                      </div>
+                      <div class="mt-2.5 flex gap-2 pl-4">
+                        <button type="button" data-hitl-approve class="rt-hitl-btn rt-hitl-btn--approve">{t.approve}</button>
+                        <button type="button" data-hitl-reject class="rt-hitl-btn rt-hitl-btn--reject">{t.reject}</button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Step 4: Metrics */}
+            <div data-tour-step hidden>
+              <div class="grid grid-cols-3 gap-2">
+                {[
+                  { v: '128K', l: lang === 'es' ? 'Alcance' : 'Reach', c: 'text-blue-400' },
+                  { v: '+18%', l: lang === 'es' ? 'Interacción' : 'Engagement', c: 'text-emerald-400' },
+                  { v: '4.2K', l: lang === 'es' ? 'Seguidores nuevos' : 'New followers', c: 'text-violet-400' },
+                ].map((s) => (
+                  <div class="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-center">
+                    <div class={`text-lg font-bold sm:text-2xl ${s.c}`}>{s.v}</div>
+                    <div class="mt-0.5 text-[10px] text-slate-400 sm:text-xs">{s.l}</div>
+                  </div>
+                ))}
+              </div>
+              <div class="mt-3 rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                <div class="mb-3 flex items-center justify-between">
+                  <span class="text-sm font-medium text-slate-200 sm:text-base">{lang === 'es' ? 'Interacciones por semana' : 'Weekly engagement'}</span>
+                  <span class="rounded bg-emerald-500/20 px-2 py-0.5 text-xs font-semibold text-emerald-300">+18%</span>
+                </div>
+                <div class="flex h-28 items-end gap-1.5 sm:h-36 sm:gap-2.5" role="img" aria-label={lang === 'es' ? 'Gráfico de barras: interacciones crecientes durante 8 semanas' : 'Bar chart: engagement growing over 8 weeks'}">
+                  {[35, 48, 42, 60, 55, 72, 68, 90].map((h, i) => (
+                    <div class="flex flex-1 flex-col items-center gap-1">
+                      <div
+                        class={`w-full rounded-t ${i === 7 ? 'bg-gradient-to-t from-blue-600 to-violet-500' : 'bg-blue-500/40'}`}
+                        style={`height: ${h}%`}
+                      />
+                      <span class="text-[9px] text-slate-500 sm:text-[10px]">{lang === 'es' ? `S${i + 1}` : `W${i + 1}`}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div class="mt-3 flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3">
+                <span class="text-xs text-slate-400 sm:text-sm">{lang === 'es' ? 'Mejor red este mes' : 'Top network this month'}</span>
+                <span class="text-sm font-semibold text-white sm:text-base">Instagram · 46%</span>
+              </div>
+            </div>
+
+            {/* Step 5: Multi-network publishing */}
+            <div data-tour-step hidden>
+              <div class="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                <div class="mb-3 flex items-center justify-between">
+                  <span class="text-sm font-medium text-slate-200 sm:text-base">{lang === 'es' ? 'Cola de publicación' : 'Publishing queue'}</span>
+                  <span class="rounded bg-violet-500/20 px-2 py-0.5 text-xs font-semibold text-violet-300">{lang === 'es' ? 'Hoy' : 'Today'}</span>
+                </div>
+                <div class="space-y-2">
+                  {[
+                    { net: 'Instagram', state: 'ok', label: lang === 'es' ? 'Publicado' : 'Published', time: '09:30' },
+                    { net: 'LinkedIn', state: 'ok', label: lang === 'es' ? 'Publicado' : 'Published', time: '12:00' },
+                    { net: 'X', state: 'wait', label: lang === 'es' ? 'Programado' : 'Scheduled', time: '18:00' },
+                    { net: 'TikTok', state: 'retry', label: lang === 'es' ? 'Reintentando' : 'Retrying', time: '20:30' },
+                  ].map((p) => (
+                    <div class="flex items-center gap-3 rounded-lg border border-white/10 bg-slate-950/50 px-3 py-2.5">
+                      <span class={`h-2 w-2 flex-shrink-0 rounded-full ${p.state === 'ok' ? 'bg-emerald-400' : p.state === 'wait' ? 'bg-blue-400' : 'bg-amber-400'}`} />
+                      <span class="rounded-full bg-white/5 px-2 py-0.5 text-[10px] font-medium text-slate-300 sm:text-xs">{p.net}</span>
+                      <span class={`flex-1 text-xs sm:text-sm ${p.state === 'ok' ? 'text-emerald-300' : p.state === 'wait' ? 'text-blue-300' : 'text-amber-300'}`}>{p.label}</span>
+                      <span class="text-[10px] tabular-nums text-slate-500 sm:text-xs">{p.time}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div class="mt-3 flex items-center gap-3 rounded-xl border border-white/10 bg-gradient-to-r from-blue-500/10 to-violet-500/10 px-4 py-3">
+                <svg class="h-5 w-5 flex-shrink-0 text-blue-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                <p class="text-xs text-slate-300 sm:text-sm">
+                  {lang === 'es'
+                    ? 'Reintento automático activado: TikTok se republica sola ante fallos de API.'
+                    : 'Automatic retry enabled: TikTok republishes itself on API failures.'}
+                </p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .rt-tour-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: 1px solid rgb(var(--rt-white-rgb) / 0.15);
+    border-radius: 8px;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--rt-slate-300);
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+  .rt-tour-btn:hover:not(:disabled) {
+    background: rgb(var(--rt-blue-600-rgb) / 0.12);
+    border-color: rgb(var(--rt-blue-600-rgb) / 0.5);
+    color: var(--rt-white);
+  }
+  .rt-tour-btn:focus-visible,
+  .rt-tour-dot:focus-visible,
+  .rt-hitl-btn:focus-visible {
+    outline: 2px solid var(--rt-blue-600);
+    outline-offset: 2px;
+  }
+  .rt-tour-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .rt-tour-btn--primary {
+    background: linear-gradient(135deg, var(--rt-blue-600) 0%, var(--rt-violet-600) 100%);
+    border-color: rgb(var(--rt-violet-600-rgb) / 0.6);
+    color: var(--rt-white);
+  }
+  .rt-tour-btn--primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, var(--rt-blue-700) 0%, var(--rt-violet-700) 100%);
+    color: var(--rt-white);
+  }
+
+  .rt-tour-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    background: rgb(var(--rt-white-rgb) / 0.18);
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+  .rt-tour-dot:hover { background: rgb(var(--rt-blue-600-rgb) / 0.7); }
+  .rt-tour-dot[aria-current='step'] {
+    background: var(--rt-blue-400);
+    transform: scale(1.25);
+  }
+
+  .rt-hitl-btn {
+    border-radius: 6px;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+  .rt-hitl-btn--approve {
+    border: 1px solid rgba(52, 211, 153, 0.5);
+    color: #34d399;
+  }
+  .rt-hitl-btn--approve:hover { background: rgba(52, 211, 153, 0.12); }
+  .rt-hitl-btn--reject {
+    border: 1px solid rgba(248, 113, 113, 0.5);
+    color: #f87171;
+  }
+  .rt-hitl-btn--reject:hover { background: rgba(248, 113, 113, 0.12); }
+
+  .rt-hitl-status:empty { display: none; }
+  [data-hitl-item][data-state='approved'] { border-color: rgba(52, 211, 153, 0.4); }
+  [data-hitl-item][data-state='approved'] .rt-hitl-status { color: #34d399; }
+  [data-hitl-item][data-state='rejected'] { border-color: rgba(248, 113, 113, 0.4); }
+  [data-hitl-item][data-state='rejected'] .rt-hitl-status { color: #f87171; }
+  [data-hitl-item][data-state] .rt-hitl-btn { display: none; }
+</style>
+
+<script>
+  // Interactive product tour: step toggle only, sample data lives in the HTML.
+  function initProductTours() {
+    document.querySelectorAll<HTMLElement>('[data-tour]:not([data-tour-bound])').forEach((root) => {
+      root.setAttribute('data-tour-bound', '');
+      const infoPanels = Array.from(root.querySelectorAll<HTMLElement>('[data-tour-step-info-panel]'));
+      const screens = Array.from(root.querySelectorAll<HTMLElement>('[data-tour-step]'));
+      const dots = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-tour-dot]'));
+      const prev = root.querySelector<HTMLButtonElement>('[data-tour-prev]');
+      const next = root.querySelector<HTMLButtonElement>('[data-tour-next]');
+      const counter = root.querySelector<HTMLElement>('[data-tour-counter]');
+      const total = screens.length;
+      let index = 0;
+
+      const render = () => {
+        screens.forEach((s, i) => { s.hidden = i !== index; });
+        infoPanels.forEach((p, i) => { p.hidden = i !== index; });
+        dots.forEach((d, i) => {
+          if (i === index) d.setAttribute('aria-current', 'step');
+          else d.removeAttribute('aria-current');
+        });
+        if (prev) prev.disabled = index === 0;
+        if (next) next.disabled = index === total - 1;
+        if (counter) {
+          const tpl = counter.dataset.label || '{n} / {t}';
+          counter.textContent = tpl.replace('{n}', String(index + 1)).replace('{t}', String(total));
+        }
+      };
+
+      const go = (i: number) => {
+        index = Math.max(0, Math.min(total - 1, i));
+        render();
+      };
+
+      prev?.addEventListener('click', () => go(index - 1));
+      next?.addEventListener('click', () => go(index + 1));
+      dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+      root.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); go(index - 1); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); go(index + 1); }
+      });
+
+      // HITL demo: approve/reject only updates the item state (sample data).
+      root.querySelectorAll<HTMLElement>('[data-hitl-item]').forEach((item) => {
+        const status = item.querySelector<HTMLElement>('[data-hitl-status]');
+        const setState = (state: 'approved' | 'rejected') => {
+          item.dataset.state = state;
+          if (status) status.textContent = state === 'approved' ? (status.dataset.approved || 'Approved') : (status.dataset.rejected || 'Rejected');
+        };
+        item.querySelector('[data-hitl-approve]')?.addEventListener('click', () => setState('approved'));
+        item.querySelector('[data-hitl-reject]')?.addEventListener('click', () => setState('rejected'));
+      });
+
+      render();
+    });
+  }
+
+  initProductTours();
+</script>

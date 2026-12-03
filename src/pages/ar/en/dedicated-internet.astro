@@ -1,0 +1,210 @@
+---
+/**
+ * Landing EN (CW-152): Dedicated Internet — Salta & Jujuy, Argentina.
+ * EN version combining /ar/internet-dedicado-salta + /ar/internet-dedicado-jujuy.
+ */
+import CountryLayout from '../../../layouts/CountryLayout.astro';
+import { COMPANIES } from '../../../i18n/companies';
+
+const company = COMPANIES.ar;
+
+const title = 'Dedicated Internet Argentina · Business fiber in Salta & Jujuy | Comway';
+const description =
+  'Dedicated Internet in Salta and San Salvador de Jujuy, Argentina. Symmetric fiber with 99.5% SLA, fixed IP and 24/7 support. ENACOM license. Quote your business link today.';
+
+const keywords = [
+  'dedicated internet Salta Argentina',
+  'business internet Salta',
+  'dedicated internet Jujuy',
+  'business fiber Argentina',
+  'ISP Salta',
+  'symmetric bandwidth Salta',
+  'leased line NOA',
+];
+
+const faqs = [
+  {
+    question: 'What Dedicated Internet speeds do you offer in Salta and Jujuy?',
+    answer:
+      'From 50 Mbps up to 10 Gbps symmetric depending on needs. The most requested business plans in Salta are 100, 300 and 500 Mbps symmetric with fixed IP and 99.5% SLA.',
+  },
+  {
+    question: 'Which areas of Salta and Jujuy have business FTTH coverage?',
+    answer:
+      'Active coverage in Salta city (downtown, Bº Grand Bourg, Tres Cerritos, San Bernardo, Limache, La Loma, industrial park), Cerrillos, San Lorenzo, Vaqueros, La Caldera and Rosario de Lerma; plus San Salvador de Jujuy (downtown, Alto Comedero, Ciudad de Nieva, Bº Los Perales), Palpalá (Centro 9 de Julio industrial park) and Perico. Outside FTTH zones we evaluate a PTP radio link.',
+  },
+  {
+    question: 'How long does a dedicated link installation take in Salta or Jujuy?',
+    answer:
+      'Between 5 and 10 business days if the premises are in an active FTTH area. If a new aerial or underground span is required, between 15 and 30 days depending on route and municipal permits. In Jujuy, between 7 and 12 business days in FTTH zones, or 15 to 35 days if civil works or a radio link are needed.',
+  },
+  {
+    question: 'Do you have a physical office in the region?',
+    answer:
+      'Yes. Comway SRL operates from Av. de los Incas 04, Bº Grand Bourg, Salta. Office hours Monday to Friday 09:00-18:00. Technical support 24/7 year-round, with field crews mobilized daily to the San Salvador – Palpalá – Perico corridor.',
+  },
+  {
+    question: 'What happens if the link goes down?',
+    answer:
+      'Our own NOC detects outages in under 60 seconds and triggers the response protocol. 99.5% monthly SLA with proportional monetary compensation on breach, under an ENACOM Resolution 52-E/2017 contract. Critical tickets get a guaranteed on-site technician in under 4 hours within urban zones of Jujuy.',
+  },
+  {
+    question: 'Is Comway licensed to operate in Jujuy?',
+    answer:
+      'Yes. Comway SRL (CUIT 30-71227020-5) operates under ENACOM Resolution 52-E/2017, licensed nationwide for residential and business Internet services across Argentina, including the province of Jujuy.',
+  },
+];
+---
+
+<CountryLayout
+  country="ar"
+  title={title}
+  description={description}
+  keywords={keywords}
+  faqs={faqs}
+  ogImage="/og/internet-dedicado-salta.jpg"
+  schemaCities={['Salta', 'San Salvador de Jujuy']}
+>
+  <section class="relative overflow-hidden">
+    <div class="absolute inset-0 -z-10" aria-hidden="true"
+         style="background: linear-gradient(135deg, #00081A 0%, #001F3F 60%, #00152B 100%);"></div>
+    <div class="absolute inset-0 -z-10 opacity-30" aria-hidden="true"
+         style="background:
+           radial-gradient(ellipse at 15% 20%, rgba(30,144,255,0.35), transparent 60%),
+           radial-gradient(ellipse at 85% 60%, rgba(0,255,255,0.25), transparent 60%);"></div>
+
+    <div class="mx-auto max-w-5xl px-4 py-24 sm:px-6 sm:py-28 lg:px-8 lg:py-32">
+      <span class="cw-chip">
+        <span class="inline-block h-1.5 w-1.5 rounded-full" style="background:#00FFFF;box-shadow:0 0 8px #00FFFF;"></span>
+        B2B · SALTA & JUJUY · ARGENTINA
+      </span>
+      <nav aria-label="Breadcrumb" class="mt-4 text-sm cw-muted">
+        <a href="/ar/en/">Home</a> · <a href="/ar/en/services/business">Services</a> · <span>Dedicated Internet NOA</span>
+      </nav>
+      <h1 class="cw-bigh1 mt-6">Dedicated Internet in Salta & Jujuy, Argentina · Business fiber</h1>
+      <p class="mt-6 max-w-3xl text-lg leading-relaxed sm:text-xl cw-muted" style="text-wrap: pretty;">
+        Symmetric connectivity with a contractual SLA, fixed IP and 24/7 support from Salta city.
+        We operate under ENACOM Resolution 52-E/2017 with our own NOC and field crews based in the
+        province.
+      </p>
+      <div class="mt-10 flex flex-wrap gap-4">
+        <a href="/ar/en/contact?ref=dedicated-internet" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-primary">
+          Get a business link quote
+          <svg class="ml-2 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+        <a href={`https://wa.me/${company.salesWhatsapp}?text=Hi%20Comway%2C%20I%20want%20to%20quote%20Dedicated%20Internet%20in%20Salta`} target="_blank" rel="noopener" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-secondary">
+          Direct WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-20 sm:py-24" style="background: linear-gradient(180deg, #00081A 0%, #001025 100%);">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 prose-cw">
+      <h2 class="cw-h2">Why Comway in Salta and Jujuy?</h2>
+      <p>
+        We are an operator <strong>physically based in Salta</strong> — not a delegated brand with
+        remote support from Buenos Aires. Our main office is at Av. de los Incas 04, Bº Grand Bourg,
+        and we operate with local technical staff, own vehicles, a 24/7 NOC and equipment stock in the
+        province. For Jujuy, crews mobilize daily to the San Salvador – Palpalá – Perico corridor, with
+        our own tower in San Salvador for trunk radio links and a local equipment depot. When a business
+        link in Salta city, Cerrillos or Palpalá needs intervention, a Comway technician arrives in
+        minutes or hours — not days.
+      </p>
+      <p>
+        Comway SRL (CUIT 30-71227020-5) operates under license <strong>ENACOM Resolution 52-E/2017</strong>,
+        authorized to provide Internet services to residential and business customers across Argentina.
+        Our fiber trunk infrastructure runs through urban Salta, the corridors to Cerrillos, San
+        Lorenzo, Vaqueros and Rosario de Lerma, the provincial industrial park, and into San Salvador
+        de Jujuy and Palpalá.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Business FTTH coverage in Salta, Jujuy and surroundings</h2>
+      <p>
+        We maintain active fiber-to-the-premises (FTTH) coverage in the following areas. For premises
+        outside FTTH zones we evaluate a <strong>PTP radio link of up to 1 Gbps</strong> with towers on
+        San Bernardo hill and in the pre-Andean zones.
+      </p>
+      <ul class="cw-list">
+        <li><strong>Salta city:</strong> downtown, Bº Grand Bourg, Tres Cerritos, San Bernardo, Limache, La Loma, Bº Mitre, industrial park.</li>
+        <li><strong>Lerma Valley:</strong> Cerrillos, San Lorenzo, Vaqueros, La Caldera, Rosario de Lerma, La Merced.</li>
+        <li><strong>Northern province:</strong> General Güemes, Campo Quijano (radio link).</li>
+        <li><strong>Calchaquí Valleys:</strong> Cafayate (regional project with trunk radio link).</li>
+        <li><strong>Jujuy:</strong> San Salvador (downtown, Ciudad de Nieva, Alto Comedero, Bº Los Perales), Palpalá (Centro 9 de Julio industrial park), Perico (airport zone), and tourism projects in Tilcara and Humahuaca via radio link.</li>
+      </ul>
+
+      <h2 class="cw-h2 mt-12">Real use cases in the NOA</h2>
+      <h3 class="cw-h3">Wholesale distributor in the Salta industrial park</h3>
+      <p>
+        A distributor based in the Salta Industrial Park migrated from a shared mass-market service to
+        a 300 Mbps symmetric Dedicated Internet. Result: order sync with the central ERP went from
+        12 minutes to 22 seconds per batch. Zero registered outages in the first fiscal year after
+        migration.
+      </p>
+      <h3 class="cw-h3">Law firm in Bº Grand Bourg</h3>
+      <p>
+        A 100 Mbps symmetric link with fixed IP for secure remote access to the document management
+        server, multi-room HD video conferencing and cloud backup. 99.5% SLA + 24/7 support with
+        response times under 15 minutes.
+      </p>
+      <h3 class="cw-h3">Multi-specialty medical practice in San Lorenzo</h3>
+      <p>
+        A 200 Mbps dedicated link with fixed IP for an electronic health record connected to the health
+        insurance provider, interruption-free telemedicine and encrypted diagnostic image backup. Full
+        FTTH installation in 6 business days from contract signature.
+      </p>
+      <h3 class="cw-h3">Hotel in Tilcara, Quebrada de Humahuaca</h3>
+      <p>
+        A 100 Mbps link via trunk radio for reservations, guest WiFi and POS — deployed in 18 days in
+        a location with no fiber coverage.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Additional services for your business</h2>
+      <p>
+        Beyond Dedicated Internet, Comway acts as a full-stack technology integrator for NOA companies.
+        On top of connectivity we add: <strong>fiber optic construction</strong> (aerial and underground
+        builds, certified OTDR splicing, FTTH for gated communities), <strong>corporate LAN/WAN/Wi-Fi
+        networks</strong> with VLAN segmentation and perimeter firewall, <strong>CCTV and access
+        control</strong> with computer vision, <strong>industrial IoT</strong> (LoRaWAN, NB-IoT,
+        SCADA/ERP integration) and <strong>AI consulting and implementation</strong>. One partner for
+        your company's entire technology operation in Salta and Jujuy.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Frequently asked questions</h2>
+      {faqs.map((f) => (
+        <details class="cw-faq">
+          <summary>{f.question}</summary>
+          <p>{f.answer}</p>
+        </details>
+      ))}
+
+      <div class="mt-16 rounded-2xl p-8 sm:p-10" style="background: linear-gradient(135deg, rgba(30,144,255,0.18), rgba(0,255,255,0.10)); border: 1px solid rgba(0,255,255,0.30);">
+        <h2 class="cw-h2" style="margin-top:0;">Ready for a real business link?</h2>
+        <p>
+          We quote your Dedicated Internet in Salta or Jujuy in under 24 hours. Free site visit, clear
+          contract and no surprises on the invoice.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-4">
+          <a href="/ar/en/contact?ref=dedicated-internet" class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-primary">Request a quote</a>
+          <a href={`tel:+${company.salesWhatsapp}`} class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-secondary">Call {company.salesPhone}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .cw-bigh1 { font-size: clamp(2.25rem, 5vw, 4rem); font-weight: 800; line-height: 1.06; letter-spacing: -0.025em; text-wrap: balance; background: linear-gradient(135deg, #FFFFFF 0%, #00FFFF 60%, #1E90FF 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .cw-h2 { font-size: clamp(1.6rem, 3vw, 2.25rem); font-weight: 800; letter-spacing: -0.02em; margin-top: 2.5rem; margin-bottom: 1rem; }
+    .cw-h3 { font-size: 1.25rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.5rem; color: var(--color-accent-cyan, #00FFFF); }
+    .prose-cw p { line-height: 1.75; margin: 0.75rem 0; color: rgba(230, 240, 255, 0.85); text-wrap: pretty; }
+    .prose-cw strong { color: #FFFFFF; }
+    .prose-cw a { color: #00FFFF; text-decoration: underline; }
+    .cw-list { margin: 1rem 0; padding-left: 1.25rem; line-height: 1.85; color: rgba(230,240,255,0.85); }
+    .cw-list li { margin: 0.4rem 0; list-style: disc; }
+    .cw-faq { margin: 0.75rem 0; padding: 1rem 1.25rem; border-radius: 12px; border: 1px solid rgba(0,255,255,0.18); background: linear-gradient(135deg, rgba(0,42,85,0.45), rgba(0,21,43,0.45)); }
+    .cw-faq summary { cursor: pointer; font-weight: 600; color: #FFFFFF; list-style: none; }
+    .cw-faq summary::-webkit-details-marker { display: none; }
+    .cw-faq[open] summary { color: var(--color-accent-cyan, #00FFFF); }
+    .cw-faq p { margin-top: 0.75rem; line-height: 1.7; color: rgba(230,240,255,0.82); }
+  </style>
+</CountryLayout>

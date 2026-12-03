@@ -1,0 +1,183 @@
+---
+title: "Sitios web 2026: por qué Astro + Tailwind v4"
+description: "Por qué para sitios corporativos en 2026 Astro y Tailwind v4 son una combinación dominante: performance, DX, content collections y CSS-first config."
+slug: "sitios-2026-astro-tailwind"
+pubDate: 2026-05-04
+updatedDate: 2026-05-04
+author: "Equipo Comway"
+category: "desarrollo-web"
+country: "both"
+tags: ["astro", "tailwind", "web-2026", "performance", "frontend"]
+heroImage: "/blog/sitios-2026-astro-tailwind-hero.webp"
+heroAlt: "Pantalla de editor con código Astro y Tailwind y vista previa del sitio resultante al lado"
+draft: false
+sources:
+  - title: "Astro Blog — Releases"
+    url: "https://astro.build/blog/"
+  - title: "Tailwind CSS v4 Release"
+    url: "https://tailwindcss.com/blog/tailwindcss-v4"
+  - title: "web.dev — Core Web Vitals"
+    url: "https://web.dev/articles/vitals"
+  - title: "MDN — Web Performance"
+    url: "https://developer.mozilla.org/en-US/docs/Web/Performance"
+---
+
+# Sitios web 2026: por qué Astro + Tailwind v4
+
+La elección del stack para un sitio corporativo o de contenido en 2026 está más definida que en años anteriores. Tres tendencias se consolidaron: **rendering predominantemente estático con islas de interactividad**, **CSS-first config en lugar de JavaScript-heavy**, y **performance medida y certificada como criterio de SEO**.
+
+Astro y Tailwind v4 encajan exactamente en esa convergencia. Este post explica por qué los elegimos para sitios donde la prioridad es velocidad, mantenibilidad y SEO.
+
+## Astro: el caso
+
+Astro es un framework de sitios estáticos y SSR con una propuesta clara: **enviar el menor JavaScript posible al cliente**. Su modelo de "islas" permite que la mayoría del sitio se renderice como HTML estático y solo los componentes que necesitan interactividad se hidraten en cliente.
+
+### Releases recientes
+
+El blog oficial de Astro registra una cadencia activa de releases mayores y menores ([astro.build/blog](https://astro.build/blog/)). Astro 6.0 (marzo 2026) trae **dev server refactorizado, compilador experimental en Rust, content collections en vivo, soporte CSP nativo**, entre otros. Versiones previas establecieron Server Islands, View Transitions integradas y mejoras significativas en el manejo de imágenes.
+
+### Ventajas concretas para sitios corporativos
+
+#### 1. HTML estático por defecto
+
+Un sitio Astro genera HTML pre-renderizado. El navegador del visitante recibe una página lista para mostrar, sin esperar a que un bundle JavaScript termine de hidratar el DOM. Esto se traduce directamente en **mejor LCP** (Largest Contentful Paint), métrica clave en Core Web Vitals según [web.dev](https://web.dev/articles/vitals).
+
+#### 2. Islas de interactividad
+
+Cuando un componente sí necesita JavaScript (un slider, un formulario complejo, un widget), se carga **solo ese componente**, sin penalizar al resto del sitio. Esto evita lo que en frameworks tradicionales se llama "bundle bloat".
+
+#### 3. Multi-framework
+
+Un proyecto Astro puede usar React, Vue, Svelte, Solid o Preact en distintos componentes, según convenga. No te ata a un framework. Para un proyecto corporativo, esto reduce el lock-in y permite incorporar componentes de equipos distintos sin reescribir.
+
+#### 4. Content Collections
+
+Para sitios con contenido (blog, docs, portafolio, casos de éxito), las **Content Collections** proveen tipado fuerte sobre archivos `.md` y `.mdx`. Schema con Zod, validación en build, autocompletado en editor. Esto es clave para mantenimiento a largo plazo: el esquema de un post se documenta y se valida automáticamente.
+
+#### 5. SSG por defecto, SSR cuando hace falta
+
+La mayoría de sitios corporativos no necesita rendering en el servidor por request: las páginas son las mismas para cualquier visitante. Astro genera todo en build y se sirve desde un CDN.
+
+Cuando sí hace falta SSR (formularios con respuesta dinámica, contenido personalizado), Astro lo soporta con adapters para Cloudflare Workers, Vercel, Netlify, Node.
+
+#### 6. Imágenes optimizadas
+
+`<Image />` de Astro hace conversión a WebP/AVIF, lazy loading, responsive sizes. Para sitios con muchas fotos (catálogos, casos de éxito, blog), esto mejora LCP sin pelearse con configuraciones complejas.
+
+### Limitaciones honestas
+
+- No es la mejor opción para **apps interactivas pesadas** (dashboards complejos, editores en línea). Para eso hay frameworks fullstack más adecuados.
+- La curva de aprendizaje de las Content Collections requiere familiaridad con TypeScript y Zod.
+- Algunas integraciones third-party tardan más en aparecer que en frameworks más mainstream.
+
+## Tailwind v4: el caso
+
+Tailwind v4 (release **enero 2025**) es una reescritura completa del framework con foco en performance y CSS-first config ([fuente](https://tailwindcss.com/blog/tailwindcss-v4)).
+
+### Lo que cambió
+
+#### 1. Performance: motor Oxide
+
+El equipo publicó números concretos:
+
+| Métrica | v3.4 | v4.0 | Mejora |
+|---|---|---|---|
+| Build completo | 378 ms | 100 ms | **3.78x más rápido** |
+| Rebuild incremental con CSS nuevo | 44 ms | 5 ms | **8.8x más rápido** |
+| Rebuild incremental sin CSS nuevo | 35 ms | **192 µs** | **182x más rápido** |
+
+En proyectos grandes, los rebuilds son **microsegundos**. Eso cambia el flujo de desarrollo concretamente.
+
+#### 2. CSS-first configuration
+
+La configuración ya no se declara en `tailwind.config.js`; se declara en CSS:
+
+```css
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Satoshi", "sans-serif";
+  --breakpoint-3xl: 1920px;
+  --color-avocado-500: oklch(0.84 0.18 117.33);
+}
+```
+
+Beneficios:
+- Una capa menos en el toolchain.
+- Tokens de diseño expresables como **CSS custom properties** estándar.
+- Más fácil compartir tokens con sistemas de diseño no-Tailwind.
+
+#### 3. Native cascade layers
+
+Tailwind v4 usa `@layer` nativo de CSS, no una emulación. Esto resuelve problemas históricos de especificidad y precedencia que requerían hacks.
+
+#### 4. Container queries de primera clase
+
+Los **container queries** —responsive según el contenedor padre, no el viewport— ahora son utility nativa, sin plugin:
+
+```html
+<div class="@container">
+  <div class="grid grid-cols-1 @sm:grid-cols-3 @lg:grid-cols-4">
+    <!-- ... -->
+  </div>
+</div>
+```
+
+Esto es importante para componentes reutilizables: un card que se adapta al ancho de su contenedor en lugar de al viewport.
+
+#### 5. Auto-detección de contenido
+
+Ya no hace falta declarar `content: ['./src/**/*.{html,jsx}']`. Tailwind escanea automáticamente los archivos del proyecto.
+
+#### 6. Color palette OKLCH
+
+La paleta default ahora usa OKLCH (espacio P3 más amplio), aprovechando pantallas wide-gamut modernas. Compatible con sRGB cuando hace falta.
+
+#### 7. Soporte para `@starting-style`, `@property`
+
+Animaciones de aparición declarativas con `@starting-style`, custom properties registradas con `@property` para mejor performance. Tailwind v4 expone utilidades para ambos.
+
+### Pareja natural con Astro
+
+Astro y Tailwind v4 se integran nativamente: hay un plugin oficial que se carga en `vite.config` y `@import "tailwindcss"` en el CSS global. La build resultante es CSS pequeño (típicamente menos de 20 KB después de purga), HTML estático y JS mínimo.
+
+## Por qué esta combinación gana en 2026
+
+### 1. Core Web Vitals como criterio SEO
+
+Google sostiene los Core Web Vitals como factor de ranking. Las metas actuales según web.dev:
+
+- **LCP**: ≤ 2.5 segundos
+- **INP**: ≤ 200 milisegundos
+- **CLS**: ≤ 0.1
+
+Un sitio Astro + Tailwind v4 con buen criterio editorial entrega los tres "en verde" sin esfuerzo especial. Otros stacks llegan, pero requiriendo más optimización.
+
+### 2. Mantenibilidad
+
+Content Collections con schema, configuración de design tokens en CSS estándar, código declarativo en `.astro` y `.mdx`: el proyecto sigue siendo entendible cinco años después.
+
+### 3. Costo de hosting
+
+Sitios estáticos se hostean **prácticamente gratis** en Cloudflare Pages, Netlify, Vercel, GitHub Pages, hosting compartido tradicional. No hay servidor que mantener, no hay base de datos para sitios de contenido.
+
+### 4. Resistencia a tendencias
+
+JavaScript fatigue es real. Cada 2-3 años aparece "el nuevo framework". Un sitio basado en HTML estático generado, con CSS estándar y mínimo JS hidratado, **envejece bien**. Si en 2030 sale algo mejor, migrar es viable porque la lógica está en archivos legibles, no en abstracciones propietarias.
+
+## Cuándo no elegir Astro + Tailwind v4
+
+- **Apps intensivas en cliente** (editores colaborativos, dashboards real-time complejos): elegí Next.js, SvelteKit, Nuxt o similar.
+- **Equipo experto en Vue/Nuxt o SvelteKit ya productivo**: el costo de migrar puede no compensar las ventajas.
+- **Sitios donde Tailwind no encaja con el design system existente**: no fuerces.
+
+## Conclusión
+
+Para sitios corporativos, blogs, sites de contenido y landing pages —que son la mayoría de sitios web del mundo— Astro + Tailwind v4 es una combinación **dominante en 2026** por performance, mantenibilidad y costo. Las cifras de los Core Web Vitals y los benchmarks de Tailwind v4 son verificables y reproducibles. La elección no es por moda: es por encaje. Para Comway, fue la decisión natural cuando rediseñamos el sitio en el que estás leyendo esto ahora.
+
+## Fuentes y referencias
+
+- [Astro Blog](https://astro.build/blog/)
+- [Tailwind CSS v4 Release](https://tailwindcss.com/blog/tailwindcss-v4)
+- [web.dev — Core Web Vitals](https://web.dev/articles/vitals)
+- [MDN — Web Performance](https://developer.mozilla.org/en-US/docs/Web/Performance)

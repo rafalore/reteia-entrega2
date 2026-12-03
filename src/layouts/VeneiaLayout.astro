@@ -1,0 +1,765 @@
+---
+/**
+ * SgchatLayout.astro
+ *
+ * Standalone product landing layout for Veneia (ES). Mirrors ReteiaLayout:
+ * same dark SaaS aesthetic and reteia-base.css design tokens, per the
+ * Veneia/Reteia UX-brand parity contract (shared brand law, own token names).
+ */
+import '../styles/reteia-base.css';
+import VerifyTags from '../components/VerifyTags.astro';
+import ProductBreadcrumbs from '../components/seo/ProductBreadcrumbs.astro';
+import CloudflareAnalytics from '../components/CloudflareAnalytics.astro';
+
+export interface Props {
+  title: string;
+  description: string;
+  ogImage?: string;
+  /** SoftwareApplication JSON-LD for the product (no invented ratings). */
+  productSchema?: Record<string, unknown>;
+}
+
+const { title, description, ogImage = '/og/default.png', productSchema } = Astro.props;
+const site = 'https://comway.com.ar';
+const canonical = new URL(Astro.url.pathname, site).toString();
+const ogImageUrl = ogImage.startsWith('http') ? ogImage : new URL(ogImage, site).toString();
+const year = new Date().getFullYear();
+
+const navLinks = [
+  { href: '/veneia#features', label: 'Funciones' },
+  { href: '/veneia#how-it-works', label: 'Cómo funciona' },
+  { href: '/veneia#screenshots', label: 'El panel' },
+  { href: '/veneia#pricing', label: 'Precios' },
+  { href: '/veneia#reteia', label: 'Integración' },
+  { href: '/veneia#faq', label: 'FAQ' },
+  { href: '/reteia', label: 'Reteia' },
+];
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="author" content="Comway SRL" />
+    <link rel="canonical" href={canonical} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Veneia" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:secure_url" content={ogImageUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@comway" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <!-- Theme / PWA -->
+    <!-- cw-54: los meta tags no aceptan var(), el hex es obligatorio aca -->
+    <meta name="theme-color" content="#0F172A" />
+    <meta name="msapplication-TileColor" content="#0F172A" />
+    <link rel="icon" href="/veneia/favicon/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/veneia/favicon/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/veneia/favicon/favicon-192.png" />
+    <link rel="apple-touch-icon" href="/veneia/favicon/apple-touch-icon.png" />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- Ownership verification tags (Google / Bing / Cloudflare) — env-driven -->
+    <VerifyTags />
+    <ProductBreadcrumbs />
+    <CloudflareAnalytics />
+
+    {productSchema && (
+      <script type="application/ld+json" set:html={JSON.stringify(productSchema)} />
+    )}
+
+    <slot name="head" />
+  </head>
+
+  <body class="rt-body flex min-h-screen flex-col">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-slate-900">
+      Saltar al contenido principal
+    </a>
+
+    <header class="rt-header sticky top-0 z-40 border-b border-white/10 backdrop-blur-xl">
+      <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+        <a href="/veneia" class="flex items-center gap-2" aria-label="Veneia inicio">
+          <img src="/veneia/logo-white.png" alt="" class="h-8 w-8" width="1024" height="1024" />
+          <span class="text-lg font-bold tracking-tight text-white sm:text-xl">Veneia</span>
+        </a>
+
+        <nav class="hidden items-center gap-6 lg:flex" aria-label="Principal">
+          {navLinks.map((link) => (
+            <a href={link.href} class="text-sm font-medium text-slate-300 transition hover:text-white">
+              {link.label}
+            </a>
+          ))}
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <span class="hidden items-center gap-1.5 rounded-full border border-white/10 bg-slate-900/60 px-2.5 py-1 text-xs font-medium text-slate-300 backdrop-blur-sm lg:inline-flex">
+            <span class="text-white">ES</span>
+            <span class="text-slate-600">/</span>
+            <a href="/veneia/en" class="text-slate-400 transition hover:text-white">EN</a>
+          </span>
+          <a
+            href="mailto:info@comway.com.ar?subject=Veneia%20demo%20request"
+            class="rt-btn-primary hidden rounded-lg px-4 py-2 text-sm font-semibold lg:inline-flex"
+          >
+            Pedir demo
+          </a>
+          <button
+            type="button"
+            class="rt-header__trigger inline-flex h-10 w-10 items-center justify-center rounded-lg lg:hidden"
+            aria-label="Abrir menú"
+            aria-expanded="false"
+            aria-controls="rt-mobile-drawer"
+            data-mobile-trigger
+          >
+            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" focusable="false">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile drawer -->
+    <div
+      id="rt-mobile-drawer"
+      class="rt-drawer lg:hidden"
+      data-mobile-drawer
+      data-state="closed"
+      inert
+    >
+      <div class="rt-drawer__overlay" data-mobile-overlay inert></div>
+      <aside class="rt-drawer__panel" role="dialog" aria-modal="true" aria-label="Menú de navegación">
+        <div class="flex items-center justify-between border-b border-white/10 px-5 py-4">
+          <a href="/veneia" class="flex items-center gap-2" aria-label="Veneia inicio">
+            <img src="/veneia/logo-white.png" alt="" class="h-8 w-8" width="1024" height="1024" />
+            <span class="text-lg font-bold text-white">Veneia</span>
+          </a>
+          <button
+            type="button"
+            class="rt-header__trigger inline-flex h-10 w-10 items-center justify-center rounded-lg"
+            aria-label="Cerrar menú"
+            data-mobile-close
+          >
+            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" focusable="false">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+        <nav class="flex flex-col px-5 py-5" aria-label="Móvil principal">
+          {navLinks.map((link, i) => (
+            <a
+              href={link.href}
+              class="rt-drawer__link"
+              style={`--rt-drawer-delay: ${60 + i * 35}ms;`}
+              data-mobile-link
+            >
+              {link.label}
+              <svg class="h-4 w-4 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" focusable="false">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/>
+              </svg>
+            </a>
+          ))}
+        </nav>
+        <div class="border-t border-white/10 px-5 py-4">
+          <div class="flex items-center justify-center gap-3 text-sm">
+            <span class="font-medium text-white">Idioma</span>
+            <span class="rounded-full bg-blue-600/20 px-3 py-1 text-xs font-semibold text-blue-300">ES</span>
+            <a href="/veneia/en" class="rounded-full px-3 py-1 text-xs font-medium text-slate-400 transition hover:bg-slate-800 hover:text-white">EN</a>
+          </div>
+        </div>
+        <div class="mt-auto border-t border-white/10 px-5 py-5">
+          <a
+            href="mailto:info@comway.com.ar?subject=Veneia%20demo%20request"
+            class="rt-btn-primary inline-flex w-full items-center justify-center rounded-lg px-4 py-3 text-sm font-semibold"
+          >
+            Pedir demo
+          </a>
+        </div>
+      </aside>
+    </div>
+
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="rt-footer border-t border-white/10">
+      <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
+          <div class="lg:col-span-2">
+            <a href="/veneia" class="inline-flex items-center gap-3" aria-label="Veneia inicio">
+              <img src="/veneia/logo-white.png" alt="" class="h-9 w-9" width="1024" height="1024" />
+              <span class="text-2xl font-bold text-white sm:text-3xl">Veneia</span>
+            </a>
+            <p class="mt-4 max-w-sm text-base leading-relaxed text-slate-400">
+              Tu asistente de IA omnicanal: atiende clientes por todos tus canales de mensajería y redes, se conecta con tus herramientas de negocio y actúa bajo tus reglas.
+            </p>
+          </div>
+
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Producto</h3>
+            <ul class="mt-4 space-y-2 text-sm text-slate-400">
+              <li><a href="/veneia#features" class="transition hover:text-white">Funciones</a></li>
+              <li><a href="/veneia#screenshots" class="transition hover:text-white">El panel</a></li>
+              <li><a href="/veneia#reteia" class="transition hover:text-white">Integración con Reteia</a></li>
+              <li><a href="mailto:info@comway.com.ar?subject=Veneia%20demo%20request" class="transition hover:text-white">Demo</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Recursos</h3>
+            <ul class="mt-4 space-y-2 text-sm text-slate-400">
+              <li><span class="cursor-pointer transition hover:text-white">Docs</span></li>
+              <li><a href="/ar/blog" class="transition hover:text-white">Blog</a></li>
+              <li><span class="cursor-pointer transition hover:text-white">Help Center</span></li>
+              <li><span class="cursor-pointer transition hover:text-white">API</span></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Empresa</h3>
+            <ul class="mt-4 space-y-2 text-sm text-slate-400">
+              <li><a href="/ar/nosotros" class="transition hover:text-white">Nosotros</a></li>
+              <li><a href="mailto:info@comway.com.ar" class="transition hover:text-white">Contacto</a></li>
+              <li><span class="cursor-pointer transition hover:text-white">Partners</span></li>
+              <li><span class="cursor-pointer transition hover:text-white">Careers</span></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Legal</h3>
+            <ul class="mt-4 space-y-2 text-sm text-slate-400">
+              <li><a href="/ar/legal/privacidad" class="transition hover:text-white">Privacidad</a></li>
+              <li><a href="/ar/legal/terminos" class="transition hover:text-white">Términos</a></li>
+              <li><span class="cursor-pointer transition hover:text-white">Seguridad</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="mt-12 border-t border-white/10 pt-8">
+          <div class="flex flex-col items-center justify-between gap-4 sm:flex-row">
+            <p class="text-sm text-slate-400">
+              &copy; {year} Veneia. Todos los derechos reservados.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-4 text-sm text-slate-400">
+              <a href="/ar/legal/privacidad" class="transition hover:text-slate-200">Privacidad</a>
+              <a href="/ar/legal/terminos" class="transition hover:text-slate-200">Términos</a>
+              <a href="/veneia" class="transition hover:text-slate-200">Veneia</a>
+              <span class="text-slate-300">·</span>
+              <span class="font-medium text-white">ES</span>
+              <a href="/veneia/en" class="transition hover:text-slate-200">EN</a>
+            </div>
+          </div>
+          <div class="mt-6 flex items-center justify-center gap-2 text-[10px] text-slate-400">
+            <span>Un producto de</span>
+            <a
+              href="https://comway.com.ar/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 transition hover:text-slate-400"
+              aria-label="Comway SRL"
+            >
+              <img
+                src="https://comway.com.ar/brand/logo-blanco-slogan.webp"
+                alt="Comway"
+                class="h-5 w-auto opacity-80"
+                width="120"
+                height="34"
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <style>
+      .rt-body {
+        background-color: rgb(var(--rt-slate-900-rgb));
+        color: var(--rt-slate-50);
+        background-image:
+          radial-gradient(circle at 15% 0%, rgb(var(--rt-blue-600-rgb) / 0.14) 0, transparent 45%),
+          radial-gradient(circle at 85% 10%, rgb(var(--rt-violet-600-rgb) / 0.10) 0, transparent 40%),
+          radial-gradient(circle at 50% 100%, rgb(var(--rt-blue-600-rgb) / 0.08) 0, transparent 45%);
+        background-attachment: fixed;
+      }
+
+      .rt-header {
+        background: rgb(var(--rt-slate-900-rgb) / 0.82);
+      }
+
+      .rt-header__trigger {
+        color: var(--rt-slate-400);
+        border: 1px solid rgb(var(--rt-white-rgb) / 0.15);
+        transition: color 0.2s ease, border-color 0.2s ease;
+      }
+      .rt-header__trigger:hover {
+        color: var(--rt-white);
+        border-color: rgb(var(--rt-white-rgb) / 0.3);
+      }
+
+      .rt-btn-primary {
+        background: linear-gradient(135deg, var(--rt-blue-600) 0%, var(--rt-violet-600) 100%);
+        color: var(--rt-white);
+        border: 1px solid rgb(var(--rt-violet-600-rgb) / 0.6);
+        border-radius: 8px;
+        padding: 0.625rem 1.25rem;
+        font-weight: 600;
+        transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        box-shadow: 0 0 24px -6px rgb(var(--rt-blue-600-rgb) / 0.45);
+      }
+      .rt-btn-primary:hover {
+        background: linear-gradient(135deg, var(--rt-blue-700) 0%, var(--rt-violet-700) 100%);
+        transform: translateY(-1px);
+        box-shadow: 0 10px 30px -6px rgb(var(--rt-blue-600-rgb) / 0.55);
+      }
+
+      .rt-btn-secondary {
+        border: 1px solid rgb(var(--rt-blue-600-rgb) / 0.5);
+        color: var(--rt-white);
+        background: transparent;
+        border-radius: 8px;
+        padding: 0.625rem 1.25rem;
+        font-weight: 600;
+        transition: background 0.2s ease, border-color 0.2s ease;
+      }
+      .rt-btn-secondary:hover {
+        background: rgb(var(--rt-blue-600-rgb) / 0.12);
+        border-color: rgb(var(--rt-blue-600-rgb) / 0.8);
+      }
+
+      .rt-btn-cta {
+        background: linear-gradient(135deg, var(--rt-amber-500) 0%, var(--rt-amber-600) 100%);
+        color: rgb(var(--rt-slate-900-rgb));
+        border: 1px solid rgb(var(--rt-amber-500-rgb) / 0.8);
+        border-radius: 8px;
+        padding: 0.75rem 1.5rem;
+        font-weight: 700;
+        transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        box-shadow: 0 0 28px -6px rgb(var(--rt-amber-500-rgb) / 0.55);
+      }
+      .rt-btn-cta:hover {
+        background: linear-gradient(135deg, var(--rt-amber-400) 0%, var(--rt-amber-700) 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 12px 32px -6px rgb(var(--rt-amber-500-rgb) / 0.65);
+      }
+
+      .rt-card {
+        position: relative;
+        background: rgb(var(--rt-slate-50-rgb) / 0.04);
+        border: 1px solid rgb(var(--rt-white-rgb) / 0.08);
+        border-radius: 16px;
+        backdrop-filter: blur(12px);
+        transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+      }
+      .rt-card::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background: linear-gradient(135deg, rgb(var(--rt-blue-600-rgb) / 0.35), rgb(var(--rt-violet-600-rgb) / 0.15));
+        -webkit-mask: linear-gradient(var(--rt-white) 0 0) content-box, linear-gradient(var(--rt-white) 0 0);
+        mask: linear-gradient(var(--rt-white) 0 0) content-box, linear-gradient(var(--rt-white) 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.25s ease;
+      }
+      .rt-card:hover {
+        border-color: rgb(var(--rt-blue-600-rgb) / 0.45);
+        box-shadow:
+          0 0 0 1px rgb(var(--rt-blue-600-rgb) / 0.25),
+          0 0 40px -8px rgb(var(--rt-blue-600-rgb) / 0.35),
+          0 20px 60px -24px rgb(var(--rt-black-rgb) / 0.6);
+        transform: translateY(-4px);
+      }
+      .rt-card:hover::before { opacity: 1; }
+
+      .rt-glow {
+        position: relative;
+      }
+      .rt-glow::after {
+        content: '';
+        position: absolute;
+        inset: -2px;
+        border-radius: inherit;
+        background: linear-gradient(135deg, var(--rt-blue-600), var(--rt-violet-600), var(--rt-blue-600));
+        background-size: 200% 200%;
+        filter: blur(16px);
+        opacity: 0.45;
+        z-index: -1;
+        animation: rtGlow 6s ease infinite;
+      }
+      @keyframes rtGlow {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+      }
+
+      .rt-reveal {
+        opacity: 0;
+        transform: translateY(24px);
+        transition: opacity 0.7s cubic-bezier(.2,.8,.2,1), transform 0.7s cubic-bezier(.2,.8,.2,1);
+        transition-delay: var(--rt-reveal-delay, 0ms);
+      }
+      .rt-reveal.is-visible { opacity: 1; transform: translateY(0); }
+
+      .rt-drawer {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        pointer-events: none;
+      }
+      .rt-drawer[data-state="open"] { pointer-events: auto; }
+
+      .rt-drawer__overlay {
+        position: absolute;
+        inset: 0;
+        background: rgb(var(--rt-slate-950-rgb) / 0.72);
+        backdrop-filter: blur(4px);
+        opacity: 0;
+        transition: opacity 0.28s cubic-bezier(.4,0,.2,1);
+      }
+      .rt-drawer[data-state="open"] .rt-drawer__overlay { opacity: 1; }
+
+      .rt-drawer__panel {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: min(92vw, 360px);
+        background: linear-gradient(180deg, rgb(var(--rt-slate-900-rgb)) 0%, rgb(var(--rt-slate-950-rgb)) 100%);
+        border-left: 1px solid rgb(var(--rt-white-rgb) / 0.12);
+        box-shadow: -10px 0 40px rgb(var(--rt-black-rgb) / 0.55);
+        transform: translateX(100%);
+        transition: transform 0.32s cubic-bezier(.4,0,.2,1);
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .rt-drawer[data-state="open"] .rt-drawer__panel { transform: translateX(0); }
+
+      .rt-drawer__link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.9rem 0.25rem;
+        font-size: 1rem;
+        font-weight: 500;
+        color: var(--rt-slate-300);
+        border-bottom: 1px solid rgb(var(--rt-white-rgb) / 0.06);
+        transition: color 0.18s ease, transform 0.18s ease;
+        opacity: 0;
+        transform: translateX(20px);
+      }
+      .rt-drawer[data-state="open"] .rt-drawer__link {
+        opacity: 1;
+        transform: translateX(0);
+        transition: opacity 0.32s ease var(--rt-drawer-delay, 0ms), transform 0.32s ease var(--rt-drawer-delay, 0ms), color 0.18s ease;
+      }
+      .rt-drawer__link:hover,
+      .rt-drawer__link:focus { color: var(--rt-blue-400); }
+
+      .rt-footer {
+        background: rgb(var(--rt-slate-950-rgb));
+      }
+
+      :global(body.rt-drawer-locked) { overflow: hidden; }
+
+      .rt-gradient-title {
+        background: linear-gradient(90deg, var(--rt-white) 0%, var(--rt-blue-300) 25%, var(--rt-violet-300) 50%, var(--rt-blue-300) 75%, var(--rt-white) 100%);
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: rtGradientFlow 6s linear infinite;
+      }
+      @keyframes rtGradientFlow {
+        0% { background-position: 0% center; }
+        100% { background-position: 200% center; }
+      }
+
+      .rt-btn-shimmer::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(105deg, transparent 40%, rgb(var(--rt-white-rgb) / 0.35) 50%, transparent 60%);
+        transform: translateX(-100%);
+        animation: rtShimmer 3s infinite;
+      }
+      @keyframes rtShimmer {
+        0% { transform: translateX(-100%); }
+        40% { transform: translateX(100%); }
+        100% { transform: translateX(100%); }
+      }
+
+      .rt-float-badge {
+        animation: rtFloat 4s ease-in-out infinite;
+      }
+      .rt-float-badge--delay {
+        animation-delay: var(--rt-float-delay, 0s);
+      }
+      @keyframes rtFloat {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+      }
+
+      .rt-tilt {
+        transform-style: preserve-3d;
+        transition: transform 0.15s ease-out;
+      }
+
+      /* Cinematic animated mesh gradient background */
+      .rt-mesh-bg {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: -1;
+      }
+      .rt-mesh-bg::before,
+      .rt-mesh-bg::after {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        border-radius: 50%;
+        filter: blur(90px);
+        opacity: 0.55;
+        background: conic-gradient(
+          from 0deg,
+          rgb(var(--rt-blue-600-rgb) / 0.22),
+          rgb(var(--rt-violet-600-rgb) / 0.18),
+          rgb(var(--rt-amber-500-rgb) / 0.12),
+          rgb(var(--rt-blue-600-rgb) / 0.22)
+        );
+        animation: rtMeshSpin 22s linear infinite;
+      }
+      .rt-mesh-bg::after {
+        animation-direction: reverse;
+        animation-duration: 32s;
+        opacity: 0.35;
+        filter: blur(120px);
+      }
+      @keyframes rtMeshSpin {
+        to { transform: rotate(360deg); }
+      }
+
+      /* Ambient floating gradient orbs */
+      .rt-orb {
+        position: absolute;
+        border-radius: 9999px;
+        filter: blur(80px);
+        opacity: 0.35;
+        pointer-events: none;
+        z-index: -1;
+        animation: rtOrbFloat 10s ease-in-out infinite;
+      }
+      .rt-orb--blue { background: var(--rt-blue-600); }
+      .rt-orb--violet { background: var(--rt-violet-600); }
+      .rt-orb--amber { background: var(--rt-amber-500); }
+      @keyframes rtOrbFloat {
+        0%, 100% { transform: translate(0, 0) scale(1); }
+        50% { transform: translate(18px, -28px) scale(1.05); }
+      }
+
+      /* Stronger glassmorphism card variant */
+      .rt-glass {
+        background: rgb(var(--rt-slate-50-rgb) / 0.06);
+        border: 1px solid rgb(var(--rt-white-rgb) / 0.10);
+        backdrop-filter: blur(18px);
+      }
+
+      /* Infinite marquee / ticker */
+      .rt-marquee {
+        overflow: hidden;
+        mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+        -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+      }
+      .rt-marquee__track {
+        display: flex;
+        width: max-content;
+        animation: rtMarquee 32s linear infinite;
+      }
+      .rt-marquee:hover .rt-marquee__track { animation-play-state: paused; }
+      @keyframes rtMarquee {
+        from { transform: translateX(0); }
+        to { transform: translateX(-50%); }
+      }
+
+      /* Typewriter cursor */
+      .rt-cursor {
+        display: inline-block;
+        width: 0.08em;
+        height: 0.85em;
+        background: var(--rt-blue-400);
+        margin-left: 0.12em;
+        vertical-align: baseline;
+        animation: rtBlink 1s step-end infinite;
+      }
+      @keyframes rtBlink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0; }
+      }
+
+      /* Pricing popular glow ring */
+      .rt-pricing-popular {
+        position: relative;
+      }
+      .rt-pricing-popular::before {
+        content: '';
+        position: absolute;
+        inset: -1px;
+        border-radius: inherit;
+        background: linear-gradient(135deg, var(--rt-amber-500), var(--rt-violet-600), var(--rt-blue-600), var(--rt-amber-500));
+        background-size: 300% 300%;
+        filter: blur(14px);
+        opacity: 0.55;
+        z-index: -1;
+        animation: rtPricingGlow 7s ease infinite;
+      }
+      @keyframes rtPricingGlow {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+      }
+
+      /* How-it-works timeline animation */
+      .rt-timeline-progress {
+        width: 0;
+        transition: width 1.2s cubic-bezier(.2,.8,.2,1);
+      }
+      .rt-timeline-progress.is-active {
+        width: 100%;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .rt-timeline-progress { width: 100%; transition: none; }
+        .rt-reveal,
+        .rt-drawer__overlay,
+        .rt-drawer__panel,
+        .rt-drawer__link { transition: none; }
+        .rt-glow::after,
+        .rt-mesh-bg::before,
+        .rt-mesh-bg::after,
+        .rt-orb,
+        .rt-marquee__track,
+        .rt-cursor,
+        .rt-pricing-popular::before { animation: none; }
+        .rt-gradient-title { animation: none; }
+        .rt-btn-shimmer::before { animation: none; }
+        .rt-float-badge { animation: none; }
+        .rt-cursor { opacity: 1; }
+      }
+    </style>
+
+    <script>
+      type DrawerEl = HTMLElement & { _rtBound?: boolean };
+
+      const isOpen = (drawer: HTMLElement) => drawer.getAttribute('data-state') === 'open';
+
+      const openDrawer = (drawer: HTMLElement, trigger: HTMLElement | null) => {
+        drawer.setAttribute('data-state', 'open');
+        drawer.removeAttribute('inert');
+        drawer.querySelector<HTMLElement>('[data-mobile-overlay]')?.removeAttribute('inert');
+        drawer.setAttribute('aria-hidden', 'false');
+        trigger?.setAttribute('aria-expanded', 'true');
+        document.body.classList.add('rt-drawer-locked');
+        requestAnimationFrame(() => {
+          const closeBtn = drawer.querySelector<HTMLElement>('[data-mobile-close]');
+          closeBtn?.focus();
+        });
+      };
+
+      const closeDrawer = (drawer: HTMLElement, trigger: HTMLElement | null) => {
+        drawer.setAttribute('data-state', 'closed');
+        drawer.setAttribute('inert', '');
+        drawer.querySelector<HTMLElement>('[data-mobile-overlay]')?.setAttribute('inert', '');
+        drawer.setAttribute('aria-hidden', 'true');
+        trigger?.setAttribute('aria-expanded', 'false');
+        document.body.classList.remove('rt-drawer-locked');
+        trigger?.focus();
+      };
+
+      const initMobileDrawer = () => {
+        const drawer = document.querySelector<DrawerEl>('[data-mobile-drawer]');
+        const trigger = document.querySelector<HTMLElement>('[data-mobile-trigger]');
+        if (!drawer || !trigger) return;
+        if (drawer._rtBound) return;
+        drawer._rtBound = true;
+
+        const close = () => closeDrawer(drawer, trigger);
+        const open = () => openDrawer(drawer, trigger);
+
+        trigger.addEventListener('click', (e) => {
+          e.preventDefault();
+          isOpen(drawer) ? close() : open();
+        });
+
+        drawer.querySelector<HTMLElement>('[data-mobile-close]')?.addEventListener('click', close);
+        drawer.querySelector<HTMLElement>('[data-mobile-overlay]')?.addEventListener('click', close);
+
+        drawer.querySelectorAll<HTMLAnchorElement>('[data-mobile-link]').forEach((a) => {
+          a.addEventListener('click', () => { close(); });
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && isOpen(drawer)) close();
+        });
+      };
+
+      const initTimeline = () => {
+        const progress = document.querySelector<HTMLElement>('.rt-timeline-progress');
+        if (!progress || progress.classList.contains('rt-timeline-bound')) return;
+        progress.classList.add('rt-timeline-bound');
+        if (!('IntersectionObserver' in window)) {
+          progress.classList.add('is-active');
+          return;
+        }
+        const obs = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              progress.classList.add('is-active');
+              obs.disconnect();
+            }
+          });
+        }, { threshold: 0.3 });
+        obs.observe(progress.parentElement || progress);
+      };
+
+      const init = () => {
+        initMobileDrawer();
+        initTimeline();
+        document.body.classList.remove('rt-drawer-locked');
+      };
+
+      init();
+      document.addEventListener('astro:page-load', init);
+      document.addEventListener('astro:before-swap', () => {
+        document.body.classList.remove('rt-drawer-locked');
+      });
+    </script>
+  </body>
+</html>

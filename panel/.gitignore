@@ -1,0 +1,50 @@
+.security-hardening-backup/
+.env
+.env.local
+.env.*.local
+database/*.db
+database/*.db-shm
+database/*.db-wal
+database/backups/*.db
+license-server/database/*.db
+license-server/database/*.db-shm
+license-server/database/*.db-wal
+dist/
+www/
+android-add.log
+ios-add.log
+cap-sync.log
+*.log
+node_modules/
+.DS_Store
+public/tour.js
+public/confirm-dialog.js
+public/blog/*-hero-*-*.*
+src/content/blog/2026-*-articulo-stress-test.mdx
+src/content/blog/2026-*-e2e-*.mdx
+test-results/
+.playwright-artifacts-*
+data/
+docs/screenshots/
+docs/feedback.json
+docs/chat-feedback.json
+
+# Obsidian local state
+docs/.obsidian/workspace
+docs/.obsidian/graph.json
+docs/.obsidian/plugins/
+
+models/
+
+# OTel traces (fase 4): data never travels, se regenera en cada instalacion
+logs/otel-traces.jsonl*
+
+# SQLite opened with a literal ":memory:" path by mistake (never commit)
+:memory:*
+backups/:memory:*
+
+# Local-only artifacts (never in git)
+backups/
+public/generated/
+public/docs-shots/*-credentials.png
+.env.bak*

@@ -1,0 +1,87 @@
+---
+/**
+ * CasesSection — Casos de uso / proyectos destacados.
+ *
+ * Cards uniformes con métricas e imagen representativa.
+ */
+import { getLangFromUrl, getCountryFromPath, useTranslations } from '../i18n/utils';
+import AnimatedBackground from './AnimatedBackground.astro';
+
+const lang = getLangFromUrl(Astro.url);
+const country = getCountryFromPath(Astro.url);
+const t = useTranslations(lang);
+
+const baseCases = [
+  { key: '1', image: '/img/fibra-optica-exterior.webp', iconPath: 'M5 12a7 7 0 0 1 14 0M2 12a10 10 0 0 1 20 0M8 16a4 4 0 0 1 8 0M12 20h.01' },
+  { key: '2', image: '/img/iot-industrial.webp', iconPath: 'M12 2a10 10 0 0 1 10 10c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2zm0 4v4l3 3' },
+  { key: '3', image: '/img/seguridad-electronica.webp', iconPath: 'M15 10l4.553-2.276A1 1 0 0 1 21 8.618v6.764a1 1 0 0 1-1.447.894L15 14M5 18h8a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2z' },
+];
+
+const cases = country === 'py'
+  ? baseCases.map((c, i) => (i === 2 ? { ...c, key: 'py3' } : c))
+  : baseCases;
+---
+
+<section id="casos" class="relative overflow-hidden py-26 sm:py-32">
+  <AnimatedBackground variant="section" tint="cyan" orbs />
+  <div class="cw-orb cw-orb-cyan cw-orb-3" aria-hidden="true"></div>
+  <div class="absolute inset-0 -z-10" aria-hidden="true"
+       style="background: linear-gradient(180deg, transparent 0%, rgba(0,21,43,0.5) 100%);"></div>
+
+  <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl cw-reveal">
+      <span class="cw-chip">{t('redesign.cases.chip')}</span>
+      <h2 class="cw-h2-section mt-4">{t('redesign.cases.heading')}</h2>
+      <p class="mt-5 text-lg leading-relaxed cw-muted" style="text-wrap: pretty;">
+        {t('redesign.cases.intro')}
+      </p>
+    </div>
+
+    <div class="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {cases.map((c, i) => (
+        <article
+          class="cw-case cw-card-premium cw-gradient-border cw-reveal flex h-full flex-col overflow-hidden p-0 sm:p-0"
+          style={`--reveal-delay: ${i * 100}ms;`}
+        >
+          <div class="relative h-44 w-full flex-none overflow-hidden sm:h-52">
+            <img src={c.image} alt={t(`redesign.cases.${c.key}.title` as any)} class="h-full w-full object-cover" loading="lazy" decoding="async" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#00152b]/90 via-[#00152b]/30 to-transparent"></div>
+            <div class="absolute bottom-4 left-4 flex items-center gap-3">
+              <div class="cw-icon-glow">
+                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d={c.iconPath} />
+                </svg>
+              </div>
+              <span class="text-xs font-semibold uppercase tracking-wider" style="color: var(--color-accent-cyan);">
+                {t(`redesign.cases.${c.key}.sector` as any)}
+              </span>
+            </div>
+          </div>
+          <div class="flex flex-1 flex-col p-6 sm:p-8">
+            <p class="cw-case-metric">{t(`redesign.cases.${c.key}.metric` as any)}</p>
+            <h3 class="cw-h3-card mt-3">{t(`redesign.cases.${c.key}.title` as any)}</h3>
+            <p class="mt-3 flex-1 text-sm leading-relaxed cw-muted sm:text-base">{t(`redesign.cases.${c.key}.desc` as any)}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .cw-case {
+    background: linear-gradient(180deg, rgba(0,42,85,0.55) 0%, rgba(0,21,43,0.55) 100%);
+  }
+  .cw-case-metric {
+    font-family: var(--font-heading);
+    font-size: clamp(2.5rem, 6vw, 4.25rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(135deg, #FFFFFF 0%, #00FFFF 50%, #1E90FF 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+</style>

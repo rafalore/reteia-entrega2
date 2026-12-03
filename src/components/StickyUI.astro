@@ -1,0 +1,171 @@
+---
+import { getLangFromUrl, getCountryFromPath, useTranslations } from '../i18n/utils';
+import { COMPANIES } from '../i18n/companies';
+const lang = getLangFromUrl(Astro.url);
+const country = getCountryFromPath(Astro.url);
+const t = useTranslations(lang);
+const company = COMPANIES[country ?? 'ar'];
+const salesWa = `https://wa.me/${company.salesWhatsapp}?text=Hola%20Comway%2C%20vi%20su%20sitio%20y%20quiero%20m%C3%A1s%20info`;
+const supportWa = `https://wa.me/${company.whatsapp}?text=Hola%20Comway%2C%20necesito%20ayuda%20con%20mi%20servicio`;
+---
+
+<!-- Floating contact FAB: menú con dos líneas (Ventas / Soporte) -->
+<div class="cw-wa fixed z-50 right-5 bottom-[100px] inline-flex" data-cw-fab>
+  <div
+    id="cw-fab-menu"
+    class="cw-fab-menu hidden"
+    data-cw-fab-menu
+    role="menu"
+    aria-label={t('phones.menu.aria')}
+  >
+    <div class="cw-fab-item" role="none">
+      <p class="cw-fab-label">{t('phones.sales')}</p>
+      <div class="flex gap-2">
+        <a href={`tel:+${company.salesWhatsapp}`} class="cw-fab-action" role="menuitem">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h2.28a1 1 0 01.95.68l1.2 3.6a1 1 0 01-.5 1.21l-1.6.8a12.05 12.05 0 005.58 5.58l.8-1.6a1 1 0 011.21-.5l3.6 1.2a1 1 0 01.68.95V19a2 2 0 01-2 2h-1C9.72 21 3 14.28 3 6V5z"/></svg>
+          {t('phones.call')}
+        </a>
+        <a href={salesWa} target="_blank" rel="noopener" class="cw-fab-action cw-fab-action-wa" role="menuitem">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.05 4.91A10 10 0 0 0 4.6 18.96L3 22l3.16-1.55A10 10 0 1 0 19.05 4.9zM12 20.13a8.16 8.16 0 0 1-4.16-1.14l-.3-.18-2.49 1.22.83-2.42-.2-.31A8.13 8.13 0 1 1 20.13 12 8.13 8.13 0 0 1 12 20.13z"/></svg>
+          {t('phones.whatsapp')}
+        </a>
+      </div>
+    </div>
+    <div class="cw-fab-item" role="none">
+      <p class="cw-fab-label">{t('phones.support')}</p>
+      <div class="flex gap-2">
+        <a href={`tel:+${company.whatsapp}`} class="cw-fab-action" role="menuitem">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h2.28a1 1 0 01.95.68l1.2 3.6a1 1 0 01-.5 1.21l-1.6.8a12.05 12.05 0 005.58 5.58l.8-1.6a1 1 0 011.21-.5l3.6 1.2a1 1 0 01.68.95V19a2 2 0 01-2 2h-1C9.72 21 3 14.28 3 6V5z"/></svg>
+          {t('phones.call')}
+        </a>
+        <a href={supportWa} target="_blank" rel="noopener" class="cw-fab-action cw-fab-action-wa" role="menuitem">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.05 4.91A10 10 0 0 0 4.6 18.96L3 22l3.16-1.55A10 10 0 1 0 19.05 4.9zM12 20.13a8.16 8.16 0 0 1-4.16-1.14l-.3-.18-2.49 1.22.83-2.42-.2-.31A8.13 8.13 0 1 1 20.13 12 8.13 8.13 0 0 1 12 20.13z"/></svg>
+          {t('phones.whatsapp')}
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <button
+    type="button"
+    class="inline-flex items-center justify-center rounded-full h-14 w-14 shadow-2xl transition-transform hover:scale-105 active:scale-95"
+    style="background: #25D366; color: #001F3F; box-shadow: 0 0 24px -4px rgba(37,211,102,0.6);"
+    data-cw-fab-btn
+    aria-expanded="false"
+    aria-controls="cw-fab-menu"
+    aria-label={t('phones.menu.aria')}
+    title={t('redesign.wa.tooltip')}
+  >
+    <svg class="h-7 w-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.05 4.91A10 10 0 0 0 4.6 18.96L3 22l3.16-1.55A10 10 0 1 0 19.05 4.9zM12 20.13a8.16 8.16 0 0 1-4.16-1.14l-.3-.18-2.49 1.22.83-2.42-.2-.31A8.13 8.13 0 0 1 20.13 12 8.13 8.13 0 0 1 12 20.13zm4.46-6.1c-.24-.13-1.45-.72-1.68-.8s-.39-.12-.55.13-.63.79-.78.96-.28.18-.52.06a6.7 6.7 0 0 1-3.34-2.92c-.25-.43.25-.4.72-1.34a.45.45 0 0 0-.02-.43c-.06-.13-.55-1.33-.75-1.82s-.4-.41-.55-.42h-.47a.9.9 0 0 0-.66.31 2.76 2.76 0 0 0-.86 2.05c0 1.21.88 2.39 1 2.55s1.74 2.66 4.22 3.73c1.57.68 2.18.74 2.96.62.48-.07 1.45-.59 1.66-1.16s.21-1.07.15-1.17-.22-.16-.46-.28z"/></svg>
+  </button>
+</div>
+
+<style>
+  .cw-fab-menu {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 12px);
+    width: 248px;
+    padding: 0.65rem;
+    border-radius: 14px;
+    background: rgba(0, 8, 26, 0.95);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(0, 255, 255, 0.25);
+    box-shadow: 0 12px 40px -8px rgba(0, 0, 0, 0.7);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  /* La clase .hidden de Tailwind pierde contra este display:flex por
+     especificidad de los estilos scoped de Astro (igual que smartideas,
+     donde el menú no define display). Estado inicial: cerrado. */
+  .cw-fab-menu.hidden { display: none; }
+  .cw-fab-item {
+    padding: 0.55rem 0.6rem;
+    border-radius: 10px;
+    background: rgba(0, 255, 255, 0.04);
+    border: 1px solid rgba(0, 255, 255, 0.12);
+  }
+  .cw-fab-label {
+    margin: 0 0 0.45rem;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-text-dim, rgba(160, 200, 220, 0.8));
+  }
+  .cw-fab-action {
+    flex: 1 1 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.5rem 0.4rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--color-accent-cyan, #00FFFF);
+    border: 1px solid rgba(0, 255, 255, 0.35);
+    transition: transform 0.15s, box-shadow 0.2s;
+  }
+  .cw-fab-action:hover { box-shadow: 0 0 12px -4px rgba(0, 255, 255, 0.6); }
+  .cw-fab-action:active { transform: scale(0.97); }
+  .cw-fab-action-wa {
+    background: #25D366;
+    color: #001F3F;
+    border-color: transparent;
+  }
+  .cw-fab-action-wa:hover { box-shadow: 0 0 12px -4px rgba(37, 211, 102, 0.7); }
+</style>
+
+<script is:inline>
+  // Banner cookies legacy retirado — usamos CookiesBanner.astro (AAIP + GA4 Consent Mode v2).
+
+  // FAB de contacto: toggle del menú Ventas/Soporte (delegación para view-transitions).
+  (function () {
+    if (document.documentElement.dataset.cwFabBound) return;
+    document.documentElement.dataset.cwFabBound = '1';
+
+    const closeAll = () => {
+      document.querySelectorAll('[data-cw-fab-menu]').forEach((m) => m.classList.add('hidden'));
+      document.querySelectorAll('[data-cw-fab-btn]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+    };
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-cw-fab-btn]');
+      if (btn) {
+        const fab = btn.closest('[data-cw-fab]');
+        const menu = fab && fab.querySelector('[data-cw-fab-menu]');
+        if (!menu) return;
+        const willOpen = menu.classList.contains('hidden');
+        closeAll();
+        if (willOpen) {
+          menu.classList.remove('hidden');
+          btn.setAttribute('aria-expanded', 'true');
+        }
+        return;
+      }
+      if (!e.target.closest('[data-cw-fab]')) closeAll();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeAll();
+    });
+  })();
+
+  // Reveal on scroll
+  (function () {
+    const init = () => {
+      const els = document.querySelectorAll('.cw-reveal');
+      if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('is-visible')); return; }
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); } });
+      }, { threshold: 0.12 });
+      els.forEach(e => io.observe(e));
+    };
+    init();
+    document.addEventListener('astro:page-load', init);
+  })();
+</script>

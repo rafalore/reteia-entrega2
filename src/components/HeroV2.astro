@@ -1,0 +1,199 @@
+---
+/**
+ * HeroV2.astro — Hero rediseñado v2 (modern B2B tech).
+ *
+ * Cambios respecto al Hero original:
+ *  - H1 genérico: "Soluciones Integrales en Telecomunicaciones e IA".
+ *  - CTA primario: "Solicitar Asesoramiento" (sin Internet Dedicado).
+ *  - Fondo: mesh gradient animado + canvas particles + grid sutil.
+ *  - Texto con gradient + text-balance.
+ *  - Stats con counter animado (counts up on scroll).
+ *  - Tilt en CTA primario (cursor magnético sutil).
+ */
+import { getLangFromUrl, getCountryFromPath, useTranslations, useCountryTranslatedPath } from '../i18n/utils';
+import AnimatedBackground from './AnimatedBackground.astro';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const lang = getLangFromUrl(Astro.url);
+const country = getCountryFromPath(Astro.url);
+const t = useTranslations(lang);
+const tp = useCountryTranslatedPath(country, lang);
+
+const contactPath = lang === 'en' ? tp('/contact')
+  : lang === 'pt' ? tp('/contato')
+  : tp('/contacto');
+
+// Hero video opcional: solo se renderiza si /public/video/hero.webm existe.
+// Permite swap-in del video real sin tocar código.
+const publicVideoPath = fileURLToPath(new URL('../../public/video/hero.webm', import.meta.url));
+const publicPosterPath = fileURLToPath(new URL('../../public/video/hero-poster.jpg', import.meta.url));
+const heroVideoExists = existsSync(publicVideoPath);
+const heroPosterExists = existsSync(publicPosterPath);
+---
+
+<section class="cw-hero relative overflow-hidden">
+  {/* Loop de video opcional (solo si /public/video/hero.webm existe). */}
+  {heroVideoExists && (
+    <video
+      class="cw-hero-video absolute inset-0 -z-20 h-full w-full object-cover"
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="metadata"
+      aria-hidden="true"
+      poster={heroPosterExists ? '/video/hero-poster.jpg' : undefined}
+    >
+      <source src="/video/hero.webm" type="video/webm" />
+    </video>
+  )}
+
+  {/* Fondo animado premium (mesh + blobs + particles + grid + orbs) */}
+  <AnimatedBackground variant="premium" tint="cyan" />
+
+  {/* SVG noise overlay (extra) */}
+  <svg class="absolute inset-0 -z-10 h-full w-full opacity-[0.04] mix-blend-overlay" aria-hidden="true">
+    <filter id="hero-noise"><feTurbulence baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/></filter>
+    <rect width="100%" height="100%" filter="url(#hero-noise)"/>
+  </svg>
+
+  {/* Logo watermark */}
+  <img
+    src="/brand/logo-solo.webp"
+    alt=""
+    aria-hidden="true"
+    class="cw-hero-watermark absolute right-0 top-1/2 -z-10 h-[55vh] w-auto -translate-y-1/2 translate-x-1/4 opacity-[0.06] lg:h-[75vh]"
+    loading="eager"
+    decoding="async"
+  />
+
+  {/* Ambient orbs */}
+  <div class="cw-orb cw-orb-cyan cw-orb-1" aria-hidden="true"></div>
+  <div class="cw-orb cw-orb-blue cw-orb-2" aria-hidden="true"></div>
+
+  <div class="relative mx-auto max-w-7xl px-4 py-28 sm:px-6 sm:py-36 lg:px-8 lg:py-44">
+    <div class="flex flex-wrap items-center gap-3 cw-reveal mb-4" style="--reveal-delay: 0ms;">
+      <img src="/brand/logo-solo.webp" alt="" aria-hidden="true" width="48" height="48" class="h-11 w-auto lg:h-12" loading="eager" decoding="async" style="filter: brightness(1.6) saturate(0.4);" />
+      <span class="cw-chip">
+        <span class="inline-block h-1.5 w-1.5 rounded-full" style="background:#00FFFF;box-shadow:0 0 8px #00FFFF;"></span>
+        {t('redesign.hero.tagline')}
+      </span>
+    </div>
+
+    <h1 class="cw-hero-h1 cw-reveal mt-7 max-w-5xl" style="--reveal-delay: 100ms;">
+      {t('redesign.hero.h1')}
+    </h1>
+
+    <p class="cw-reveal mt-7 max-w-3xl text-lg leading-relaxed sm:text-xl cw-muted" style="--reveal-delay: 200ms; text-wrap: pretty;">
+      {t('redesign.hero.h2')}
+    </p>
+
+    <div class="cw-reveal mt-8 flex flex-wrap gap-2" style="--reveal-delay: 280ms;">
+      {['Telco', 'IT', 'IA', 'IoT'].map((b) => (
+        <span class="cw-hero-badge">{b}</span>
+      ))}
+    </div>
+
+    <div class="cw-reveal mt-10 flex flex-wrap gap-4" style="--reveal-delay: 380ms;">
+      <a href={contactPath}
+        class="cw-shimmer cw-magnetic inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-primary"
+        data-magnetic>
+        {t('redesign.hero.cta1')}
+        <svg class="ml-2 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </a>
+      <a href="#soluciones-integrales"
+        class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-secondary">
+        {t('redesign.hero.cta2')}
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .cw-hero { min-height: 92vh; display: flex; align-items: center; }
+  .cw-hero-h1 {
+    font-size: clamp(2.85rem, 7vw, 6rem);
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+    background: linear-gradient(135deg, #FFFFFF 0%, #E0FFFF 25%, #00FFFF 60%, #1E90FF 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .cw-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.85rem;
+    border-radius: 9999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-accent-cyan);
+    background: rgba(0, 255, 255, 0.06);
+    border: 1px solid rgba(0, 255, 255, 0.22);
+    backdrop-filter: blur(4px);
+    transition: background 0.2s, border-color 0.2s, transform 0.2s;
+  }
+  .cw-hero-badge:hover { background: rgba(0,255,255,0.12); border-color: rgba(0,255,255,0.45); transform: translateY(-1px); }
+  .cw-hero-watermark { filter: saturate(0) brightness(2); pointer-events: none; }
+  .cw-hero-video { opacity: 0.45; filter: saturate(1.05) contrast(1.05); }
+  @media (prefers-reduced-motion: reduce) {
+    .cw-hero-video { display: none; }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const init = () => {
+      // Counter animation
+      const counters = document.querySelectorAll('[data-counter]');
+      const animate = (el) => {
+        const target = parseFloat(el.getAttribute('data-target') || '0');
+        const dur = 1500;
+        const start = performance.now();
+        const isFloat = String(target).indexOf('.') >= 0;
+        const step = (now) => {
+          const t = Math.min(1, (now - start) / dur);
+          const eased = 1 - Math.pow(1 - t, 3);
+          const v = target * eased;
+          el.textContent = isFloat ? v.toFixed(1) : Math.floor(v).toString();
+          if (t < 1) requestAnimationFrame(step);
+          else el.textContent = isFloat ? target.toFixed(1) : String(target);
+        };
+        requestAnimationFrame(step);
+      };
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((es) => {
+          es.forEach((e) => { if (e.isIntersecting) { animate(e.target); io.unobserve(e.target); } });
+        }, { threshold: 0.4 });
+        counters.forEach((c) => io.observe(c));
+      } else {
+        counters.forEach((c) => animate(c));
+      }
+
+      // Magnetic CTA
+      const mags = document.querySelectorAll('[data-magnetic]');
+      mags.forEach((el) => {
+        const onMove = (e) => {
+          const r = el.getBoundingClientRect();
+          const dx = (e.clientX - (r.left + r.width / 2)) * 0.18;
+          const dy = (e.clientY - (r.top + r.height / 2)) * 0.18;
+          el.style.transform = `translate(${dx}px, ${dy}px)`;
+        };
+        const onLeave = () => { el.style.transform = ''; };
+        el.addEventListener('mousemove', onMove);
+        el.addEventListener('mouseleave', onLeave);
+      });
+
+      // Nota: particles canvas ahora vive en AnimatedBackground.astro
+    };
+    init();
+    document.addEventListener('astro:page-load', init);
+  })();
+</script>

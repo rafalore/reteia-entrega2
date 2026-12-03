@@ -1,0 +1,13 @@
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"cw:contract:problem:1.0.0",
+ "title":"HTTP error body (RFC 9457 + legacy key)","type":"object",
+ "required":["type","title","status","detail"],
+ "properties":{
+  "type":{"type":"string","description":"URI or 'about:blank'; stable per error kind, e.g. 'urn:cw:error:unauthorized'"},
+  "title":{"type":"string","description":"short EN summary, stable per type"},
+  "status":{"type":"integer","minimum":400,"maximum":599},
+  "detail":{"type":"string","description":"user-facing message (ES); never secrets, stack traces or other-tenant data"},
+  "instance":{"type":"string"},
+  "code":{"type":"string","pattern":"^[a-z][a-z0-9_]{1,63}$","description":"machine code"},
+  "error":{"type":"string","description":"LEGACY Reteia key = detail (back-compat, optional)"}
+ },
+ "additionalProperties":true}

@@ -1,0 +1,140 @@
+{
+  "hitl_card": {
+    "ui_component": "HITL_DIFF_CARD",
+    "proposal": {
+      "proposal_id": "HITL-5752503A857E",
+      "status": "AWAITING_HUMAN_APPROVAL",
+      "skill": "campaign-adjust",
+      "action": "campaign.update",
+      "args": {
+        "ids": [
+          1
+        ],
+        "fields": {
+          "status": "paused"
+        }
+      },
+      "diffs": [
+        {
+          "entity": "campaigns",
+          "id": "1",
+          "field": "status",
+          "before": "active",
+          "after": "paused"
+        }
+      ],
+      "summary": "campaign.update: 1 field(s)",
+      "trace_id": "a8009214351c44c08b81404572b4ef9f",
+      "expires_at": "<timestamp>"
+    },
+    "diff_sha256": "2c21fd239ab92fb769f41b4a045b4cd7fa7232284b3315d9532b7e4afa048d1a"
+  },
+  "confirm": {
+    "status": "APPROVED",
+    "json_patch": [
+      {
+        "op": "replace",
+        "path": "/campaigns/1/status",
+        "value": "paused"
+      }
+    ],
+    "trace_id": "a8009214351c44c08b81404572b4ef9f"
+  },
+  "trace": {
+    "trace_id": "a8009214351c44c08b81404572b4ef9f",
+    "events": [
+      {
+        "id": 4,
+        "stage": "selection",
+        "actor": "human",
+        "user_id": 1,
+        "created_at": "<timestamp>",
+        "hash": "776a50ed66f49e7d2247646b5d7d1d7e80f70d680bb997560192c58eef37dbbc",
+        "data": {
+          "client_trace_id": null,
+          "constraints": {
+            "max_registros_lote": 5
+          },
+          "current_view": "campaigns",
+          "human_intent": "pausá esta campaña",
+          "selected_ids": [
+            "1"
+          ]
+        }
+      },
+      {
+        "id": 5,
+        "stage": "skill",
+        "actor": "agent",
+        "user_id": 1,
+        "created_at": "<timestamp>",
+        "hash": "55af841b276ae9c38ace19d2622536c596d8c02f76dbc49ea5e4fefe2a0e08d4",
+        "data": {
+          "considered": [
+            "campaign-adjust"
+          ],
+          "method": "view+trigger",
+          "skill": "campaign-adjust",
+          "version": "1.0.0"
+        }
+      },
+      {
+        "id": 6,
+        "stage": "proposal",
+        "actor": "agent",
+        "user_id": 1,
+        "created_at": "<timestamp>",
+        "hash": "4ba9eed0b6d6e693fcc76f1ddb3ce9ade019d1fecde04787f8506ea5bd3198c6",
+        "data": {
+          "action": "campaign.update",
+          "diffs": [
+            {
+              "after": "paused",
+              "before": "active",
+              "entity": "campaigns",
+              "field": "status",
+              "id": "1"
+            }
+          ],
+          "proposal_id": "HITL-5752503A857E"
+        }
+      },
+      {
+        "id": 7,
+        "stage": "approval",
+        "actor": "human",
+        "user_id": 1,
+        "created_at": "<timestamp>",
+        "hash": "692f60ce08d17162c375069881875d4e9300fc51af3aa48f5ab335146ad2b289",
+        "data": {
+          "diff_sha256": "2c21fd239ab92fb769f41b4a045b4cd7fa7232284b3315d9532b7e4afa048d1a",
+          "note": "ok",
+          "proposal_id": "HITL-5752503A857E",
+          "reviewed_by": "evidence-admin"
+        }
+      },
+      {
+        "id": 8,
+        "stage": "applied",
+        "actor": "system",
+        "user_id": 1,
+        "created_at": "<timestamp>",
+        "hash": "014cd1ddaf6553841a568043fd4416b33d27ea75ae9bbf3962a04d90c3e5a24c",
+        "data": {
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/campaigns/1/status",
+              "value": "paused"
+            }
+          ],
+          "proposal_id": "HITL-5752503A857E"
+        }
+      }
+    ],
+    "chain": {
+      "ok": true,
+      "rows": 12
+    }
+  }
+}

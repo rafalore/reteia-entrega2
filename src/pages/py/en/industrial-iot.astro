@@ -1,0 +1,137 @@
+---
+/*
+ * Landing EN (CW-152-PY) — Industrial IoT en Asunción, Paraguay
+ * Adaptada de la landing AR CW-152 (src/pages/ar/en/industrial-iot.astro).
+ * - Sin licencia ISP, sin ENACOM, sin precios en USD.
+ * - Normativa: ley PY de datos personales 6534/2020 (mención genérica).
+ * - No se vende Internet: los enlaces celulares/LTE se contratan con operadores locales.
+ */
+import { COMPANIES, yearsInBusiness } from '../../../i18n/companies';
+import CountryLayout from '../../../layouts/CountryLayout.astro';
+
+const company = COMPANIES.py;
+const years = yearsInBusiness();
+const schemaCities = ['Asunción', 'Fernando de la Mora', 'San Lorenzo', 'Luque', 'Mariano Roque Alonso', 'Ñemby', 'Lambaré'];
+const base = '/py/en';
+const ogImage = '/og/iot.png';
+
+const title = 'Industrial IoT Paraguay · Telemetry & remote monitoring for industry and agro | Comway';
+const description = `Industrial IoT and telemetry in Asunción and the metropolitan area: silo monitoring, irrigation, cold chain, energy and fleet. ${years}+ years integrating multi-brand hardware with data platforms. Get a quote.`;
+const keywords = [
+  'industrial IoT Paraguay',
+  'telemetry Asunción',
+  'silo monitoring',
+  'remote monitoring Paraguay',
+  'industrial sensors',
+  'SCADA integration',
+  'IoT agro Paraguay',
+  'cold chain monitoring',
+];
+
+const faqs = [
+  {
+    q: 'What connectivity do IoT devices use if not WiFi?',
+    a: 'It depends on each point: your existing corporate network where there is coverage, or a cellular connection contracted with a local operator. We integrate both and deliver everything under one managed service.',
+  },
+  {
+    q: 'Can it connect to the SCADA or ERP we already use?',
+    a: 'Yes. We work with standard industrial protocols (Modbus, OPC-UA, MQTT, 4-20 mA) and integrate with SCADA, ERP and BI platforms. The data belongs to your company.',
+  },
+  {
+    q: 'What happens if a sensor goes offline?',
+    a: 'The platform detects the lack of communication and generates an alert, so the failure is visible before the data is lost. Devices also store locally and upload on reconnection.',
+  },
+  {
+    q: 'Do you serve plants and farms outside Asunción?',
+    a: 'Yes. We cover the entire metropolitan area (San Lorenzo, Luque, Mariano Roque Alonso, Fernando de la Mora, Ñemby, Lambaré) and the interior of the country for agro-industrial projects, subject to project evaluation.',
+  },
+];
+---
+
+<CountryLayout
+  country="py"
+  title={title}
+  description={description}
+  keywords={keywords}
+  currentLocale="en"
+  company={company}
+  faqs={faqs}
+  schemaType="service"
+  schemaCities={schemaCities}
+  ogImage={ogImage}
+  ogType="website"
+  heroTitle={`Industrial IoT & telemetry in <span class="text-[#4fd8c8]">Paraguay</span>`}
+  heroSubtitle="Silos, cold chain, irrigation, energy and fleet: we connect your plant or farm with reliable data, multi-brand hardware and real-time platforms — from Asunción to the interior."
+  chip="B2B · ASUNCIÓN · PARAGUAY"
+  breadcrumbHref={`${base}/services`}
+  breadcrumbLabel="Services"
+>
+
+  <div class="prose-cw">
+    <h2>Industrial IoT and telemetry in Asunción and Greater Asunción</h2>
+    <p>Comway designs and deploys <strong>industrial IoT and telemetry</strong> solutions for companies in Paraguay: agro-industrial plants, fridges and cold storage, grain silos, irrigation systems, logistics and industry in general, in <strong>Asunción</strong> and the metropolitan area (<strong>Fernando de la Mora, San Lorenzo, Luque, Lambaré, Mariano Roque Alonso, Ñemby</strong>) and the interior of the country.</p>
+    <p>From the consultation, the technical visit and the engineering and electrical diagram, to commissioning and support: one accountable team, defined deliverables and continuous training for your operation.</p>
+    <h2>IoT and telemetry solutions for companies</h2>
+    <ul>
+      <li><strong>Industrial telemetry</strong>: level, pressure, temperature, flow and energy variables from your plant in real time, in a single dashboard.</li>
+      <li><strong>Silo and grain monitoring</strong>: temperature and humidity control in silos for soy, corn, wheat and derivatives.</li>
+      <li><strong>Cold chain</strong>: continuous monitoring of refrigerators and cold rooms for food and pharmaceutical plants.</li>
+      <li><strong>Precision irrigation</strong>: soil moisture sensors, weather stations and automated irrigation for agro.</li>
+      <li><strong>Energy</strong>: electrical measurement, consumption analysis and alerts to optimize the energy cost of your operation.</li>
+      <li><strong>Fleet and logistics</strong>: location and telemetry of vehicles and machinery with reports for your operation.</li>
+      <li><strong>Connectivity for IoT</strong>: your corporate network where there is coverage, or cellular links contracted with a local operator — we integrate everything under one managed service.</li>
+      <li><strong>SCADA, ERP and BI integration</strong>: standard protocols (Modbus, OPC-UA, MQTT) and APIs to feed the systems you already use. Your data belongs to your company.</li>
+      <li><strong>Control center</strong>: alarms, trends and reports so decisions are made with real data, not assumptions.</li>
+      <li><strong>We work with companies in telecommunications and information technology</strong>: integration and optimization of complete infrastructure under one accountable provider.</li>
+    </ul>
+    <h2>Multi-brand hardware, one accountable integrator</h2>
+    <p>We integrate controllers and sensors from different manufacturers into a single platform, with configuration documentation and spare strategy. We are not tied to one brand: the solution is designed around your process, your budget and your growth plan.</p>
+    <h2>Where we deploy IoT in Paraguay</h2>
+    <p>Base deployments in the metropolitan area of Asunción — <strong>Fernando de la Mora, San Lorenzo, Luque, Lambaré, Mariano Roque Alonso, Ñemby</strong> — and agro-industrial projects in the interior of the country (silos, irrigation, fridges), coordinated from our base at Ruta Transchaco 1753 km 11.5, Asunción.</p>
+    <ul>
+      <li>Agro-industrial plants and grain silos</li>
+      <li>Fridges, cold storage and food plants</li>
+      <li>Irrigation systems and agricultural establishments</li>
+      <li>Industrial plants and logistics centers</li>
+      <li>Corporate buildings with technical rooms</li>
+    </ul>
+    <h2>Regulatory framework and data protection</h2>
+    <p>We implement telemetry projects following applicable local and municipal regulations for installations and works, applying data-protection best practices (in line with Paraguayan personal-data protection law 6534/2020) when measurements involve personal data. No invented permits or licenses: where a specific permit applies, we tell you before starting.</p>
+    <h2>Frequently asked questions about industrial IoT in Paraguay</h2>
+    <p>These are the questions we hear most often from operations and maintenance managers in Asunción and the metropolitan area before deploying an IoT or telemetry project.</p>
+  </div>
+
+  <div class="faq-list">
+    {faqs.map((f) => (
+      <details class="faq-item">
+        <summary>{f.q}</summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </div>
+
+  <div class="mt-12 rounded-2xl border border-[#28323f] bg-[#161f2b] p-8 text-center">
+    <p class="text-xl font-semibold text-white">Telemetry and industrial IoT in Paraguay</p>
+    <p class="mt-2 text-[#9fb3c8]">Tell us what you need to measure or automate. We survey, engineer and deploy with defined deliverables.</p>
+    <div class="mt-6 flex flex-wrap justify-center gap-4">
+      <a href={`${base}/contact?ref=industrial-iot`} class="rounded-lg bg-[#4fd8c8] px-6 py-3 font-semibold text-[#0b0f14] transition hover:opacity-90">Request a quote</a>
+      <a href={`https://wa.me/${company.salesWhatsapp}?text=Hi%20Comway%20Paraguay%2C%20I%20need%20an%20IoT%20and%20telemetry%20solution%20for%20my%20operation.`} target="_blank" rel="noopener" class="rounded-lg border border-[#4fd8c8]/40 px-6 py-3 font-semibold text-[#4fd8c8] transition hover:bg-[#4fd8c8]/10">WhatsApp</a>
+    </div>
+  </div>
+</CountryLayout>
+
+<style>
+  .prose-cw h2 { font-size: 1.5rem; font-weight: 700; color: #fff; margin-top: 2.5rem; margin-bottom: 1rem; }
+  .prose-cw p, .prose-cw li { color: #c3d0e0; line-height: 1.75; margin-bottom: 0.75rem; }
+  .prose-cw strong { color: #fff; font-weight: 600; }
+  .prose-cw ul { list-style: none; padding-left: 0; }
+  .prose-cw li { position: relative; padding-left: 1.5rem; margin-bottom: 0.6rem; }
+  .prose-cw li::before { content: '▸'; color: #4fd8c8; position: absolute; left: 0; }
+  .faq-list { margin-top: 2rem; display: flex; flex-direction: column; gap: 0.75rem; }
+  .faq-item { border: 1px solid #28323f; border-radius: 0.75rem; background: #0f151d; }
+  .faq-item summary { cursor: pointer; padding: 1rem 1.25rem; font-weight: 600; color: #fff; list-style: none; }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary::after { content: '+'; float: right; color: #4fd8c8; font-size: 1.25rem; line-height: 1; }
+  .faq-item[open] summary::after { content: '−'; }
+  .faq-item p { padding: 0 1.25rem 1rem; color: #9fb3c8; line-height: 1.6; }
+</style>

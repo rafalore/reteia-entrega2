@@ -1,0 +1,791 @@
+---
+/**
+ * BusinessServices.astro — Página /servicios/empresas (rediseño v3 IMPACTANTE).
+ *
+ * Estructura:
+ *   1. HERO específico de empresas
+ *   2. Stats — counters animados (bento)
+ *   3. 4 servicios destacados (card grande con imagen + features + CTA)
+ *   4. Servicios complementarios (grid compacto)
+ *   5. "Cómo trabajamos" — timeline (Diagnóstico → Diseño → Implementación → Soporte)
+ *   6. Casos de uso (placeholders)
+ *   7. CTA final
+ *
+ * Mantiene paleta dark + componentes existentes (cw-card, cw-cta-primary, ...).
+ */
+import { getLangFromUrl, getCountryFromPath, useTranslations, useCountryTranslatedPath } from '../i18n/utils';
+import { COMPANIES, yearsInBusiness } from '../i18n/companies';
+const YEARS = String(yearsInBusiness());
+
+const lang = getLangFromUrl(Astro.url);
+const country = getCountryFromPath(Astro.url);
+const t = useTranslations(lang);
+const tp = useCountryTranslatedPath(country, lang);
+const company = COMPANIES[country ?? 'ar'];
+
+const contactPath = lang === 'en' ? tp('/contact')
+  : lang === 'pt' ? tp('/contato')
+  : tp('/contacto');
+
+// Links "Ver más" de servicios cuya página existe solo en ES (/ia, ver
+// ES_ONLY_PATHS): en EN/PT/ZH caen al contacto en vez de generar /en/ia (404).
+const featHref = (href?: string): string | null => {
+  if (!href) return null;
+  return lang === 'es' ? tp(href) : contactPath;
+};
+
+const telcoPath = lang === 'en' ? tp('/services/telco')
+  : lang === 'pt' ? tp('/servicos/telco')
+  : lang === 'zh' ? tp('/services/telco')
+  : tp('/servicios/telco');
+
+const TELCO_XLINK = {
+  es: { txt: '¿Sos operadora, ISP o integrador?', cta: 'Ver línea Telco B2B' },
+  en: { txt: 'Are you an operator, ISP or integrator?', cta: 'See Telco B2B line' },
+  pt: { txt: 'Você é operadora, ISP ou integrador?', cta: 'Ver linha Telco B2B' },
+  zh: { txt: '您是运营商、ISP 或集成商？', cta: '查看电信 B2B 业务线' },
+} as const;
+const txl = TELCO_XLINK[lang as keyof typeof TELCO_XLINK] ?? TELCO_XLINK.es;
+
+// === Hero copy (ES por defecto, fallbacks por idioma)
+// AR menciona Internet Dedicado; PY usa redes corporativas (no tiene licencia ISP).
+const HERO_AR = {
+  es: {
+    chip: 'B2B · TELCO · IT · IA · IOT',
+    h1: 'Tu empresa avanza al ritmo de tu red. Sumá la nuestra.',
+    sub: 'Internet Dedicado, redes corporativas, agentes de IA, IoT industrial. Un único partner para que tu operación no se detenga.',
+    cta1: 'Cotizá tu proyecto',
+    cta2: 'Hablá con un especialista',
+  },
+  en: {
+    chip: 'B2B · TELCO · IT · AI · IOT',
+    h1: 'Your company moves at the speed of your network. Add ours.',
+    sub: 'Dedicated Internet, corporate networks, AI agents, industrial IoT. A single partner so your operation never stops.',
+    cta1: 'Get a quote',
+    cta2: 'Talk to a specialist',
+  },
+  pt: {
+    chip: 'B2B · TELCO · IT · IA · IOT',
+    h1: 'Sua empresa avança no ritmo da sua rede. Some a nossa.',
+    sub: 'Internet Dedicada, redes corporativas, agentes de IA, IoT industrial. Um único parceiro para sua operação não parar.',
+    cta1: 'Cotizar projeto',
+    cta2: 'Falar com um especialista',
+  },
+  zh: {
+    chip: 'B2B · 电信 · IT · 人工智能 · 物联网',
+    h1: '您的企业，与网络同步前进。让我们的网络为您加速。',
+    sub: '专用互联网、企业网络、AI 智能体、工业物联网。一个合作伙伴，让您的运营永不停歇。',
+    cta1: '获取报价',
+    cta2: '与专家对话',
+  },
+} as const;
+
+// PY: NO menciona Internet Dedicado (sin licencia ISP). Foco: telco B2B + IA + IoT + domótica.
+const HERO_PY = {
+  es: {
+    chip: 'B2B · TELCO · IT · IA · IOT',
+    h1: 'Tu empresa avanza al ritmo de tu red. Sumá la nuestra.',
+    sub: 'Redes corporativas, obras telco, agentes de IA, IoT industrial y domótica empresarial. Un único partner para que tu operación no se detenga.',
+    cta1: 'Cotizá tu proyecto',
+    cta2: 'Hablá con un especialista',
+  },
+  en: {
+    chip: 'B2B · TELCO · IT · AI · IOT',
+    h1: 'Your company moves at the speed of your network. Add ours.',
+    sub: 'Corporate networks, telco construction, AI agents, industrial IoT and smart-building automation. A single partner so your operation never stops.',
+    cta1: 'Get a quote',
+    cta2: 'Talk to a specialist',
+  },
+  pt: {
+    chip: 'B2B · TELCO · IT · IA · IOT',
+    h1: 'Sua empresa avança no ritmo da sua rede. Some a nossa.',
+    sub: 'Redes corporativas, obras telco, agentes de IA, IoT industrial e automação predial. Um único parceiro para sua operação não parar.',
+    cta1: 'Cotizar projeto',
+    cta2: 'Falar com um especialista',
+  },
+  zh: {
+    chip: 'B2B · 电信 · IT · 人工智能 · 物联网',
+    h1: '您的企业，与网络同步前进。让我们的网络为您加速。',
+    sub: '企业网络、电信工程、AI 智能体、工业物联网与楼宇自动化。一个合作伙伴，让您的运营永不停歇。',
+    cta1: '获取报价',
+    cta2: '与专家对话',
+  },
+} as const;
+
+const HERO = country === 'py' ? HERO_PY : HERO_AR;
+const h = HERO[lang as keyof typeof HERO] ?? HERO.es;
+
+// === Stats (KPIs)
+// AR: incluye uptime de Internet Dedicado (tiene licencia ENACOM).
+// PY: NO Internet Dedicado → reemplazo por proyectos entregados.
+const STATS_AR = [
+  { value: '2000', suffix: '+',   label: { es: 'Hogares conectados',          en: 'Homes connected',           pt: 'Lares conectados',          zh: '已联网家庭' } },
+  { value: YEARS,  suffix: '+',   label: { es: 'Años de experiencia',       en: 'Years of experience', pt: 'Anos de experiência',     zh: '行业经验' } },
+  { value: '99.5', suffix: '%',   label: { es: 'Uptime Internet Dedicado',    en: 'Dedicated Internet uptime', pt: 'Uptime Internet Dedicada',  zh: '专网可用率' } },
+  { value: '24',   suffix: '/7',  label: { es: 'Soporte técnico real',        en: 'Real technical support',    pt: 'Suporte técnico real',      zh: '全天候支持' } },
+];
+const STATS_PY = [
+  { value: '2000', suffix: '+',   label: { es: 'Proyectos entregados',         en: 'Projects delivered',         pt: 'Projetos entregues',         zh: '已交付项目' } },
+  { value: YEARS,  suffix: '+',   label: { es: 'Años de experiencia',          en: 'Years of experience',        pt: 'Anos de experiência',        zh: '行业经验' } },
+  { value: '99.5', suffix: '%',   label: { es: 'Disponibilidad de redes empresariales', en: 'Enterprise network uptime', pt: 'Uptime redes corporativas', zh: '企业网络可用率' } },
+  { value: '24',   suffix: '/7',  label: { es: 'Soporte técnico real',         en: 'Real technical support',     pt: 'Suporte técnico real',       zh: '全天候支持' } },
+];
+const STATS = country === 'py' ? STATS_PY : STATS_AR;
+function statLabel(s: typeof STATS[number]): string {
+  return s.label[lang as keyof typeof s.label] ?? s.label.es;
+}
+
+// === 6 Servicios destacados — usados en AR. PY no ofrece Internet Dedicado.
+const FEATURED_AR = [
+  {
+    id: 'internet-dedicado',
+    img: '/img/internet-dedicado.webp',
+    icon: '/icon/icon-internet-dedicado.webp',
+    title: { es: 'Internet Dedicado', en: 'Dedicated Internet', pt: 'Internet Dedicada', zh: '专用互联网' },
+    lead: {
+      es: 'Ancho de banda exclusivo, simétrico y sin contención. IP fija, SLA y soporte 24/7. Para operaciones donde la red NO puede caer.',
+      en: 'Exclusive symmetric bandwidth with no contention. Static IP, SLA and 24/7 support. For operations that cannot afford downtime.',
+      pt: 'Banda exclusiva, simétrica e sem contenção. IP fixo, SLA e suporte 24/7.',
+      zh: '独享对称带宽，无超售。固定 IP、SLA 与 7×24 小时支持。',
+    },
+    features: {
+      es: ['Bandwidth simétrico garantizado', 'IP fija + DNS gestionado', 'SLA 99,5% (compensación monetaria)', 'Soporte técnico 24/7 con NOC propio'],
+      en: ['Guaranteed symmetric bandwidth', 'Static IP + managed DNS', '99.5% SLA (monetary compensation)', '24/7 support with in-house NOC'],
+      pt: ['Banda simétrica garantida', 'IP fixo + DNS gerenciado', 'SLA 99,5% com compensação', 'Suporte 24/7 com NOC próprio'],
+      zh: ['保证对称带宽', '固定 IP 与托管 DNS', '99.5% SLA 与金额赔偿', '自营 NOC 提供 7×24 小时支持'],
+    },
+  },
+  {
+    id: 'obras-telco',
+    img: '/img/fibra-optica-exterior.webp',
+    icon: '/icon/icon-fibra-optica.webp',
+    title: { es: 'Obras de Telecomunicaciones', en: 'Telecom Construction', pt: 'Obras de Telecomunicações', zh: '电信工程' },
+    lead: {
+      es: 'Tendido de fibra óptica aérea y subterránea, FTTH, splicing, radioenlaces PTP/PMP. Equipo de campo con vehículos propios y certificaciones.',
+      en: 'Aerial and underground fiber optic deployment, FTTH, splicing, PTP/PMP radio links. Field crew with own vehicles and certifications.',
+      pt: 'Lançamento de fibra óptica aérea e subterrânea, FTTH, splicing, radioenlaces.',
+      zh: '架空与地下光纤敷设、FTTH、熔接、PTP/PMP 微波链路。',
+    },
+    features: {
+      es: ['Tendido aéreo y subterráneo', 'Splicing OTDR + certificación de enlace', 'FTTH para barrios cerrados y municipios', 'Radioenlaces y backup wireless'],
+      en: ['Aerial and underground deployment', 'OTDR splicing + link certification', 'FTTH for gated communities and cities', 'Radio links and wireless backup'],
+      pt: ['Lançamento aéreo e subterrâneo', 'Splicing OTDR + certificação', 'FTTH para condomínios e municípios', 'Radioenlaces e backup wireless'],
+      zh: ['架空与地下敷设', 'OTDR 熔接与链路认证', '面向社区与城市的 FTTH', '微波链路与无线备份'],
+    },
+  },
+  {
+    id: 'consultoria-ia',
+    img: '/img/inteligencia-artificial.webp',
+    icon: '/icon/icon-ai.webp',
+    title: { es: 'Consultoría IA & Agentes', en: 'AI Consulting & Agents', pt: 'Consultoria IA & Agentes', zh: 'AI 咨询与智能体' },
+    lead: {
+      es: 'Diagnóstico, diseño e implementación de soluciones de IA: agentes autónomos, automatización de procesos y modelos predictivos para tu negocio.',
+      en: 'Discovery, design and implementation of AI solutions: autonomous agents, process automation and predictive models.',
+      pt: 'Diagnóstico, design e implementação de soluções de IA: agentes autônomos, automação e modelos preditivos.',
+      zh: 'AI 解决方案的诊断、设计与实施：自主智能体、流程自动化与预测模型。',
+    },
+    features: {
+      es: ['Agentes IA en WhatsApp / web / interno', 'Automatización de procesos y RPA + IA', 'Visión artificial para CCTV / control', 'Modelos predictivos sobre tu data'],
+      en: ['AI agents in WhatsApp / web / internal', 'Process automation and RPA + AI', 'Computer vision for CCTV / control', 'Predictive models on your data'],
+      pt: ['Agentes IA em WhatsApp / web / interno', 'Automação de processos e RPA + IA', 'Visão computacional para CCTV', 'Modelos preditivos sobre seus dados'],
+      zh: ['WhatsApp / 网页 / 内部 AI 智能体', '流程自动化与 RPA + AI', '面向 CCTV 的计算机视觉', '基于业务数据的预测模型'],
+    },
+    href: '/ia',
+  },
+  {
+    id: 'iot-empresarial',
+    img: '/img/iot-industrial.webp',
+    icon: '/icon/icon-iot.webp',
+    title: { es: 'IoT Empresarial', en: 'Enterprise IoT', pt: 'IoT Empresarial', zh: '企业级物联网' },
+    lead: {
+      es: 'Sensores, telemetría y monitoreo remoto integrados a tus plataformas. Control de activos, energía, ambiente y seguridad operacional.',
+      en: 'Sensors, telemetry and remote monitoring integrated with your platforms. Asset, energy, environment and OT security control.',
+      pt: 'Sensores, telemetria e monitoramento remoto integrados às suas plataformas.',
+      zh: '面向企业平台的传感器、遥测与远程监控集成。',
+    },
+    features: {
+      es: ['LoRaWAN / 4G / NB-IoT', 'Telemetría de plantas, depósitos y flotas', 'Integración con SCADA / ERP', 'Dashboards en vivo y alertas'],
+      en: ['LoRaWAN / 4G / NB-IoT', 'Telemetry for plants, warehouses, fleets', 'SCADA / ERP integration', 'Live dashboards and alerts'],
+      pt: ['LoRaWAN / 4G / NB-IoT', 'Telemetria de plantas e frotas', 'Integração SCADA / ERP', 'Dashboards e alertas em tempo real'],
+      zh: ['LoRaWAN / 4G / NB-IoT', '工厂、仓库与车队遥测', '与 SCADA / ERP 集成', '实时仪表板与告警'],
+    },
+  },
+  {
+    id: 'seguridad-electronica',
+    img: '/img/seguridad-electronica.webp',
+    icon: '/icon/icon-cctv.webp',
+    title: { es: 'Cámaras de Vigilancia', en: 'Security Cameras', pt: 'Câmeras de Vigilância', zh: '视频监控' },
+    lead: {
+      es: 'Sistemas CCTV IP con visión artificial, control de accesos, alarmas y monitoreo central. Hikvision, Dahua, ZKTeco, Axis.',
+      en: 'IP CCTV systems with computer vision, access control, alarms and central monitoring. Hikvision, Dahua, ZKTeco, Axis.',
+      pt: 'Sistemas CCTV IP com visão computacional, controle de acesso, alarmes e monitoramento central. Hikvision, Dahua, ZKTeco, Axis.',
+      zh: 'IP 视频监控系统：计算机视觉、门禁、警报与集中监控。海康威视、大华、ZKTeco、Axis。',
+    },
+    features: {
+      es: ['CCTV IP 4K + visión nocturna H.265+', 'Visión artificial: detección de personas/vehículos/intrusión', 'Control de acceso por huella, tarjeta o biometría', 'Monitoreo 24/7 + alertas inmediatas'],
+      en: ['4K IP CCTV + night vision H.265+', 'Computer vision: person / vehicle / intrusion detection', 'Access control by fingerprint, card or biometrics', '24/7 monitoring + instant alerts'],
+      pt: ['CCTV IP 4K + visão noturna H.265+', 'Visão computacional: detecção de pessoas/veículos/intrusão', 'Controle de acesso por digital, cartão ou biometria', 'Monitoramento 24/7 + alertas imediatos'],
+      zh: ['4K IP 监控 + 夜视 H.265+', '计算机视觉：人员/车辆/入侵检测', '指纹、卡片或生物识别门禁', '7×24 监控与即时告警'],
+    },
+  },
+  {
+    id: 'energia-solar',
+    img: '/img/energia-solar-industrial.webp',
+    icon: '/icon/icon-energia-solar.webp',
+    title: { es: 'Energía Solar Industrial', en: 'Industrial Solar Energy', pt: 'Energia Solar Industrial', zh: '工业太阳能' },
+    lead: {
+      es: 'Plantas fotovoltaicas on-grid e híbridas para industria, agro y telco. Reducción de OPEX, autonomía y respaldo para sitios remotos.',
+      en: 'On-grid and hybrid PV plants for industry, agriculture and telco. OPEX reduction, autonomy and backup for remote sites.',
+      pt: 'Usinas fotovoltaicas on-grid e híbridas para indústria, agro e telco. Redução de OPEX, autonomia e backup para sites remotos.',
+      zh: '面向工业、农业与电信的并网与混合光伏电站。降低 OPEX，为偏远站点提供自主供电与备份。',
+    },
+    features: {
+      es: ['Plantas on-grid, off-grid e híbridas con baterías', 'Alimentación solar para sitios telco y radioenlaces', 'Monitoreo remoto de generación e inversores', 'Ingeniería, BoQ y trámites llave en mano'],
+      en: ['On-grid, off-grid and hybrid plants with batteries', 'Solar power for telco sites and radio links', 'Remote monitoring of generation and inverters', 'Turnkey engineering, BoQ and permits'],
+      pt: ['Usinas on-grid, off-grid e híbridas com baterias', 'Alimentação solar para sites telco e radioenlaces', 'Monitoramento remoto de geração e inversores', 'Engenharia, BoQ e licenças turn-key'],
+      zh: ['并网、离网与含电池的混合电站', '为电信站点与微波链路供电', '发电与逆变器远程监控', '交钥匙工程、BoQ 与审批'],
+    },
+  },
+] as const;
+
+// PY: NO ofrece Internet Dedicado (sin licencia ISP). Sustituye con "Redes Corporativas".
+const FEATURED_PY_REPLACEMENT = {
+  id: 'redes-corporativas',
+  img: '/img/redes-wifi.webp',
+  icon: '/icon/icon-redes-wifi.webp',
+  title: { es: 'Redes Corporativas', en: 'Corporate Networks', pt: 'Redes Corporativas', zh: '企业网络' },
+  lead: {
+    es: 'Diseño y despliegue de redes LAN/WAN/Wi-Fi de alta densidad para oficinas, depósitos, hoteles y campus.',
+    en: 'Design and deployment of high-density LAN/WAN/Wi-Fi networks for offices, warehouses, hotels and campuses.',
+    pt: 'Projeto e implantação de redes LAN/WAN/Wi-Fi de alta densidade.',
+    zh: '面向办公室、仓库、酒店与园区的高密度 LAN/WAN/Wi-Fi 网络。',
+  },
+  features: {
+    es: ['Switching y routing multivendor', 'Wi-Fi 6/6E con cobertura RF planificada', 'Segmentación VLAN + firewall perimetral', 'Monitoreo proactivo'],
+    en: ['Multi-vendor switching and routing', 'Wi-Fi 6/6E with planned RF coverage', 'VLAN segmentation + perimeter firewall', 'Proactive monitoring'],
+    pt: ['Switching e routing multivendor', 'Wi-Fi 6/6E com cobertura planejada', 'Segmentação VLAN + firewall', 'Monitoramento proativo'],
+    zh: ['多厂商交换与路由', 'Wi-Fi 6/6E 与 RF 规划', 'VLAN 分段与边界防火墙', '主动监控'],
+  },
+} as const;
+
+// Servicio compartido AR + PY: Argentina tiene MÁS countries que PY (boom de
+// barrios cerrados desde 90s) y PY hoy tiene auge en edificios y condominios.
+// Smart-home pre-cableado en obra es relevante para desarrolladores en ambos países.
+const FEATURED_REALESTATE = {
+  id: 'desarrollos-inmobiliarios',
+  img: '/img/py/desarrollos-inmobiliarios.webp',
+  icon: '/icon/icon-domotica.webp',
+  title: { es: 'Soluciones para Desarrollos Inmobiliarios', en: 'Solutions for Real Estate Developments', pt: 'Soluções para Empreendimentos Imobiliários', zh: '房地产开发解决方案' },
+  lead: {
+    es: 'Smart-home pre-cableado en obra para countries, barrios cerrados, edificios y condominios. Una sola integración: control de acceso por torre, CCTV centralizado, automatización de áreas comunes y unidades. Aprovechá el momento del proyecto para entregar producto que el mercado paga más caro.',
+    en: 'Pre-wired smart home for gated communities, towers and condos. One integration covers tower-level access control, centralized CCTV, intercom, automation of common areas and units.',
+    pt: 'Smart home pré-cabeada para condomínios, edifícios e empreendimentos. Uma integração: controle de acesso por torre, CCTV centralizado, automação de áreas comuns.',
+    zh: '为封闭社区、公寓楼与综合体提供预布线的智能家居方案：分塔门禁、集中 CCTV、对讲与公共区域自动化。',
+  },
+  features: {
+    es: ['Cableado smart-ready en etapa de obra', 'Control de acceso por torre / planta / unidad', 'CCTV centralizado con monitoreo desde portería', 'Automatización de áreas comunes (piscina, gym, ascensores)', 'Eficiencia energética + reportes para el consorcio'],
+    en: ['Smart-ready wiring during construction', 'Per-tower / floor / unit access control', 'Centralized CCTV from concierge', 'Common area automation', 'Project energy efficiency + reports'],
+    pt: ['Cabeamento smart-ready na obra', 'Controle de acesso por torre / andar / unidade', 'CCTV centralizado na portaria', 'Automação de áreas comuns', 'Eficiência energética + relatórios'],
+    zh: ['施工阶段完成 smart-ready 布线', '按塔/楼层/户控制门禁', '门卫集中 CCTV 监控', '公共区域自动化', '项目能效与报告'],
+  },
+} as const;
+
+const featured: any[] = country === 'py'
+  ? [FEATURED_PY_REPLACEMENT, FEATURED_REALESTATE, ...FEATURED_AR.filter((f) => f.id !== 'internet-dedicado')]
+  : [...(FEATURED_AR as any), FEATURED_REALESTATE];
+
+// === Servicios complementarios (grid compacto)
+// CCTV y Solar están ahora en FEATURED, no se repiten aquí.
+const COMP = [
+  { id: 'radio',     img: '/img/radioenlace-4g-5g.webp',          titleKey: 'biz.s2.title' },
+  { id: 'wifi',      img: '/img/redes-wifi.webp',                 titleKey: 'biz.s4.title' },
+  { id: 'domotica',  img: '/img/domotica-2.webp',                 titleKey: 'biz.s6.title' },
+  { id: 'cyber',     img: '/img/seguridad-ot-ciberseguridad.webp', titleKey: 'biz.s9.title' },
+  { id: 'consult',   img: '/img/consultoria-empresarial.webp',    titleKey: 'biz.s11.title' },
+] as const;
+
+// === Cómo trabajamos (con imágenes IA del cliente en 3 etapas clave)
+const STEPS = [
+  {
+    n: '01',
+    img: '/img/ai/como-diagnostico.webp',
+    t: { es: 'Diagnóstico', en: 'Discovery', pt: 'Diagnóstico', zh: '诊断' },
+    d: { es: 'Visita técnica, relevamiento de infraestructura y análisis de necesidades reales — sin venta.', en: 'On-site visit, infrastructure assessment and real-needs analysis — no sales pitch.', pt: 'Visita técnica e análise de necessidades reais.', zh: '上门勘察、基础设施评估与真实需求分析。' },
+  },
+  {
+    n: '02',
+    img: '/img/ai/predictive-analytics.webp',
+    t: { es: 'Diseño', en: 'Design', pt: 'Design', zh: '设计' },
+    d: { es: 'Ingeniería de detalle, BoQ, diagramas y plan de despliegue. Stack multi-vendor según el caso.', en: 'Detail engineering, BoQ, diagrams and rollout plan. Multi-vendor stack tailored to each case.', pt: 'Engenharia de detalhe, BoQ e plano de deploy.', zh: '详细工程、BoQ、图纸与部署计划。多厂商方案。' },
+  },
+  {
+    n: '03',
+    img: '/img/ai/como-implementacion.webp',
+    t: { es: 'Implementación', en: 'Implementation', pt: 'Implementação', zh: '实施' },
+    d: { es: 'Despliegue por equipo propio: cables, racks, configuración, integración y certificación.', en: 'Deployment by our own team: cabling, racks, config, integration and certification.', pt: 'Deploy com equipe própria: cabeamento, rack, configuração e certificação.', zh: '自有团队部署：布线、机柜、配置、集成与认证。' },
+  },
+  {
+    n: '04',
+    img: '/img/ai/como-soporte-noc.webp',
+    t: { es: 'Soporte continuo (NOC 24/7)', en: 'Ongoing support (24/7 NOC)', pt: 'Suporte contínuo (NOC 24/7)', zh: '持续支持 (7×24 NOC)' },
+    d: { es: 'NOC propio 24/7 con dashboards en vivo. Monitoreo proactivo, mantenimiento preventivo y mejora continua.', en: '24/7 in-house NOC with live dashboards. Proactive monitoring, preventive maintenance and continuous improvement.', pt: 'NOC próprio 24/7. Monitoramento proativo e melhoria contínua.', zh: '自营 7×24 NOC、主动监控、预防性维护与持续改进。' },
+  },
+];
+
+// === Casos de uso (placeholders narrativos hasta que el cliente provea casos reales)
+// AR: incluye Internet Dedicado en mining. PY no.
+const CASES_AR = [
+  {
+    sector: { es: 'Minería', en: 'Mining', pt: 'Mineração', zh: '矿业' },
+    title: { es: 'Operación 24/7 a 4.000 msnm con redundancia activa', en: '24/7 ops at 4,000 m elevation with active redundancy', pt: 'Operação 24/7 a 4.000 m com redundância ativa', zh: '海拔 4,000 米的 24/7 全天候作业与主动冗余' },
+    desc: { es: 'Internet Dedicado + radioenlace de respaldo, telemetría LoRaWAN sobre activos críticos y CCTV con visión artificial. Cero downtime registrado en último año fiscal.', en: 'Dedicated Internet + backup radio link, LoRaWAN telemetry on critical assets and CCTV with computer vision. Zero downtime in the last fiscal year.', pt: 'Internet Dedicada + radioenlace de backup, telemetria LoRaWAN e CCTV com IA.', zh: '专用互联网 + 备份微波、关键资产 LoRaWAN 遥测与计算机视觉 CCTV。' },
+    metric: '0% downtime',
+  },
+  {
+    sector: { es: 'Gobierno', en: 'Government', pt: 'Governo', zh: '政府' },
+    title: { es: 'Red troncal de fibra para 28 escuelas rurales', en: 'Fiber backbone for 28 rural schools', pt: 'Backbone de fibra para 28 escolas rurais', zh: '面向 28 所乡村学校的光纤骨干网' },
+    desc: { es: 'Tendido aéreo + subterráneo, splicing OTDR certificado, IP simétrica para cada sede. Internet rural con calidad equivalente a la urbana.', en: 'Aerial + underground deployment, certified OTDR splicing, symmetric IP per site. Rural connectivity matching urban quality.', pt: 'Lançamento aéreo + subterrâneo, splicing OTDR, IP simétrica por sede.', zh: '架空 + 地下敷设、OTDR 熔接、各站点对称 IP。' },
+    metric: '28 sedes',
+  },
+  {
+    sector: { es: 'Industria', en: 'Industry', pt: 'Indústria', zh: '工业' },
+    title: { es: 'Agente IA reduce 47% los tickets de soporte', en: 'AI agent cuts support tickets by 47%', pt: 'Agente IA reduz 47% dos tickets de suporte', zh: 'AI 智能体减少 47% 的支持工单' },
+    desc: { es: 'Agente IA integrado a WhatsApp Business + ERP. Atención inicial 24/7 + ruteo inteligente al equipo correcto. ROI a 5 meses.', en: 'AI agent integrated with WhatsApp Business + ERP. 24/7 initial triage + smart routing. 5-month ROI.', pt: 'Agente IA integrado ao WhatsApp Business + ERP. Triagem 24/7 e roteamento inteligente.', zh: '集成到 WhatsApp Business 与 ERP 的 AI 智能体。24/7 初筛与智能转派。' },
+    metric: '-47% tickets',
+  },
+];
+
+// PY: casos sin Internet Dedicado. Foco agroindustria + telco B2B + IA.
+const CASES_PY = [
+  {
+    sector: { es: 'Agroindustria', en: 'Agribusiness', pt: 'Agroindústria', zh: '农业产业' },
+    title: { es: 'Telemetría de silos y cámaras frigoríficas en planta procesadora', en: 'Silo + cold-storage telemetry at a processing plant', pt: 'Telemetria de silos e câmaras frias em planta processadora', zh: '加工厂筒仓与冷库遥测' },
+    desc: { es: 'Sensores LoRaWAN sobre silos y cámaras frigoríficas, integración con ERP existente y dashboards en vivo para gerencia. Reducción documentada de mermas y mejora de trazabilidad.', en: 'LoRaWAN sensors over silos and cold rooms, integration with existing ERP and live dashboards. Documented reduction in losses and traceability gains.', pt: 'Sensores LoRaWAN em silos e câmaras frias, integração com ERP e dashboards em tempo real.', zh: '筒仓与冷库的 LoRaWAN 传感器，集成现有 ERP 与实时仪表板。' },
+    metric: '-32% mermas',
+  },
+  {
+    sector: { es: 'Telco B2B', en: 'B2B Telco', pt: 'Telco B2B', zh: '电信 B2B' },
+    title: { es: 'Tendido FTTH para operador local · 18 km en Gran Asunción', en: 'FTTH deployment for a local operator · 18 km across Greater Asunción', pt: 'Implantação FTTH para operadora local · 18 km na Grande Assunção', zh: '为本地运营商敷设 FTTH · 大亚松森 18 公里' },
+    desc: { es: 'Obra civil, tendido aéreo y subterráneo, splicing OTDR certificado y entrega llave en mano para operador licenciado. Comway PY como contratista de infraestructura.', en: 'Civil works, aerial and underground deployment, certified OTDR splicing and turnkey handover to a licensed operator. Comway PY as infrastructure contractor.', pt: 'Obra civil, lançamento aéreo e subterrâneo, splicing OTDR e entrega turn-key para operadora licenciada.', zh: '土建、架空与地下敷设、OTDR 熔接与对持牌运营商的交钥匙交付。' },
+    metric: '18 km',
+  },
+  {
+    sector: { es: 'Industria', en: 'Industry', pt: 'Indústria', zh: '工业' },
+    title: { es: 'Agente IA reduce 47% los tickets de soporte', en: 'AI agent cuts support tickets by 47%', pt: 'Agente IA reduz 47% dos tickets de suporte', zh: 'AI 智能体减少 47% 的支持工单' },
+    desc: { es: 'Agente IA integrado a WhatsApp Business + ERP. Atención inicial 24/7 + ruteo inteligente al equipo correcto. ROI a 5 meses.', en: 'AI agent integrated with WhatsApp Business + ERP. 24/7 initial triage + smart routing. 5-month ROI.', pt: 'Agente IA integrado ao WhatsApp Business + ERP. Triagem 24/7 e roteamento inteligente.', zh: '集成到 WhatsApp Business 与 ERP 的 AI 智能体。24/7 初筛与智能转派。' },
+    metric: '-47% tickets',
+  },
+];
+
+const CASES = country === 'py' ? CASES_PY : CASES_AR;
+
+function pick<K extends string>(o: Record<K, string>): string {
+  return (o as Record<string, string>)[lang] ?? (o as Record<string, string>).es;
+}
+
+// === Dimensiones explícitas de imágenes críticas para reducir CLS
+const IMG_SIZE: Record<string, { w: number; h: number }> = {
+  '/img/ai/hero-empresas.webp': { w: 1920, h: 815 },
+  '/img/internet-dedicado.webp': { w: 2816, h: 1536 },
+  '/img/fibra-optica-exterior.webp': { w: 1184, h: 864 },
+  '/img/inteligencia-artificial.webp': { w: 1024, h: 1024 },
+  '/img/iot-industrial.webp': { w: 2048, h: 2048 },
+  '/img/seguridad-electronica.webp': { w: 1024, h: 1024 },
+  '/img/energia-solar-industrial.webp': { w: 2048, h: 2048 },
+  '/img/redes-wifi.webp': { w: 2816, h: 1536 },
+  '/img/radioenlace-4g-5g.webp': { w: 2048, h: 2048 },
+  '/img/domotica-2.webp': { w: 1024, h: 1024 },
+  '/img/seguridad-ot-ciberseguridad.webp': { w: 2816, h: 1536 },
+  '/img/consultoria-empresarial.webp': { w: 1024, h: 1024 },
+  '/img/ai/como-diagnostico.webp': { w: 1920, h: 1072 },
+  '/img/ai/predictive-analytics.webp': { w: 1920, h: 1072 },
+  '/img/ai/como-implementacion.webp': { w: 1920, h: 1072 },
+  '/img/ai/como-soporte-noc.webp': { w: 1920, h: 815 },
+  '/img/py/desarrollos-inmobiliarios.webp': { w: 1280, h: 720 },
+};
+function imgSize(src: string) {
+  const s = IMG_SIZE[src];
+  return s ? { width: s.w, height: s.h } : {};
+}
+---
+
+{/* ===== HERO ===== */}
+<section class="cw-biz-hero relative overflow-hidden">
+  <div class="absolute inset-0 -z-40">
+    <img src="/img/ai/hero-empresas.webp"
+         srcset="/img/ai/hero-empresas-960.webp 960w, /img/ai/hero-empresas-1920.webp 1920w"
+         sizes="100vw"
+         width="1920" height="815"
+         alt={lang === 'en' ? 'Comway technicians installing networks in a rural area'
+            : lang === 'pt' ? 'Técnicos da Comway instalando redes em zona rural'
+            : lang === 'zh' ? 'Comway 技术人员在乡村地区安装网络'
+            : 'Técnicos de Comway instalando redes en zona rural'}
+         loading="eager" fetchpriority="high" decoding="async"
+         class="h-full w-full object-cover" />
+    <div class="absolute inset-0" style="background: linear-gradient(135deg, rgba(0,16,37,0.85) 0%, rgba(0,31,63,0.78) 50%, rgba(0,8,26,0.72) 100%);"></div>
+  </div>
+  <div class="absolute inset-0 -z-30" aria-hidden="true"
+       style="background:
+         radial-gradient(ellipse at 15% 20%, rgba(30,144,255,0.22), transparent 55%),
+         radial-gradient(ellipse at 85% 50%, rgba(0,255,255,0.16), transparent 55%);"></div>
+  <div class="absolute inset-0 -z-20 cw-grid-bg opacity-25" aria-hidden="true"></div>
+  <div class="absolute inset-0 -z-20" aria-hidden="true">
+    <div class="cw-biz-blob" style="--x:18%;--y:18%;--c:rgba(30,144,255,0.45);--d:18s;"></div>
+    <div class="cw-biz-blob" style="--x:78%;--y:55%;--c:rgba(0,255,255,0.30);--d:22s;"></div>
+  </div>
+
+  <div class="relative mx-auto max-w-7xl px-4 py-24 sm:px-6 sm:py-28 lg:px-8 lg:py-32">
+    <span class="cw-chip cw-reveal">
+      <span class="inline-block h-1.5 w-1.5 rounded-full" style="background:#00FFFF;box-shadow:0 0 8px #00FFFF;"></span>
+      {h.chip}
+    </span>
+    <h1 class="cw-biz-h1 cw-reveal mt-6 max-w-4xl" style="--reveal-delay: 80ms;">{h.h1}</h1>
+    <p class="cw-reveal mt-6 max-w-3xl text-lg leading-relaxed sm:text-xl cw-muted" style="--reveal-delay:160ms;text-wrap:pretty;">{h.sub}</p>
+    <div class="cw-reveal mt-10 flex flex-wrap gap-4" style="--reveal-delay:240ms;">
+      <a href={contactPath} class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-primary">
+        {h.cta1}
+        <svg class="ml-2 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </a>
+      <a href={`https://wa.me/${company.salesWhatsapp}?text=Hola%20Comway%2C%20quiero%20hablar%20con%20un%20especialista`} target="_blank" rel="noopener" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-secondary">
+        {h.cta2}
+      </a>
+    </div>
+    {/* Cross-link a la página específica para empresas del sector Telco (operadoras / ISP / integradores) */}
+    <p class="cw-reveal mt-8 inline-flex flex-wrap items-center gap-3 text-sm" style="--reveal-delay:300ms; color: var(--color-text-dim);">
+      <span>{txl.txt}</span>
+      <a
+        href={telcoPath}
+        class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-medium"
+        style="background: rgba(0,255,255,0.08); border: 1px solid rgba(0,255,255,0.30); color: var(--color-accent-cyan);"
+      >
+        {txl.cta}
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7" />
+        </svg>
+      </a>
+    </p>
+  </div>
+</section>
+
+{/* ===== STATS — bento ===== */}
+<section class="relative py-20 sm:py-24" style="background: linear-gradient(180deg, #00081A 0%, #001025 100%);">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <h2 class="cw-section-h2 cw-reveal max-w-3xl">{lang === 'en' ? 'Why companies like yours choose Comway' : lang === 'pt' ? 'Por que empresas como a sua escolhem Comway' : lang === 'zh' ? '为什么像您一样的公司选择 Comway' : 'Por qué empresas como la tuya eligen Comway'}</h2>
+    <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {STATS.map((s) => (
+        <div class="cw-stat-bento cw-reveal">
+          <div class="cw-stat-num cw-num">
+            <span data-counter data-target={s.value}>0</span><span>{s.suffix}</span>
+          </div>
+          <p class="mt-3 text-sm leading-relaxed cw-muted">{statLabel(s)}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+{/* ===== FEATURED — servicios destacados (sin número fijo, escala con el array) ===== */}
+<section class="relative py-20 sm:py-24">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl cw-reveal">
+      <span class="cw-chip">
+        {lang === 'en' ? 'Flagship services' : lang === 'pt' ? 'Serviços principais' : lang === 'zh' ? '核心服务' : 'Servicios destacados'}
+      </span>
+      <h2 class="cw-section-h2 mt-4">
+        {lang === 'en' ? 'Services that move the needle' : lang === 'pt' ? 'Serviços que mudam o jogo' : lang === 'zh' ? '改变格局的服务' : 'Servicios que mueven la aguja'}
+      </h2>
+      <p class="mt-4 text-lg cw-muted" style="text-wrap: pretty;">
+        {lang === 'en' ? 'Each one solves a specific business challenge. Choose the one that matters most to you today, and we begin there.' : lang === 'pt' ? 'Cada um resolve um desafio específico do negócio. Escolha o que é mais importante para você hoje e começamos por aí.' : lang === 'zh' ? '每项服务都对应一个具体的业务挑战。选择您当前最重视的那一项，我们就从那里开始。' : 'Cada uno resuelve un desafío específico del negocio. Elegí el que más te interesa hoy y empezamos por ahí.'}
+      </p>
+    </div>
+
+    <div class="mt-14 space-y-12">
+      {featured.map((f, i) => (
+        <article class={`cw-feat-row cw-reveal grid gap-8 lg:grid-cols-2 lg:items-center ${i % 2 === 1 ? 'lg:[direction:rtl]' : ''}`}>
+          <div class={`cw-feat-img ${i % 2 === 1 ? 'lg:[direction:ltr]' : ''}`}>
+            <div class="relative overflow-hidden rounded-2xl border" style="border-color: rgba(0,255,255,0.20); aspect-ratio: 16/10;">
+              <img src={f.img} alt={pick(f.title)} loading="lazy" decoding="async"
+                   {...imgSize(f.img)} class="h-full w-full object-cover transition-transform duration-700 hover:scale-105" />
+              <div class="absolute inset-0" aria-hidden="true" style="background: linear-gradient(135deg, transparent 50%, rgba(0,8,26,0.55) 100%);"></div>
+              <div class="absolute left-4 top-4 inline-flex h-12 w-12 items-center justify-center rounded-xl" style="background: rgba(0,8,26,0.7); border: 1px solid rgba(0,255,255,0.35); backdrop-filter: blur(6px);">
+                <img src={f.icon} alt={pick(f.title)} loading="lazy" decoding="async" width="32" height="32" class="h-7 w-7" />
+              </div>
+            </div>
+          </div>
+
+          <div class={`cw-feat-body ${i % 2 === 1 ? 'lg:[direction:ltr]' : ''}`}>
+            <h3 class="text-2xl font-bold sm:text-3xl">{pick(f.title)}</h3>
+            <p class="mt-4 text-base leading-relaxed cw-muted sm:text-lg" style="text-wrap: pretty;">{pick(f.lead)}</p>
+            <ul class="mt-6 space-y-2.5">
+              {(f.features[lang] ?? f.features.es).map((line: string) => (
+                <li class="flex items-start gap-3 text-sm sm:text-base cw-muted">
+                  <svg class="mt-1 h-4 w-4 flex-none cw-icon-glow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
+            <div class="mt-7 flex flex-wrap gap-3">
+              <a href={contactPath} class="inline-flex items-center justify-center rounded-md px-5 py-2.5 text-sm cw-cta-primary">
+                {lang === 'en' ? 'Get a quote' : lang === 'pt' ? 'Cotizar' : lang === 'zh' ? '获取报价' : 'Cotizar este servicio'}
+              </a>
+              {featHref(f.href) && (
+                <a href={featHref(f.href)} class="inline-flex items-center justify-center rounded-md px-5 py-2.5 text-sm cw-cta-secondary">
+                  {lang === 'en' ? 'Learn more' : lang === 'pt' ? 'Saber mais' : lang === 'zh' ? '了解更多' : 'Ver más'}
+                </a>
+              )}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+{/* ===== Servicios complementarios (grid compacto) ===== */}
+<section class="relative py-20 sm:py-24" style="background: linear-gradient(180deg, #001F3F 0%, #00081A 100%);">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl cw-reveal">
+      <h2 class="cw-section-h2">
+        {lang === 'en' ? 'Plus the full stack you need' : lang === 'pt' ? 'Mais todo o stack que você precisa' : lang === 'zh' ? '以及您需要的完整技术栈' : 'Más el stack completo que tu empresa necesita'}
+      </h2>
+    </div>
+    <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {COMP.map((c) => (
+        <article class="cw-card cw-reveal overflow-hidden p-0">
+          <div class="aspect-[16/10] overflow-hidden border-b" style="border-color: rgba(0,255,255,0.15);">
+            <img src={c.img} alt={t(c.titleKey as any)} loading="lazy" decoding="async"
+                 {...imgSize(c.img)} class="h-full w-full object-cover transition-transform duration-500 hover:scale-105" />
+          </div>
+          <div class="p-5">
+            <h3 class="text-base font-semibold">{t(c.titleKey as any)}</h3>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+{/* ===== Cómo trabajamos — timeline ===== */}
+<section class="relative py-20 sm:py-24">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl cw-reveal">
+      <span class="cw-chip">
+        {lang === 'en' ? 'How we work' : lang === 'pt' ? 'Como trabalhamos' : lang === 'zh' ? '我们的工作方式' : 'Cómo trabajamos'}
+      </span>
+      <h2 class="cw-section-h2 mt-4">
+        {lang === 'en' ? 'A clear path from problem to operation' : lang === 'pt' ? 'Um caminho claro do problema à operação' : lang === 'zh' ? '从问题到运营的清晰路径' : 'Un camino claro del problema a la operación'}
+      </h2>
+    </div>
+    <ol class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {STEPS.map((s, i) => (
+        <li class="cw-step cw-reveal overflow-hidden p-0">
+          {s.img && (
+            <div class="aspect-[16/10] overflow-hidden border-b" style="border-color: rgba(0,255,255,0.15);">
+              <img src={s.img} alt={pick(s.t)} loading="lazy" decoding="async"
+                   {...imgSize(s.img)}
+                   srcset={`${s.img.replace('.webp','-960.webp')} 960w, ${s.img.replace('.webp','-1920.webp')} 1920w`}
+                   sizes="(max-width: 1024px) 50vw, 25vw"
+                   class="h-full w-full object-cover transition-transform duration-500 hover:scale-105" />
+            </div>
+          )}
+          <div class="p-6">
+            <div class="cw-step-num">{s.n}</div>
+            <h3 class="mt-4 text-lg font-semibold">{pick(s.t)}</h3>
+            <p class="mt-2 text-sm leading-relaxed cw-muted">{pick(s.d)}</p>
+          </div>
+          {i < STEPS.length - 1 && <div class="cw-step-arrow" aria-hidden="true"></div>}
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+{/* ===== Casos de uso ===== */}
+<section class="relative py-20 sm:py-24" style="background: linear-gradient(180deg, #00081A 0%, #001F3F 100%);">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl cw-reveal">
+      <span class="cw-chip">
+        {lang === 'en' ? 'Use cases' : lang === 'pt' ? 'Casos de uso' : lang === 'zh' ? '应用案例' : 'Casos de uso'}
+      </span>
+      <h2 class="cw-section-h2 mt-4">
+        {lang === 'en' ? 'Real impact, measurable outcomes' : lang === 'pt' ? 'Impacto real, resultados mensuráveis' : lang === 'zh' ? '真实影响，可衡量结果' : 'Impacto real, resultados medibles'}
+      </h2>
+      <p class="mt-3 text-sm cw-muted" style="color: var(--color-text-dim);">
+        {lang === 'en' ? 'Anonymized case briefs while we publish full case studies.' : lang === 'pt' ? 'Resumos anonimizados enquanto publicamos os casos completos.' : lang === 'zh' ? '在发布完整案例前的匿名摘要。' : 'Casos resumidos anonimizados mientras publicamos los estudios completos.'}
+      </p>
+    </div>
+
+    <div class="mt-12 grid gap-6 lg:grid-cols-3">
+      {CASES.map((c) => (
+        <article class="cw-card cw-reveal p-6">
+          <span class="cw-chip" style="font-size:0.65rem;">{pick(c.sector)}</span>
+          <h3 class="mt-4 text-lg font-semibold leading-snug">{pick(c.title)}</h3>
+          <p class="mt-3 text-sm leading-relaxed cw-muted">{pick(c.desc)}</p>
+          <div class="mt-5 inline-flex items-center gap-2 rounded-full px-3 py-1" style="background: rgba(0,255,255,0.10); border: 1px solid rgba(0,255,255,0.30); color: var(--color-accent-cyan);">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8"/></svg>
+            <span class="text-sm font-semibold cw-num">{c.metric}</span>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+{/* ===== CTA final ===== */}
+<section class="relative py-20 sm:py-24">
+  <div class="absolute inset-0 -z-10" aria-hidden="true"
+       style="background:
+         radial-gradient(circle at 50% 20%, rgba(0,255,255,0.18), transparent 55%),
+         linear-gradient(135deg, #001F3F 0%, #00152B 100%);"></div>
+  <div class="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+    <h2 class="cw-reveal text-3xl font-bold leading-tight sm:text-4xl">
+      {lang === 'en' ? 'Ready to make your business unstoppable?' : lang === 'pt' ? 'Pronto para tornar sua empresa imparável?' : lang === 'zh' ? '让您的业务势不可挡？' : '¿Listo para hacer tu empresa imparable?'}
+    </h2>
+    <p class="cw-reveal mt-4 text-lg cw-muted" style="--reveal-delay: 80ms;">
+      {lang === 'en' ? 'Tell us what you need. We respond in less than 24h with a real plan.' : lang === 'pt' ? 'Conte-nos o que você precisa. Respondemos em menos de 24h.' : lang === 'zh' ? '告诉我们您的需求，我们将在 24 小时内给出真实方案。' : 'Contanos qué necesitás. Te respondemos en menos de 24h con un plan real.'}
+    </p>
+    <div class="cw-reveal mt-8 flex flex-wrap justify-center gap-4" style="--reveal-delay: 160ms;">
+      <a href={contactPath} class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-primary">{h.cta1}</a>
+      <a href={`https://wa.me/${company.salesWhatsapp}`} target="_blank" rel="noopener" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-secondary">{t('hero.cta.secondary')}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cw-biz-hero { min-height: 70vh; display: flex; align-items: center; }
+  .cw-biz-h1 {
+    font-size: clamp(2.25rem, 5vw, 4rem);
+    font-weight: 800;
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    background: linear-gradient(135deg, #FFFFFF 0%, #00FFFF 60%, #1E90FF 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .cw-section-h2 {
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .cw-biz-blob {
+    position: absolute;
+    width: 440px; height: 440px;
+    left: var(--x); top: var(--y);
+    transform: translate(-50%,-50%);
+    background: radial-gradient(circle, var(--c) 0%, transparent 70%);
+    filter: blur(60px);
+    animation: cw-bizblob var(--d) ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes cw-bizblob {
+    0%,100% { transform: translate(-50%,-50%) scale(1); }
+    50%     { transform: translate(-45%,-55%) scale(1.12); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cw-biz-blob { animation: none; }
+  }
+
+  /* Stat bento */
+  .cw-stat-bento {
+    border: 1px solid rgba(0,255,255,0.18);
+    background: linear-gradient(135deg, rgba(0,42,85,0.55), rgba(0,21,43,0.55));
+    border-radius: 18px;
+    padding: 1.75rem;
+    backdrop-filter: blur(6px);
+    transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+  }
+  .cw-stat-bento:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-accent-cyan);
+    box-shadow: 0 0 32px -8px rgba(0,255,255,0.45);
+  }
+  .cw-stat-num {
+    font-size: clamp(2.5rem, 5vw, 3.75rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #FFFFFF 0%, #00FFFF 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Featured row image */
+  .cw-feat-row { direction: ltr; }
+  .cw-feat-img img { object-fit: cover; }
+
+  /* Steps timeline */
+  .cw-step {
+    position: relative;
+    padding: 1.5rem;
+    border-radius: 16px;
+    border: 1px solid rgba(0,255,255,0.18);
+    background: linear-gradient(135deg, rgba(0,42,85,0.45), rgba(0,21,43,0.45));
+    backdrop-filter: blur(6px);
+  }
+  .cw-step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px; height: 56px;
+    border-radius: 14px;
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.5rem;
+    background: linear-gradient(135deg, #1E90FF 0%, #00FFFF 100%);
+    color: #001F3F;
+    box-shadow: 0 0 24px -4px rgba(0,255,255,0.5);
+  }
+  .cw-step-arrow {
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    .cw-step-arrow {
+      display: block;
+      position: absolute;
+      right: -1.25rem;
+      top: 50%;
+      width: 1.75rem; height: 2px;
+      background: linear-gradient(90deg, rgba(0,255,255,0.6), transparent);
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const init = () => {
+      const counters = document.querySelectorAll('[data-counter]:not([data-counter-init])');
+      const animate = (el) => {
+        el.setAttribute('data-counter-init', '1');
+        const target = parseFloat(el.getAttribute('data-target') || '0');
+        const dur = 1500;
+        const start = performance.now();
+        const isFloat = String(target).indexOf('.') >= 0;
+        const step = (now) => {
+          const t = Math.min(1, (now - start) / dur);
+          const eased = 1 - Math.pow(1 - t, 3);
+          const v = target * eased;
+          el.textContent = isFloat ? v.toFixed(1) : Math.floor(v).toString();
+          if (t < 1) requestAnimationFrame(step);
+          else el.textContent = isFloat ? target.toFixed(1) : String(target);
+        };
+        requestAnimationFrame(step);
+      };
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((es) => {
+          es.forEach((e) => { if (e.isIntersecting) { animate(e.target); io.unobserve(e.target); } });
+        }, { threshold: 0.4 });
+        counters.forEach((c) => io.observe(c));
+      } else {
+        counters.forEach((c) => animate(c));
+      }
+    };
+    init();
+    document.addEventListener('astro:page-load', init);
+  })();
+</script>

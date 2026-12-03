@@ -1,0 +1,207 @@
+---
+/**
+ * Landing EN (CW-152): Home Automation (Smart Building) — Salta, Argentina.
+ * EN version of /ar/domotica-salta (turnkey smart homes).
+ */
+import CountryLayout from '../../../layouts/CountryLayout.astro';
+import { COMPANIES } from '../../../i18n/companies';
+
+const company = COMPANIES.ar;
+
+const title = 'Home Automation Argentina · Turnkey smart homes in Salta | Comway';
+const description =
+  'Home automation in Salta, Argentina: smart lighting, HVAC, motorized blinds, irrigation, integrated security and voice control. Turnkey installation with Control4, Fibaro, Shelly, Home Assistant, Loxone, Sonos and Lutron.';
+
+const keywords = [
+  'home automation Salta Argentina',
+  'smart home Salta',
+  'smart lighting Salta',
+  'Control4 Salta',
+  'Home Assistant Salta',
+  'Loxone Salta',
+  'Shelly Salta',
+  'domotics Argentina',
+];
+
+const faqs = [
+  {
+    question: 'How much does it cost to automate a house in Salta?',
+    answer:
+      'It depends on scope. A basic pack (lighting + living-room blinds + thermostat) in a Salta house starts at USD 1,500. A full 200 m² house in Tres Cerritos or Grand Bourg with lighting, HVAC, blinds, irrigation, security and multiroom audio runs between USD 8,000 and USD 25,000 depending on equipment.',
+  },
+  {
+    question: 'Can home automation be installed without tearing down walls?',
+    answer:
+      'Yes. With Shelly, Sonoff Pro, Fibaro and WiFi/Zigbee actuators we replace the module behind your existing switch. In Salta we do retrofits in finished houses without touching masonry. For new construction we recommend dedicated wiring such as Loxone or KNX.',
+  },
+  {
+    question: 'Which home automation brands do you install in Salta?',
+    answer:
+      'We work with Control4 (high end, full integration), Fibaro (premium Z-Wave), Shelly (affordable WiFi), Home Assistant (open source, maximum customization), Loxone (professional wiring), Sonos and Bluesound (multiroom audio) and Lutron (premium lighting). We choose based on your house, budget and lifestyle in Salta.',
+  },
+  {
+    question: 'Can I control everything by voice or from an app?',
+    answer:
+      'Yes. We integrate Alexa, Google Home and Apple HomeKit. Also a dedicated touch panel (flush-mounted iPad or Control4 Neeo), a mobile app and automatic scenes by schedule, geolocation or sensors. A Salta client can drive to their country house in Vaqueros, open the app and turn on the AC, lights and heating.',
+  },
+  {
+    question: 'Do you offer maintenance and support after the home automation installation in Salta?',
+    answer:
+      'Yes. Maintenance plan with remote support via VPN, firmware updates, configuration backup and optional quarterly visits. Our Salta technical team responds the same day to any issue.',
+  },
+  {
+    question: 'Do you also automate country houses, cabins or buildings in Salta?',
+    answer:
+      'Yes. We have experience in country houses in San Lorenzo and Vaqueros, cabins in the Salta interior and building associations in Grand Bourg and Tres Cerritos. We design per case: robust WiFi for large houses, mesh networks for country houses and common access control for buildings.',
+  },
+];
+---
+
+<CountryLayout
+  country="ar"
+  title={title}
+  description={description}
+  keywords={keywords}
+  faqs={faqs}
+  ogImage="/og/domotica-salta.jpg"
+>
+  <section class="relative overflow-hidden">
+    <div class="absolute inset-0 -z-10" aria-hidden="true"
+         style="background: linear-gradient(135deg, #00081A 0%, #001F3F 60%, #00152B 100%);"></div>
+    <div class="absolute inset-0 -z-10 opacity-30" aria-hidden="true"
+         style="background:
+           radial-gradient(ellipse at 20% 25%, rgba(30,144,255,0.32), transparent 60%),
+           radial-gradient(ellipse at 80% 65%, rgba(0,255,255,0.22), transparent 60%);"></div>
+
+    <div class="mx-auto max-w-5xl px-4 py-24 sm:px-6 sm:py-28 lg:px-8 lg:py-32">
+      <span class="cw-chip">
+        <span class="inline-block h-1.5 w-1.5 rounded-full" style="background:#00FFFF;box-shadow:0 0 8px #00FFFF;"></span>
+        B2B · SALTA · ARGENTINA
+      </span>
+      <nav aria-label="Breadcrumb" class="mt-4 text-sm cw-muted">
+        <a href="/ar/en/">Home</a> · <a href="/ar/en/services/home">Home services</a> · <span>Home Automation Salta</span>
+      </nav>
+      <h1 class="cw-bigh1 mt-6">Home automation and smart homes in Salta, Argentina — turnkey installation</h1>
+      <p class="mt-6 max-w-3xl text-lg leading-relaxed sm:text-xl cw-muted" style="text-wrap: pretty;">
+        Lighting, HVAC, motorized blinds, irrigation, multiroom audio and integrated security. Design,
+        installation and support of home automation in Salta with premium and open-source brands, matched
+        to your project budget.
+      </p>
+      <div class="mt-10 flex flex-wrap gap-4">
+        <a href="/ar/en/contact?ref=smart-building" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-primary">
+          Design your smart home
+          <svg class="ml-2 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+        <a href={`https://wa.me/${company.salesWhatsapp}?text=Hi%20Comway%2C%20I%20want%20to%20automate%20my%20home%20in%20Salta`} target="_blank" rel="noopener" class="inline-flex items-center justify-center rounded-md px-7 py-3.5 text-base cw-cta-secondary">
+          Direct WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-20 sm:py-24" style="background: linear-gradient(180deg, #00081A 0%, #001025 100%);">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 prose-cw">
+      <h2 class="cw-h2">Serious home automation in Salta, no loose gadgets</h2>
+      <p>
+        Well-done home automation is not "plug a smart plug into Alexa". It is designing an integrated
+        system where the lights dim with the Salta sunset, the AC starts when it detects you left work,
+        the blinds drop when the temperature in Tres Cerritos passes 32 °C and everything plays on
+        Sonos according to the room you are in. All of it with local failover — not dependent on
+        another country's cloud.
+      </p>
+      <p>
+        Comway has designed and installed <strong>home automation in Salta</strong> since 2018, combining
+        premium brands (Control4, Fibaro, Loxone, Lutron) with more flexible open-source solutions
+        (Home Assistant, Shelly, Zigbee2MQTT). Your house in Grand Bourg, Tres Cerritos, San Lorenzo or
+        Vaqueros ends up with a documented, maintainable and expandable system.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Home automation services we offer in Salta</h2>
+      <ul class="cw-list">
+        <li><strong>Smart lighting:</strong> dimmers, RGB, scenes, circadian dimming, integration with Lutron / Philips Hue / Shelly Dimmer.</li>
+        <li><strong>HVAC:</strong> smart thermostats (ecobee, tado°, Netatmo), split control via IR/Broadlink, per-room zones.</li>
+        <li><strong>Motorized blinds and shades:</strong> Somfy, Nice, Zigbee motors. Control by schedule, sun, wind.</li>
+        <li><strong>Automatic garden irrigation:</strong> Rachio, Hunter Hydrawise, soil moisture sensors. Ideal for San Lorenzo and Vaqueros country houses.</li>
+        <li><strong>Integrated security:</strong> alarm with app, door/motion sensors, camera integration, smart notifications.</li>
+        <li><strong>Multiroom audio:</strong> Sonos, Bluesound, Denon HEOS. Independent zones with optional sync.</li>
+        <li><strong>Voice and app control:</strong> Alexa, Google Home, Apple HomeKit, Home Assistant Companion.</li>
+        <li><strong>Custom scenes:</strong> "good morning", "vacation away", "movie", "guests".</li>
+      </ul>
+
+      <h2 class="cw-h2 mt-12">Use cases in Salta</h2>
+      <h3 class="cw-h3">Two-story house in Tres Cerritos</h3>
+      <p>
+        Full home automation with KNX lighting, zoned HVAC across 4 splits, motorized blinds in the
+        living room and master bedroom, Sonos in 3 zones and a Control4 panel flush-mounted in the
+        kitchen. Power consumption dropped 22% in the first year after installation.
+      </p>
+      <h3 class="cw-h3">Country house in San Lorenzo</h3>
+      <p>
+        Home Assistant system with automatic irrigation, dusk-sensor exterior lighting, pool and jacuzzi
+        control, integrated Hikvision cameras and phone notifications on after-hours person detection.
+      </p>
+      <h3 class="cw-h3">Premium apartment in Grand Bourg</h3>
+      <p>
+        Minimalist home automation with Shelly and Home Assistant, retrofit without works, wake-up
+        scenes with Philips Hue and voice control. Installed in 3 days without bothering the client.
+      </p>
+      <h3 class="cw-h3">Weekend cabin in Vaqueros</h3>
+      <p>
+        Remote control from Salta city: turn on the boiler and heating an hour before arrival,
+        outdoor night-vision cameras, water leak sensor and access notifications.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Brands we work with in Salta</h2>
+      <p>
+        <strong>Premium:</strong> Control4, Loxone, Lutron, Fibaro, Savant.<br>
+        <strong>Affordable / flexible:</strong> Shelly, Sonoff Pro, Aqara, IKEA Tradfri.<br>
+        <strong>Open source:</strong> Home Assistant, Zigbee2MQTT, Node-RED, ESPHome.<br>
+        <strong>Audio:</strong> Sonos, Bluesound, Denon HEOS.<br>
+        <strong>Blinds:</strong> Somfy, Nice.
+      </p>
+
+      <h2 class="cw-h2 mt-12">How we work</h2>
+      <p>
+        1) Meeting at your Salta home to understand real usage. 2) Proposal with scope, brands and
+        budget. 3) Installation by in-house technicians. 4) Scene configuration and family training.
+        5) Ongoing remote support and maintenance. All done by people who live in Salta — not
+        itinerant installers.
+      </p>
+
+      <h2 class="cw-h2 mt-12">Frequently asked questions</h2>
+      {faqs.map((f) => (
+        <details class="cw-faq">
+          <summary>{f.question}</summary>
+          <p>{f.answer}</p>
+        </details>
+      ))}
+
+      <div class="mt-16 rounded-2xl p-8 sm:p-10" style="background: linear-gradient(135deg, rgba(30,144,255,0.18), rgba(0,255,255,0.10)); border: 1px solid rgba(0,255,255,0.30);">
+        <h2 class="cw-h2" style="margin-top:0;">Automate your home in Salta</h2>
+        <p>
+          Free site visit and custom proposal.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-4">
+          <a href="/ar/en/contact?ref=smart-building" class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-primary">Request a proposal</a>
+          <a href={`tel:+${company.salesWhatsapp}`} class="inline-flex items-center justify-center rounded-md px-6 py-3 text-base cw-cta-secondary">Call {company.salesPhone}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .cw-bigh1 { font-size: clamp(2.25rem, 5vw, 4rem); font-weight: 800; line-height: 1.06; letter-spacing: -0.025em; text-wrap: balance; background: linear-gradient(135deg, #FFFFFF 0%, #00FFFF 60%, #1E90FF 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .cw-h2 { font-size: clamp(1.6rem, 3vw, 2.25rem); font-weight: 800; letter-spacing: -0.02em; margin-top: 2.5rem; margin-bottom: 1rem; }
+    .cw-h3 { font-size: 1.25rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.5rem; color: var(--color-accent-cyan, #00FFFF); }
+    .prose-cw p { line-height: 1.75; margin: 0.75rem 0; color: rgba(230, 240, 255, 0.85); text-wrap: pretty; }
+    .prose-cw strong { color: #FFFFFF; }
+    .prose-cw a { color: #00FFFF; text-decoration: underline; }
+    .cw-list { margin: 1rem 0; padding-left: 1.25rem; line-height: 1.85; color: rgba(230,240,255,0.85); }
+    .cw-list li { margin: 0.4rem 0; list-style: disc; }
+    .cw-faq { margin: 0.75rem 0; padding: 1rem 1.25rem; border-radius: 12px; border: 1px solid rgba(0,255,255,0.18); background: linear-gradient(135deg, rgba(0,42,85,0.45), rgba(0,21,43,0.45)); }
+    .cw-faq summary { cursor: pointer; font-weight: 600; color: #FFFFFF; list-style: none; }
+    .cw-faq summary::-webkit-details-marker { display: none; }
+    .cw-faq[open] summary { color: var(--color-accent-cyan, #00FFFF); }
+    .cw-faq p { margin-top: 0.75rem; line-height: 1.7; color: rgba(230,240,255,0.82); }
+  </style>
+</CountryLayout>

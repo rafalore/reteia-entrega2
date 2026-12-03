@@ -1,0 +1,9 @@
+---
+import CountryLayout from '../../../layouts/CountryLayout.astro';
+import AboutSection from '../../../components/AboutSectionV2.astro';
+import { useTranslations } from '../../../i18n/utils';
+const t = useTranslations('pt');
+---
+<CountryLayout country="ar" title={t('about.title') + ' — Comway SRL'} description="Conheça a Comway SRL: mais de uma década criando conexões verdadeiras a partir de Salta. Soluções em telecomunicações, IA aplicada, conectividade, automação e segurança.">
+  <AboutSection />
+</CountryLayout>
