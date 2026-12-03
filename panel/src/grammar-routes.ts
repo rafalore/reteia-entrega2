@@ -21,6 +21,7 @@ import {
   type GrammarIssue,
 } from './grammar-checker';
 import { audit } from './rbac';
+import { getDraftById } from './db';
 
 /**
  * grammarConfigPage - Render the grammar checker configuration page.
@@ -161,7 +162,7 @@ export function registerGrammarRoutes(
         c.req.query('error') === '1',
       ),
     );
-  }, 'content.grammar.check'));
+  }, 'settings.edit'));
 
   app.post('/admin/grammar-config', requireAuth(async (c: any, user: any) => {
     const body = (await c.req.parseBody()) as Record<string, string>;
@@ -169,7 +170,7 @@ export function registerGrammarRoutes(
     setGrammarSettings(settings);
     audit(c, 'update', 'grammar_settings');
     return redirectWithMessage(c, 'Configuración guardada.');
-  }, 'content.grammar.check'));
+  }, 'settings.edit'));
 
   app.post('/admin/grammar-config/test', requireAuth(async (c: any, user: any) => {
     const body = (await c.req.parseBody()) as Record<string, string>;
@@ -191,13 +192,20 @@ export function registerGrammarRoutes(
       audit(c, 'test', 'grammar_settings', undefined, `Error: ${err.message}`);
       return redirectWithMessage(c, `Error de conexión: ${err.message}`, true);
     }
-  }, 'content.grammar.check'));
+  }, 'settings.edit'));
 
   app.post('/admin/api/grammar/check', requireAuth(async (c: any, user: any) => {
-    const body = await c.req.json();
-    const text = String(body.text || '');
-    const draftId = body.draft_id ? Number(body.draft_id) : undefined;
+    let body: any;
+    try {
+      body = await c.req.json();
+    } catch {
+      return c.json({ error: 'JSON inválido' }, 400);
+    }
+    const text = String(body?.text || '');
+    const draftId = body?.draft_id ? Number(body.draft_id) : undefined;
     if (!text.trim()) return c.json({ error: 'El texto es obligatorio.' }, 400);
+    // Tenant-scoped lookup: results are only persisted against a draft of the caller's tenant.
+    if (draftId !== undefined && !getDraftById(draftId)) return c.json({ error: 'Borrador no encontrado.' }, 404);
     try {
       // Persist the result only when a draft_id is provided, so ad-hoc checks stay stateless.
       const result = await checkGrammar(text, { draftId, save: !!draftId, fallback: true });

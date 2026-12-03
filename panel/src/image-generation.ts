@@ -58,7 +58,7 @@ import { remember } from './memory';
 import { applyBranding, type BrandingOptions } from './image-branding';
 import { renderBrandTemplate } from './brand';
 import { analyzeImageForEditing, buildSystemPrompt } from './llm';
-import { assertUrlAllowed } from './security';
+import { assertUrlAllowed, pinnedFetch } from './security';
 
 /** Supported image generation providers. */
 export type ImageProvider = 'pollinations' | 'openai' | 'stability' | 'flux' | 'local';
@@ -452,7 +452,7 @@ async function generateWithOpenAI(
   }
 
   try {
-    const res = await fetch(`${endpoint}/images/generations`, {
+    const res = await pinnedFetch(`${endpoint}/images/generations`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -516,7 +516,7 @@ async function generateWithStability(
   }
 
   try {
-    const res = await fetch(`${endpoint}/generation/${model}/text-to-image`, {
+    const res = await pinnedFetch(`${endpoint}/generation/${model}/text-to-image`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -616,7 +616,7 @@ async function generateWithFlux(
   const seed = randomSeed();
 
   try {
-    const res = await fetch(cfg.endpoint, {
+    const res = await pinnedFetch(cfg.endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -684,7 +684,7 @@ async function generateWithLocal(
   const seed = randomSeed();
 
   try {
-    const res = await fetch(`${endpoint}/sdapi/v1/txt2img`, {
+    const res = await pinnedFetch(`${endpoint}/sdapi/v1/txt2img`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -779,7 +779,7 @@ async function generateWithStabilityImg2Img(
 
   try {
     const initImage = imageToBase64(referenceImagePath);
-    const res = await fetch(`${endpoint}/generation/${model}/image-to-image`, {
+    const res = await pinnedFetch(`${endpoint}/generation/${model}/image-to-image`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -845,7 +845,7 @@ async function generateWithLocalImg2Img(
 
   try {
     const initImage = imageToBase64(referenceImagePath);
-    const res = await fetch(`${endpoint}/sdapi/v1/img2img`, {
+    const res = await pinnedFetch(`${endpoint}/sdapi/v1/img2img`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -911,7 +911,7 @@ async function generateWithFluxImg2Img(
   const imageUrl = resolveImageUrl(referenceImagePath);
 
   try {
-    const res = await fetch(cfg.endpoint, {
+    const res = await pinnedFetch(cfg.endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

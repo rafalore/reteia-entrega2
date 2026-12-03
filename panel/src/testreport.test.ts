@@ -345,3 +345,17 @@ describe('testReportPage', () => {
     expect(html).not.toContain('action="/admin/test-report/run"');
   });
 });
+
+// kimi review (verified): the run lock must be released even if the 'run'
+// audit write throws, so that audit call has to live inside the try/finally.
+describe('test-report run route lock release', () => {
+  it('audits the run inside the try that releases the lock', () => {
+    const src = require('fs').readFileSync(require('path').join(import.meta.dir, 'testreport-routes.ts'), 'utf8');
+    const tryIdx = src.indexOf('try {', src.indexOf('acquireRunLock(lockPath'));
+    const runAudit = src.indexOf("audit(c, 'run', 'test_reports'");
+    const release = src.indexOf('releaseRunLock(lockPath)');
+    expect(tryIdx).toBeGreaterThan(0);
+    expect(runAudit).toBeGreaterThan(tryIdx);
+    expect(release).toBeGreaterThan(runAudit);
+  });
+});

@@ -17,9 +17,10 @@
  */
 
 import { describe, it, expect, beforeAll, afterAll } from 'bun:test';
-import { SignJWT } from 'jose';
+import { SignJWT, decodeJwt } from 'jose';
+import speakeasy from 'speakeasy';
 import { db } from './db';
-import { createUser, createSession, generateTOTPSecret } from './auth';
+import { createUser, createSession, generateTOTPSecret, verifySession, verifyAndConsumeTOTP } from './auth';
 import { config } from './config';
 
 let app: any;
@@ -120,5 +121,82 @@ describe('CSRF legacy session upgrade', () => {
       body: `_action=next&_step=0&_csrf=${csrfCookie}`,
     }));
     expect(retry.status).not.toBe(403);
+  });
+});
+
+// --- Red-team 1013 regressions: session tenant fail-open, TOTP replay, JWT alg pin ---
+const key = () => new TextEncoder().encode(config.sessionSecret);
+let user1013: Awaited<ReturnType<typeof createUser>>;
+let totpSecret = '';
+
+
+beforeAll(async () => {
+  if (!app) app = (await import('./index')).app;
+  db.prepare("DELETE FROM users WHERE username LIKE 'sec1013-%'").run();
+  user1013 = await createUser(`sec1013-${Date.now()}`, 'TestPass123!', 'editor');
+  totpSecret = generateTOTPSecret(user1013.username).base32;
+  db.prepare("UPDATE users SET tenant_id = 'default', totp_secret = ? WHERE id = ?").run(totpSecret, user1013.id);
+});
+
+afterAll(() => {
+  db.prepare("DELETE FROM users WHERE username LIKE 'sec1013-%'").run();
+});
+
+describe('session tenant scope fails closed (1013 MED)', () => {
+  it('token without tenant claim for a tenant user comes back scoped, never owner', async () => {
+    const t = await new SignJWT({ sub: String(user1013.id), username: user1013.username, role: 'editor', csrf: 'x' })
+      .setProtectedHeader({ alg: 'HS256' }).setExpirationTime('1h').sign(key());
+    const s = await verifySession(t);
+    expect(s?.tenantId).toBe('default');
+  });
+
+  it('forged tenant_id:null claim cannot override the users row', async () => {
+    const t = await new SignJWT({ sub: String(user1013.id), username: user1013.username, role: 'editor', csrf: 'x', tenant_id: null })
+      .setProtectedHeader({ alg: 'HS256' }).setExpirationTime('1h').sign(key());
+    expect((await verifySession(t))?.tenantId).toBe('default');
+  });
+
+  it('CSRF rotation keeps tenant_id/partner_id in the re-signed session', async () => {
+    const legacy = await new SignJWT({ sub: String(user1013.id), username: user1013.username, role: 'editor', tenant_id: 'default', partner_id: 'p-1' })
+      .setProtectedHeader({ alg: 'HS256' }).setIssuedAt().setExpirationTime('1h').sign(key());
+    const res = await app.fetch(new Request('http://localhost/admin', { headers: { Cookie: `session=${legacy}` } }));
+    const rotated = cookieFrom(res.headers.getSetCookie?.() ?? [], 'session');
+    expect(rotated).toBeTruthy();
+    const claims = decodeJwt(rotated!);
+    expect(claims.tenant_id).toBe('default');
+    expect(claims.partner_id).toBe('p-1');
+    expect(String(claims.csrf || '')).toMatch(/^[a-f0-9]{64}$/);
+    // Rotation must not extend the session lifetime.
+    expect(claims.exp).toBe(decodeJwt(legacy).exp);
+    expect((await verifySession(rotated!))?.tenantId).toBe('default');
+  });
+
+  it('rejects a session signed with a non-HS256 algorithm', async () => {
+    const t = await new SignJWT({ sub: String(user1013.id), username: user1013.username, role: 'editor', csrf: 'x' })
+      .setProtectedHeader({ alg: 'HS512' }).setExpirationTime('1h').sign(new TextEncoder().encode(config.sessionSecret.padEnd(64, 'x')));
+    expect(await verifySession(t)).toBeNull();
+  });
+});
+
+describe('TOTP single-use (1013 MED)', () => {
+  it('accepts a code once and rejects its replay and older steps', () => {
+    db.prepare('UPDATE users SET totp_last_step = NULL WHERE id = ?').run(user1013.id);
+    const atMs = 1_900_000_000_000;
+    const t = Math.floor(atMs / 1000);
+    const code = speakeasy.totp({ secret: totpSecret, encoding: 'base32', time: t });
+    const prev = speakeasy.totp({ secret: totpSecret, encoding: 'base32', time: t - 30 });
+    expect(verifyAndConsumeTOTP(user1013.id, code, totpSecret, atMs)).toBe(true);
+    expect(verifyAndConsumeTOTP(user1013.id, code, totpSecret, atMs)).toBe(false);
+    expect(verifyAndConsumeTOTP(user1013.id, code, totpSecret, atMs + 5000)).toBe(false);
+    expect(verifyAndConsumeTOTP(user1013.id, prev, totpSecret, atMs)).toBe(false);
+    const next = speakeasy.totp({ secret: totpSecret, encoding: 'base32', time: t + 30 });
+    expect(verifyAndConsumeTOTP(user1013.id, next, totpSecret, atMs + 30_000)).toBe(true);
+  });
+
+  it('window is ±1 step: a code 2 steps old is rejected', () => {
+    db.prepare('UPDATE users SET totp_last_step = NULL WHERE id = ?').run(user1013.id);
+    const atMs = 1_900_000_600_000;
+    const old = speakeasy.totp({ secret: totpSecret, encoding: 'base32', time: Math.floor(atMs / 1000) - 60 });
+    expect(verifyAndConsumeTOTP(user1013.id, old, totpSecret, atMs)).toBe(false);
   });
 });

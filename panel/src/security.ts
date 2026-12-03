@@ -9,16 +9,15 @@
 import type { Context, Next } from 'hono';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import { jwtVerify, SignJWT } from 'jose';
-import { randomBytes, createHmac, createHash } from 'crypto';
-import { lookup } from 'dns';
-import { promisify } from 'util';
+import { randomBytes, createHmac, createHash, timingSafeEqual } from 'crypto';
+import { promises as dnsPromises } from 'dns';
+import { isIP } from 'net';
 import { z } from 'zod';
 import { config } from './config';
 import { getCurrentTenantId } from './tenant';
+import { ipv4ToInt, isBlockedIPv4, pinRequest } from './ssrf-guard';
 
 const sessionSecret = new TextEncoder().encode(config.sessionSecret);
-
-const dnsLookup = promisify(lookup);
 
 // --------------------------------------------------------------------------
 // Secure HTTP headers
@@ -107,11 +106,18 @@ export function generateCsrfToken(): string {
  */
 async function getSessionCsrf(sessionToken: string): Promise<string | null> {
   try {
-    const { payload } = await jwtVerify(sessionToken, sessionSecret);
+    const { payload } = await jwtVerify(sessionToken, sessionSecret, { algorithms: ['HS256'] });
     return String(payload.csrf || '');
   } catch {
     return null;
   }
+}
+
+/** Constant-time CSRF token comparison (length check first; 1013 LOW). */
+function csrfEqual(a: string, b: string): boolean {
+  const ba = Buffer.from(a);
+  const bb = Buffer.from(b);
+  return ba.length === bb.length && timingSafeEqual(ba, bb);
 }
 
 /**
@@ -125,17 +131,21 @@ async function getSessionCsrf(sessionToken: string): Promise<string | null> {
  */
 async function rotateSessionCsrf(sessionToken: string): Promise<{ session: string; csrf: string } | null> {
   try {
-    const { payload } = await jwtVerify(sessionToken, sessionSecret);
+    const { payload } = await jwtVerify(sessionToken, sessionSecret, { algorithms: ['HS256'] });
     const csrf = randomBytes(32).toString('hex');
+    // Keep the multi-tenant claims (1013 MED): dropping them would turn a
+    // tenant session into an owner-scoped one.
     const session = await new SignJWT({
       sub: String(payload.sub),
       username: String(payload.username),
       role: String(payload.role),
       csrf,
+      tenant_id: (payload.tenant_id as string | null | undefined) ?? null,
+      partner_id: (payload.partner_id as string | null | undefined) ?? null,
     })
       .setProtectedHeader({ alg: 'HS256' })
       .setIssuedAt()
-      .setExpirationTime('8h')
+      .setExpirationTime(payload.exp ?? '8h')
       .sign(sessionSecret);
     return { session, csrf };
   } catch {
@@ -217,6 +227,10 @@ export function csrfMiddleware() {
     }
 
     const path = c.req.path;
+    // client-preview POST has side effects (approve/feedback) but carries no
+    // ambient authority: it is authorized only by the HMAC token in the URL
+    // (verifyClientPreviewToken), which a cross-site attacker cannot know, and
+    // the external client has no session/CSRF cookie. Exemption is intended.
     if (path === '/admin/login' || path === '/admin/health-cooldown' || path === '/admin/logout' || path === '/health' || /^\/admin\/review\/\d+\/client-preview$/.test(path)) {
       await next();
       return;
@@ -249,7 +263,7 @@ export function csrfMiddleware() {
       }
     }
 
-    if (!storedCsrf || !cookieToken || !submittedToken || storedCsrf !== cookieToken || storedCsrf !== submittedToken) {
+    if (!storedCsrf || !cookieToken || !submittedToken || !csrfEqual(storedCsrf, cookieToken) || !csrfEqual(storedCsrf, submittedToken)) {
       const acceptsJson = c.req.header('accept')?.includes('application/json');
       if (acceptsJson) {
         return c.json({ error: 'Token CSRF inválido o ausente.' }, 403);
@@ -1390,94 +1404,165 @@ export function parseFormBody<T extends z.ZodTypeAny>(body: Record<string, unkno
 // SSRF prevention
 // --------------------------------------------------------------------------
 
-// IPv4 ranges that should never be reachable from server-side HTTP requests.
-const PRIVATE_IPV4_PATTERNS = [
-  /^127\./,
-  /^10\./,
-  /^172\.(1[6-9]|2[0-9]|3[01])\./,
-  /^192\.168\./,
-  /^169\.254\./,
-  /^0\./,
-];
+/** @summary DNS resolver used by {@link isUrlAllowed}; injectable so tests never hit the network. */
+export type UrlResolver = (hostname: string) => Promise<Array<{ address: string; family: number }>>;
 
-// IPv6 ranges that should never be reachable from server-side HTTP requests.
-const PRIVATE_IPV6_PATTERNS = [
-  /^::1$/i,
-  /^fc00:/i,
-  /^fe80:/i,
-];
+const defaultResolve: UrlResolver = (hostname) => dnsPromises.lookup(hostname, { all: true });
 
 /**
- * @summary Check whether a hostname or IP belongs to a private/reserved range.
+ * @summary Expand a valid IPv6 literal (no brackets) to its 8 hextets.
  *
- * @param ip - Hostname or IP string.
- * @returns True when the address is localhost or a private network range.
+ * Handles '::' compression, a dotted IPv4 tail (::ffff:1.2.3.4) and a zone id.
+ * Returns null when malformed (callers fail closed).
  */
-function isPrivateIp(ip: string): boolean {
-  const lower = ip.toLowerCase();
-  if (lower === 'localhost' || lower === '0.0.0.0' || lower === '[::1]' || lower === '[::]') return true;
-  if (PRIVATE_IPV4_PATTERNS.some((p) => p.test(lower))) return true;
-  if (PRIVATE_IPV6_PATTERNS.some((p) => p.test(lower))) return true;
+function ipv6ToHextets(ip: string): number[] | null {
+  let s = ip.toLowerCase();
+  const pct = s.indexOf('%');
+  if (pct >= 0) s = s.slice(0, pct);
+  const lastColon = s.lastIndexOf(':');
+  const tail = s.slice(lastColon + 1);
+  if (tail.includes('.')) {
+    const v4 = ipv4ToInt(tail);
+    if (v4 === null) return null;
+    // eslint-disable-next-line no-bitwise
+    s = `${s.slice(0, lastColon + 1)}${(v4 >>> 16).toString(16)}:${(v4 & 0xffff).toString(16)}`;
+  }
+  const halves = s.split('::');
+  if (halves.length > 2) return null;
+  const head = halves[0] ? halves[0].split(':') : [];
+  const rest = halves.length === 2 && halves[1] ? halves[1].split(':') : [];
+  const fill = 8 - head.length - rest.length;
+  if (halves.length === 1 ? fill !== 0 : fill < 1) return null;
+  const groups = [...head, ...Array<string>(fill).fill('0'), ...rest];
+  if (!groups.every((g) => /^[0-9a-f]{1,4}$/.test(g))) return null;
+  return groups.map((g) => Number.parseInt(g, 16));
+}
+
+/**
+ * @summary True when an IP literal (v4 or v6, no brackets) is private/reserved.
+ *
+ * IPv4: see isBlockedIPv4 (loopback, RFC1918, 169.254/16 metadata, CGNAT,
+ * multicast, reserved). IPv6: ::, ::1, fc00::/7, fe80::/10, fec0::/10,
+ * ff00::/8, and the embedded IPv4 of ::ffff:0:0/96, ::/96, 64:ff9b::/96 and
+ * 2002::/16 is re-checked. Anything that is not a valid IP returns true
+ * (fail closed).
+ */
+export function isBlockedAddress(ip: string): boolean {
+  const bare = ip.replace(/^\[|\]$/g, '');
+  const family = isIP(bare.split('%')[0]);
+  if (family === 4) return isBlockedIPv4(ipv4ToInt(bare));
+  if (family !== 6) return true;
+  const h = ipv6ToHextets(bare);
+  if (!h) return true;
+  // eslint-disable-next-line no-bitwise
+  const embedded = ((h[6] << 16) | h[7]) >>> 0;
+  const zero5 = h.slice(0, 5).every((x) => x === 0);
+  if (zero5 && h[5] === 0xffff) return isBlockedIPv4(embedded);                 // ::ffff:0:0/96 mapped
+  if (zero5 && h[5] === 0) return (h[6] === 0 && h[7] <= 1) || isBlockedIPv4(embedded); // ::, ::1, ::/96
+  if (h[0] === 0x64 && h[1] === 0xff9b && h.slice(2, 6).every((x) => x === 0)) return isBlockedIPv4(embedded); // NAT64
+  // eslint-disable-next-line no-bitwise
+  if (h[0] === 0x2002) return isBlockedIPv4(((h[1] << 16) | h[2]) >>> 0);       // 6to4
+  // eslint-disable-next-line no-bitwise
+  if ((h[0] & 0xfe00) === 0xfc00) return true;                                  // fc00::/7 ULA
+  // eslint-disable-next-line no-bitwise
+  if ((h[0] & 0xffc0) === 0xfe80 || (h[0] & 0xffc0) === 0xfec0) return true;    // link/site-local
+  // eslint-disable-next-line no-bitwise
+  if ((h[0] & 0xff00) === 0xff00) return true;                                  // multicast
   return false;
+}
+
+type ResolvedTarget = { address: string; family: number } | 'unpinned';
+
+/**
+ * @summary Validate a URL and return the address to connect to (null = blocked).
+ *
+ * 'unpinned' means allowed without pinning: IP literal (no DNS involved) or an
+ * explicit opt-out (ALLOW_PRIVATE_IPS=true, NODE_ENV=test).
+ */
+async function resolveAllowedTarget(url: string, resolve: UrlResolver): Promise<ResolvedTarget | null> {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+
+  if (process.env.ALLOW_PRIVATE_IPS === 'true') return 'unpinned';
+  if (process.env.NODE_ENV === 'test') return 'unpinned';
+
+  const hostname = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  if (!hostname) return null;
+  if (hostname === 'localhost' || hostname.endsWith('.localhost')) return null;
+  if (isIP(hostname.split('%')[0]) !== 0) return isBlockedAddress(hostname) ? null : 'unpinned';
+
+  // Hostname: resolve ALL addresses; any private one or a DNS failure blocks.
+  let records: Array<{ address: string; family: number }>;
+  try {
+    records = await resolve(hostname);
+  } catch {
+    return null;
+  }
+  if (!records || records.length === 0) return null;
+  if (!records.every((r) => !isBlockedAddress(r.address))) return null;
+  return records[0];
 }
 
 /**
  * @summary Check whether a URL is safe to request (SSRF prevention).
  *
- * Only enforces private-IP blocking in production unless ALLOW_PRIVATE_IPS is
- * set. Validates the protocol, rejects literal private IPs and resolves hostnames
- * to confirm the resulting IP is not private.
+ * Enforced in every environment (fail closed). Opt-outs: ALLOW_PRIVATE_IPS=true
+ * (explicit, for self-hosted local providers such as Ollama on 127.0.0.1) and
+ * NODE_ENV=test (the test runner mocks fetch). Validates the protocol, rejects
+ * private/reserved IP literals (IPv6 brackets stripped, IPv4-mapped re-checked)
+ * and resolves hostnames, rejecting when ANY resolved address is private or
+ * when resolution fails. To actually send the request use {@link pinnedFetch},
+ * which connects to the validated IP (no DNS rebinding window).
  *
  * @param url - URL to validate.
+ * @param resolve - DNS resolver (injectable for tests).
  * @returns Promise resolving to true when the URL is allowed.
  * @example
  * if (!(await isUrlAllowed(untrustedUrl))) return c.json({ error: 'URL not allowed' }, 400);
  */
-export async function isUrlAllowed(url: string): Promise<boolean> {
-  // Only block private IPs in production unless explicitly allowed.
-  if (process.env.NODE_ENV !== 'production') return true;
-  if (process.env.ALLOW_PRIVATE_IPS === 'true') return true;
-
-  let parsed: URL;
-  try {
-    parsed = new URL(url);
-  } catch {
-    return false;
-  }
-
-  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-    return false;
-  }
-
-  const hostname = parsed.hostname.toLowerCase();
-  if (isPrivateIp(hostname)) return false;
-
-  // Literal IP: validate directly.
-  if (/^(\d{1,3}\.){3}\d{1,3}$/.test(hostname) || /^[0-9a-f:]+$/i.test(hostname)) {
-    return !isPrivateIp(hostname);
-  }
-
-  // Hostname: resolve and validate the resulting IP.
-  try {
-    const { address } = await dnsLookup(hostname);
-    if (isPrivateIp(address)) return false;
-  } catch {
-    // Unresolvable hosts are allowed; they may be internal non-DNS services.
-    return true;
-  }
-
-  return true;
+export async function isUrlAllowed(url: string, resolve: UrlResolver = defaultResolve): Promise<boolean> {
+  return (await resolveAllowedTarget(url, resolve)) !== null;
 }
+
+/**
+ * @summary SSRF-safe fetch: validate, then connect to the validated IP.
+ *
+ * Re-validates the URL (fail closed) and pins the connection to the address
+ * that passed validation (Host header + TLS SNI/cert check keep the original
+ * hostname), so a DNS answer flipped after validation is never used.
+ * Redirects are never followed (redirect:'manual'; callers treat 3xx as error).
+ *
+ * @param url - Target URL.
+ * @param init - fetch options.
+ * @param resolve - DNS resolver (injectable for tests).
+ * @returns The fetch Response.
+ * @throws Error with the assertUrlAllowed message when the URL is blocked.
+ */
+export async function pinnedFetch(url: string, init: RequestInit = {}, resolve: UrlResolver = defaultResolve): Promise<Response> {
+  const target = await resolveAllowedTarget(url, resolve);
+  if (target === null) throw new Error(SSRF_BLOCKED_MESSAGE);
+  if (target === 'unpinned') return globalThis.fetch(url, { ...init, redirect: 'manual' });
+  const pinned = pinRequest(url, target, init);
+  return globalThis.fetch(pinned.url, pinned.init);
+}
+
+const SSRF_BLOCKED_MESSAGE = 'URL no permitida: dirección privada, localhost o protocolo inválido.';
 
 /**
  * @summary Return an error message if a URL is not allowed, else undefined.
  *
  * @param url - URL to validate.
+ * @param resolve - DNS resolver (injectable for tests).
  * @returns Error message string, or undefined when the URL is allowed.
  */
-export async function assertUrlAllowed(url: string): Promise<string | undefined> {
-  const allowed = await isUrlAllowed(url);
-  if (!allowed) return 'URL no permitida: dirección privada, localhost o protocolo inválido.';
+export async function assertUrlAllowed(url: string, resolve: UrlResolver = defaultResolve): Promise<string | undefined> {
+  const allowed = await isUrlAllowed(url, resolve);
+  if (!allowed) return SSRF_BLOCKED_MESSAGE;
   return undefined;
 }
 

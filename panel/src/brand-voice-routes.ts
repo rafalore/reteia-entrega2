@@ -104,11 +104,11 @@ function profileForm(
   const action = isNew ? '/admin/brand-voice' : `/admin/brand-voice/${profile.id}`;
   const backHref = '/admin/brand-voice';
 
-  const toneWords = parseStringArray(profile?.tone_words).join('\n');
-  const forbiddenWords = parseStringArray(profile?.forbidden_words).join('\n');
-  const slopTerms = parseStringArray(profile?.slop_terms).join('\n');
-  const examplePhrases = parseStringArray(profile?.example_phrases).join('\n');
-  const selectedDraftIds = new Set(parseNumberArray(profile?.example_drafts));
+  const toneWords = parseJsonArray(profile?.tone_words).join('\n');
+  const forbiddenWords = parseJsonArray(profile?.forbidden_words).join('\n');
+  const slopTerms = parseJsonArray(profile?.slop_terms).join('\n');
+  const examplePhrases = parseJsonArray(profile?.example_phrases).join('\n');
+  const selectedDraftIds = new Set(parseNumberArray(parseJsonArray(profile?.example_drafts)));
 
   const draftOptions = drafts
     .map(d => {

@@ -40,7 +40,7 @@ export function registerSgChatMcpRoutes(app: Hono, requireAuth: any): void {
     <code>llm.route</code>, <code>guard.check</code>, <code>rag.query</code> y <code>chat.send</code>.
     Todo OFF-by-default.
   </p>
-  ${message ? `<div class="alert ${isError ? 'alert-danger' : 'alert-success'}">${message}</div>` : ''}
+  ${message ? `<div class="alert ${isError ? 'alert-danger' : 'alert-success'}">${escapeHtml(message)}</div>` : ''}
   <form method="post" action="/admin/settings/sgchat-mcp/save">
     <div class="form-group">
       <label class="checkbox">
@@ -89,10 +89,10 @@ export function registerSgChatMcpRoutes(app: Hono, requireAuth: any): void {
   <h3>Estado actual</h3>
   <ul>
     <li>Integración: <strong>${cfg.enabled ? 'Habilitada' : 'Deshabilitada'}</strong></li>
-    <li>Base URL: <code>${cfg.baseUrl || '—'}</code></li>
-    <li>Tenant: <code>${cfg.tenantId || '—'}</code></li>
-    <li>Email: <code>${cfg.email || '—'}</code></li>
-    <li>Client ID: <code>${cfg.clientId || '—'}</code></li>
+    <li>Base URL: <code>${escapeHtml(cfg.baseUrl || '—')}</code></li>
+    <li>Tenant: <code>${escapeHtml(cfg.tenantId || '—')}</code></li>
+    <li>Email: <code>${escapeHtml(cfg.email || '—')}</code></li>
+    <li>Client ID: <code>${escapeHtml(cfg.clientId || '—')}</code></li>
   </ul>
   <p class="text-muted">
     El puente SgChat tiene 3 gates OFF-by-default:

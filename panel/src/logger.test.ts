@@ -9,6 +9,10 @@ function capture(input: unknown): unknown {
 }
 
 describe('logger redaction', () => {
+  test('plain mode escapes CR/LF in strings (no forged log lines, 1013 LOW)', () => {
+    if (process.env.PANEL_LOG_JSON === '1') return;
+    expect(capture('ok\r\n[INFO] forged admin login')).toBe('ok\\r\\n[INFO] forged admin login');
+  });
   test('redacts exact sensitive keys, nested and in JSON strings', () => {
     expect(capture({ user: 'ana', password: 'p', cfg: { smtp_pass: 's' }, l: [{ secret: 'x' }] }))
       .toEqual({ user: 'ana', password: '[REDACTED]', cfg: { smtp_pass: '[REDACTED]' }, l: [{ secret: '[REDACTED]' }] });

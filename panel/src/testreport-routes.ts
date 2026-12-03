@@ -75,9 +75,9 @@ export function registerTestReportRoutes(
       audit(c, 'run_blocked', 'test_reports', undefined, `Corrida de tests bloqueada: lock activo${who}`);
       return redirectWithMessage(c, `Ya hay una corrida en curso${who}. Esperá a que termine.`, true);
     }
-    audit(c, 'run', 'test_reports', undefined, `Corrida de tests lanzada por ${user.username}`);
     let spawnError: string | null = null;
     try {
+      audit(c, 'run', 'test_reports', undefined, `Corrida de tests lanzada por ${user.username}`);
       const proc = Bun.spawn([process.execPath, 'run', 'scripts/test-report.ts'], {
         cwd: PANEL_ROOT,
         stdout: 'pipe',

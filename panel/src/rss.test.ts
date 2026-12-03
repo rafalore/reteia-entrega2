@@ -289,3 +289,25 @@ describe('rss module', () => {
     expect(item!.status).toBe('error');
   });
 });
+
+// SSRF 1013: feed fetch is pinned + redirects re-validated per hop.
+describe('fetchRssFeed SSRF redirects (1013)', () => {
+  const savedEnv = process.env.NODE_ENV;
+  const realFetch = globalThis.fetch;
+  afterEach(() => { process.env.NODE_ENV = savedEnv; globalThis.fetch = realFetch; });
+
+  it('follows a public redirect and blocks a redirect to metadata', async () => {
+    process.env.NODE_ENV = 'development'; // guard enforced; IP literals need no DNS
+    const calls: string[] = [];
+    globalThis.fetch = (async (u: string, init: RequestInit) => {
+      calls.push(String(u));
+      expect(init.redirect).toBe('manual');
+      if (String(u) === 'http://8.8.8.8/feed') return new Response(null, { status: 301, headers: { location: 'http://1.1.1.1/rss' } });
+      if (String(u) === 'http://1.1.1.1/rss') return new Response(sampleXml, { status: 200 });
+      return new Response(null, { status: 302, headers: { location: 'http://169.254.169.254/latest/meta-data/' } });
+    }) as unknown as typeof fetch;
+    expect(await fetchRssFeed('http://8.8.8.8/feed')).toHaveLength(2);
+    await expect(fetchRssFeed('http://9.9.9.9/evil')).rejects.toThrow('URL no permitida');
+    expect(calls).toEqual(['http://8.8.8.8/feed', 'http://1.1.1.1/rss', 'http://9.9.9.9/evil']);
+  });
+});

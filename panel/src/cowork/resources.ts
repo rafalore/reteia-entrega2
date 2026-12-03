@@ -10,7 +10,9 @@ export const RESOURCES = [
   { uri: 'project://state/activity', name: 'activity', description: 'Last 200 audited actions (Co-Work stages + mediated human writes), hash-chained', mimeType: 'application/json' },
 ] as const;
 
-/** Rows of a resource for a tenant (null tenant = owner scope: every tenant). null when the URI is unknown. */
+/** Rows of a resource for a tenant (null tenant = owner scope: every tenant for business tables). null when the URI is unknown.
+ *  proposals/activity are per-tenant partitions (the owner's are tenant_id NULL): `tenant_id IS ?` returns exactly the
+ *  queue the caller can approve (getProposal) and one hash chain (verifyTraceChain), never another tenant's. */
 export function readResourceRows(uri: string, tenantId: string | null): unknown[] | null {
   if (uri === 'project://state/campaigns') {
     const cols = 'SELECT id, name, status, objective, desired_posts, posts_created, updated_at FROM campaigns';

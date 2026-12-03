@@ -234,3 +234,16 @@ describe('validateUpload', () => {
     expect(validateUpload({ size: 1024, mime: 'image/png', name: 'foto.bmp' }, 'image').ok).toBe(false);
   });
 });
+
+// kimi review (verified): POST /admin/upload/image must enforce RBAC, not just login.
+describe('registerUploadRoutes RBAC', () => {
+  it('passes content permissions to requireAuth', async () => {
+    const { registerUploadRoutes } = await import('./upload-routes');
+    const seen: string[][] = [];
+    const fakeApp = { post: () => {} } as any;
+    registerUploadRoutes(fakeApp, ((_h: any, ...perms: string[]) => { seen.push(perms); return () => {}; }) as any);
+    expect(seen).toHaveLength(1);
+    expect(seen[0].length).toBeGreaterThan(0);
+    expect(seen[0]).toContain('assets.manage');
+  });
+});

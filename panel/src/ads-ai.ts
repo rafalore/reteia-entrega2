@@ -270,10 +270,11 @@ export interface AdRecommendation {
  * Builds data-driven optimization recommendations by analysing active ads metrics
  * from the last 14 days.
  * @param limit - Maximum number of recommendations to return.
+ * @param tenantId - Tenant filter; undefined only for the owner (sees all tenants).
  * @returns List of recommendations such as underperforming ads, top opportunities
  *          and suggested budget shifts across campaigns.
  */
-export function getAdsRecommendations(limit = 20): AdRecommendation[] {
+export function getAdsRecommendations(limit = 20, tenantId?: string): AdRecommendation[] {
   const since = new Date();
   since.setDate(since.getDate() - 14);
   const sinceStr = since.toISOString().split('T')[0];
@@ -283,8 +284,8 @@ export function getAdsRecommendations(limit = 20): AdRecommendation[] {
     FROM ads
     JOIN ad_sets ON ad_sets.id = ads.ad_set_id
     JOIN ad_campaigns ON ad_campaigns.id = ad_sets.campaign_id
-    WHERE ads.status = 'active'
-  `).all() as Array<{ id: number; name: string; ad_set_id: number; campaign_id: number; campaign_name: string }>;
+    WHERE ads.status = 'active'${tenantId ? ' AND ads.tenant_id = ?' : ''}
+  `).all(...(tenantId ? [tenantId] : [])) as Array<{ id: number; name: string; ad_set_id: number; campaign_id: number; campaign_name: string }>;
 
   const recommendations: AdRecommendation[] = [];
 
@@ -355,9 +356,10 @@ export function getAdsRecommendations(limit = 20): AdRecommendation[] {
     LEFT JOIN ad_sets ON ad_sets.campaign_id = ad_campaigns.id
     LEFT JOIN ads ON ads.ad_set_id = ad_sets.id
     LEFT JOIN ad_metrics ON ad_metrics.ad_id = ads.id AND ad_metrics.metric_date >= ?
+    ${tenantId ? 'WHERE ad_campaigns.tenant_id = ?' : ''}
     GROUP BY ad_campaigns.id
     ORDER BY total_conversions DESC, total_spend DESC
-  `).all(sinceStr) as Array<{ id: number; name: string; total_spend: number; total_conversions: number }>;
+  `).all(sinceStr, ...(tenantId ? [tenantId] : [])) as Array<{ id: number; name: string; total_spend: number; total_conversions: number }>;
 
   if (campaignStats.length >= 2) {
     const best = campaignStats[0];

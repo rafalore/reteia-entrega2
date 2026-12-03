@@ -11,6 +11,7 @@ import { mkdtempSync, writeFileSync, chmodSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { getEgeoStatus, optimizeContent } from './geo';
+import { geoOptimizerPage } from './geo-views';
 
 describe('GEO adapter', () => {
   it('returns not installed when egeo is missing', () => {
@@ -74,5 +75,16 @@ echo '{"geo_score":85,"rank_before":5,"rank_after":1,"rank_improvement":4,"query
       else process.env.RETEIA_EGEO_PATH = original;
       rmSync(tmpDir, { recursive: true, force: true });
     }
+  });
+});
+
+const XSS_G6 = '<img src=x onerror=alert(1)>';
+
+describe('geoOptimizerPage escaping (kimi review)', () => {
+  it('escapes status.error and status.version', () => {
+    expect(geoOptimizerPage({}, undefined, { installed: false, error: XSS_G6 })).not.toContain(XSS_G6);
+    const ok = geoOptimizerPage({}, undefined, { installed: true, version: XSS_G6 });
+    expect(ok).not.toContain(XSS_G6);
+    expect(ok).toContain('&lt;img');
   });
 });

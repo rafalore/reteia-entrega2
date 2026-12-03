@@ -414,6 +414,18 @@ if (usersTableExists) {
   }
 }
 
+// TOTP single-use (1013 MED): last accepted time-step per user; same statement
+// as scripts/migrate.ts, kept here for installs that already ran migrate.
+if (usersTableExists) {
+  try {
+    db.exec('ALTER TABLE users ADD COLUMN totp_last_step INTEGER;');
+  } catch (e: any) {
+    if (!e.message?.includes('duplicate column')) {
+      logger.warn('[db] No se pudo agregar totp_last_step a users:', e.message);
+    }
+  }
+}
+
 // Asegurar valores extendidos de status e item_type en social_inbox_items.
 function socialInboxSchemaContains(fragment: string): boolean {
   const info = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='social_inbox_items'").get() as { sql: string } | undefined;

@@ -555,3 +555,42 @@ describe('BYOK (CW-84)', () => {
     });
   });
 });
+
+// SSRF 1013: tenant-controlled BYOK baseUrl -> pinned fetch, no redirects, fail closed.
+describe('callByokProvider SSRF (1013)', () => {
+  const savedEnv = process.env.NODE_ENV;
+  const realFetch = globalThis.fetch;
+  let mod: typeof import('./byok');
+  beforeAll(async () => {
+    if (!process.env.PANEL_ENCRYPTION_KEY || process.env.PANEL_ENCRYPTION_KEY.length < 16) {
+      process.env.PANEL_ENCRYPTION_KEY = 'test-encryption-key-32chars-long!!';
+    }
+    mod = await import(`./byok?byok-ssrf=${Date.now()}`);
+  });
+  afterEach(() => { process.env.NODE_ENV = savedEnv; globalThis.fetch = realFetch; });
+
+  it('blocks a bracketed IPv4-mapped metadata baseUrl before any fetch', async () => {
+    process.env.NODE_ENV = 'development';
+    const calls = mockFetch(() => new Response('{}'));
+    const res = await mod.callByokProvider(
+      { provider: 'openrouter', baseUrl: 'http://[::ffff:169.254.169.254]', apiKey: 'sk-test', model: 'm' } as any,
+      { prompt: 'hi', maxTokens: 5 },
+    );
+    expect(res.ok).toBe(false);
+    expect(res.error).toContain('URL no permitida');
+    expect(calls).toHaveLength(0);
+  });
+
+  it('does not follow a 302 from a public endpoint', async () => {
+    process.env.NODE_ENV = 'development';
+    const calls = mockFetch(() => new Response(null, { status: 302, headers: { location: 'http://169.254.169.254/' } }));
+    const res = await mod.callByokProvider(
+      { provider: 'openrouter', baseUrl: 'https://8.8.8.8/api/v1', apiKey: 'sk-test', model: 'm' } as any,
+      { prompt: 'hi', maxTokens: 5 },
+    );
+    expect(res.ok).toBe(false);
+    expect(res.status).toBe(302);
+    expect(calls).toHaveLength(1);
+    expect(calls[0].init.redirect).toBe('manual');
+  });
+});

@@ -115,6 +115,45 @@ describe('T4b every legacy write is mediated by the agent (risk-tiered policy), 
     expect(r.status).toBe(202);
     expect(db.prepare("SELECT 1 FROM campaigns WHERE name = 'G-escalated'").get()).toBeNull();
   });
+  it('a forged approval header on a non-gated write does not suppress mediation (kimi g4)', async () => {
+    const policies = () => (db.prepare("SELECT COUNT(*) n FROM cowork_trace WHERE tenant_id = ? AND stage = 'policy'").get(A) as { n: number }).n;
+    const before = policies();
+    const fd = new FormData(); fd.set('name', 'G-forged-hdr');
+    await app.request('/admin/campaigns', { method: 'POST', headers: { Cookie: cookie, 'x-csrf-token': csrf, 'x-cowork-approved': 'forged' }, body: fd });
+    const last = db.prepare("SELECT trace_id FROM cowork_trace WHERE tenant_id = ? AND stage = 'policy' ORDER BY id DESC LIMIT 1").get(A) as { trace_id: string };
+    const rows = db.prepare('SELECT stage, data_json FROM cowork_trace WHERE trace_id = ? ORDER BY id').all(last.trace_id) as Array<{ stage: string; data_json: string }>;
+    expect(rows.map((r) => r.stage)).toEqual(['selection', 'policy', 'applied']);
+    expect(policies()).toBe(before + 1);
+    expect(JSON.parse(rows[0]!.data_json).human_intent).toBe('POST /admin/campaigns');
+    db.prepare("DELETE FROM campaigns WHERE name = 'G-forged-hdr'").run();
+  });
+});
+
+describe('T4c draft/inbox actions are tenant-scoped by the data layer (kimi g4: no explicit tenant filter needed)', () => {
+  it('under tenant A, B\'s draft and inbox item are invisible: preview 404, apply touches nothing', () => {
+    const dB = Number(db.prepare("INSERT INTO drafts (title, content, content_type, status, tenant_id) VALUES ('G-DB', 'x', 'post', 'pending', ?)").run(B).lastInsertRowid);
+    const iB = Number(db.prepare("INSERT INTO social_inbox_items (channel, account_id, external_item_id, item_type, content, status, tenant_id) VALUES ('instagram', 1, 'g4-iso-b', 'comment', 'hola', 'unread', ?)").run(B).lastInsertRowid);
+    const ctx = { tenantId: A, userId: null, traceId: 't4c', actor: { username: 'gandalf-admin', role: 'admin' } };
+    const code = (fn: () => unknown) => { try { fn(); return 'ok'; } catch (e) { return (e as { code?: string }).code ?? String(e); } };
+    try {
+      runWithTenantScope(A, () => {
+        for (const n of ['draft.approve', 'draft.reject', 'draft.delete']) {
+          const a = getAction(n)!;
+          expect([n, code(() => a.preview({ ids: [dB] }, ctx))]).toEqual([n, 'not_found']);
+          code(() => a.apply({ ids: [dB] }, ctx)); // approve throws 404; reject/delete match 0 rows
+        }
+        expect(code(() => getAction('social.reply')!.preview({ message_id: iB, text: 'x' }, ctx))).toBe('not_found');
+        expect(code(() => getAction('social.reply')!.apply({ message_id: iB, text: 'x' }, ctx))).toBe('not_found');
+        expect(code(() => getAction('publication.schedule')!.preview({ draft_id: dB, channel: 'blog', scheduled_at: '2030-01-01T00:00:00Z' }, ctx))).toBe('not_found');
+      });
+      expect(db.prepare('SELECT status, approved_by FROM drafts WHERE id = ?').get(dB)).toEqual({ status: 'pending', approved_by: null });
+      expect((db.prepare('SELECT status FROM social_inbox_items WHERE id = ?').get(iB) as { status: string }).status).toBe('unread');
+      expect(db.prepare('SELECT COUNT(*) n FROM social_replies WHERE inbox_item_id = ?').get(iB)).toEqual({ n: 0 });
+    } finally {
+      db.prepare('DELETE FROM drafts WHERE id = ?').run(dB);
+      db.prepare('DELETE FROM social_inbox_items WHERE id = ?').run(iB);
+    }
+  });
 });
 
 describe('T2 selection + progressive skill loading', () => {

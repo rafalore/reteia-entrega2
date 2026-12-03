@@ -4794,6 +4794,10 @@ const usersCols = db.prepare('PRAGMA table_info(users)').all() as { name: string
 if (!usersCols.some((c) => c.name === 'email')) {
   db.exec('ALTER TABLE users ADD COLUMN email TEXT');
 }
+// TOTP single-use (1013 MED): last accepted time-step per user (anti-replay).
+if (!usersCols.some((c) => c.name === 'totp_last_step')) {
+  db.exec('ALTER TABLE users ADD COLUMN totp_last_step INTEGER');
+}
 
 // S9 (slice 2FA all-levels, contrato docs/contracts/2fa_all_levels_v1.md):
 // factores TOTP con secreto cifrado, estado de intentos/lockout/grace,

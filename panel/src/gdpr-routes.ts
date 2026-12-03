@@ -21,6 +21,8 @@ import {
   failDataExport,
   getDataExportsByUser,
   getAllDeletionRequests,
+  getDeletionRequestById,
+  getDataExportById,
   createDeletionRequest,
   approveDeletionRequest,
   rejectDeletionRequest,
@@ -41,7 +43,9 @@ import {
   compliancePage,
 } from './views';
 import { runComplianceChecks, getPersonalDataCounts } from './compliance';
-import { audit } from './rbac';
+import { audit, hasPermission } from './rbac';
+import { buildTenantContext } from './tenant';
+import { getUserById } from './auth';
 
 const CONSENT_COOKIE = 'reteia_consent_id';
 
@@ -50,6 +54,20 @@ const CONSENT_COOKIE = 'reteia_consent_id';
  */
 function redirectWithMessage(c: any, path: string, message: string, isError = false) {
   return c.redirect(`${path}?message=${encodeURIComponent(message)}&error=${isError ? '1' : '0'}`);
+}
+
+/**
+ * @summary True when `actor` may see/manage GDPR data of `targetUserId`:
+ * the installation owner sees every tenant, anyone else only users of their
+ * own tenant. Fail-closed: no tenant context or unknown target -> false.
+ */
+function sameTenantScope(actor: any, targetUserId: number | null | undefined): boolean {
+  const ctx = buildTenantContext(actor);
+  if (!ctx) return false;
+  if (ctx.isOwner) return true;
+  if (targetUserId == null) return false;
+  const target = getUserById(targetUserId);
+  return !!target && !!target.tenant_id && target.tenant_id === ctx.tenantId;
 }
 
 /**
@@ -148,6 +166,8 @@ export function registerGdprRoutes(
   app.post('/admin/gdpr/exports/:id/complete', requireAuth(async (c: any, user: any) => {
     const id = Number(c.req.param('id'));
     if (Number.isNaN(id)) return c.json({ error: 'ID inválido.' }, 400);
+    const exportReq = getDataExportById(id);
+    if (!exportReq || exportReq.user_id !== user.id) return c.json({ error: 'Exportación no encontrada.' }, 404);
     try {
       const payload = exportUserData(user.id);
       completeDataExport(id, payload);
@@ -175,13 +195,15 @@ export function registerGdprRoutes(
   app.get('/admin/gdpr/deletions', requireAuth(async (c: any, user: any) => {
     const message = c.req.query('message') || undefined;
     const isError = c.req.query('error') === '1';
-    const requests = getAllDeletionRequests();
+    const requests = getAllDeletionRequests().filter(r => sameTenantScope(user, r.user_id));
     return renderHtml(c, gdprDeletionsPage(user, { requests, message, isError }));
   }, 'gdpr.manage'));
 
   app.post('/admin/gdpr/deletions/:id/approve', requireAuth(async (c: any, user: any) => {
     const id = Number(c.req.param('id'));
     if (Number.isNaN(id)) return redirectWithMessage(c, '/admin/gdpr/deletions', 'ID inválido.', true);
+    const delReq = getDeletionRequestById(id);
+    if (!delReq || !sameTenantScope(user, delReq.user_id)) return redirectWithMessage(c, '/admin/gdpr/deletions', 'Solicitud no encontrada.', true);
     approveDeletionRequest(id, user.id);
     audit(c, 'approve', 'gdpr_deletion_request', String(id), 'Solicitud de eliminación aprobada');
     return redirectWithMessage(c, '/admin/gdpr/deletions', 'Solicitud aprobada.');
@@ -190,6 +212,8 @@ export function registerGdprRoutes(
   app.post('/admin/gdpr/deletions/:id/reject', requireAuth(async (c: any, user: any) => {
     const id = Number(c.req.param('id'));
     if (Number.isNaN(id)) return redirectWithMessage(c, '/admin/gdpr/deletions', 'ID inválido.', true);
+    const delReq = getDeletionRequestById(id);
+    if (!delReq || !sameTenantScope(user, delReq.user_id)) return redirectWithMessage(c, '/admin/gdpr/deletions', 'Solicitud no encontrada.', true);
     const body = await c.req.parseBody();
     rejectDeletionRequest(id, user.id, String(body.reason || '').trim());
     audit(c, 'reject', 'gdpr_deletion_request', String(id), 'Solicitud de eliminación rechazada');
@@ -199,6 +223,8 @@ export function registerGdprRoutes(
   app.post('/admin/gdpr/deletions/:id/execute', requireAuth(async (c: any, user: any) => {
     const id = Number(c.req.param('id'));
     if (Number.isNaN(id)) return redirectWithMessage(c, '/admin/gdpr/deletions', 'ID inválido.', true);
+    const delReq = getDeletionRequestById(id);
+    if (!delReq || !sameTenantScope(user, delReq.user_id)) return redirectWithMessage(c, '/admin/gdpr/deletions', 'Solicitud no encontrada.', true);
     try {
       const { summary } = executeDeletionRequest(id, user.id);
       audit(c, 'delete', 'gdpr_deletion_request', String(id), `Eliminación ejecutada: ${JSON.stringify(summary)}`);
@@ -214,6 +240,9 @@ export function registerGdprRoutes(
   app.get('/admin/api/gdpr/inventory/:userId', requireAuth(async (c: any, user: any) => {
     const userId = Number(c.req.param('userId'));
     if (Number.isNaN(userId)) return c.json({ error: 'ID inválido.' }, 400);
+    if (userId !== user.id && !(hasPermission(user.id, 'gdpr.manage') && sameTenantScope(user, userId))) {
+      return c.json({ error: 'Sin permiso.' }, 403);
+    }
     const inventory = buildPersonalDataInventory(userId);
     return c.json({ success: true, inventory });
   }, 'gdpr.view'));

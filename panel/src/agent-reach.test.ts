@@ -11,6 +11,7 @@ import { mkdtempSync, writeFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { getAgentReachStatus, readWebPage, readYouTube } from './agent-reach';
+import { agentReachPage } from './agent-reach-views';
 
 describe('Agent-Reach adapter', () => {
   it('returns not installed when agent-reach is missing', () => {
@@ -60,5 +61,16 @@ describe('Agent-Reach adapter', () => {
       else process.env.RETEIA_AGENT_REACH_PATH = original;
       rmSync(tmpDir, { recursive: true, force: true });
     }
+  });
+});
+
+const XSS_G6 = '<img src=x onerror=alert(1)>';
+
+describe('agentReachPage escaping (kimi review)', () => {
+  it('escapes status.error and status.version', () => {
+    expect(agentReachPage({}, { installed: false, error: XSS_G6 })).not.toContain(XSS_G6);
+    const ok = agentReachPage({}, { installed: true, version: XSS_G6 });
+    expect(ok).not.toContain(XSS_G6);
+    expect(ok).toContain('&lt;img src=x onerror=alert(1)&gt;');
   });
 });

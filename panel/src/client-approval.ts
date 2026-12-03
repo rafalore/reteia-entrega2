@@ -29,7 +29,10 @@ export function generateClientPreviewToken(draftId: number, updatedAt: string): 
   const secret = getClientPreviewSecret();
   const expiresAt = new Date(Date.now() + CLIENT_PREVIEW_TOKEN_TTL_MS);
   const expiresAtSec = Math.floor(expiresAt.getTime() / 1000);
-  const signature = createHmac('sha256', secret).update(`${draftId}|${updatedAt}`).digest('hex');
+  // The expiry is part of the HMAC (1013 MED): unsigned, a captured link could
+  // be re-dated forever and the feedback action (which does not bump
+  // updated_at) replayed indefinitely.
+  const signature = createHmac('sha256', secret).update(`${draftId}|${updatedAt}|${expiresAtSec}`).digest('hex');
   const token = `${expiresAtSec}|${signature}`;
   return { token, expiresAt: expiresAt.toISOString() };
 }
@@ -41,7 +44,8 @@ export function verifyClientPreviewToken(draftId: number, updatedAt: string, tok
   if (!expiresAtSec || !signature) return false;
   const expiresAt = parseInt(expiresAtSec, 10);
   if (isNaN(expiresAt) || Date.now() > expiresAt * 1000) return false;
-  const expected = createHmac('sha256', secret).update(`${draftId}|${updatedAt}`).digest('hex');
+  if (!/^\d+$/.test(expiresAtSec)) return false;
+  const expected = createHmac('sha256', secret).update(`${draftId}|${updatedAt}|${expiresAtSec}`).digest('hex');
   if (expected.length !== signature.length) return false;
   return timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
 }

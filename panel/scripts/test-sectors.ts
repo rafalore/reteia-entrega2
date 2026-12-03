@@ -59,7 +59,7 @@ export const SECTORS: Record<string, SectorDef> = {
       'security', 'security-hardening', 'security-scan', 'security-smoke', 'security-audit', 'hardening-audit',
       'rbac-permissions', 'rbac-seed', 'features', 'entitlements', 'license', 'quotas',
       'dashboard', 'updates', 'server-settings', 'media-settings',
-      'native-bridge', 'extension-api', 'integration', 'gdpr', 'embed',
+      'native-bridge', 'extension-api', 'integration', 'gdpr', 'gdpr-routes', 'embed',
       'client-approval', 'collision', 'collision-integration', 'coediting',
       'draft-locks', 'asset-relations', 'pwa', 'responsive', 'accessibility', 'sidebar-rail', 'menu-llm-item',
       'html-utils', 'social-utils', 'media-upload', 'upload-image-endpoint', 'test-state', 'test-isolation', 'ds-tokens',
@@ -99,7 +99,7 @@ export const SECTORS: Record<string, SectorDef> = {
       'grammar-checker', 'draft-improver', 'plagiarism', 'ai-writers', 'guardrails',
       'quality-guardrails', 'research', 'research-advisor', 'audio-generation',
       'byok', 'time-context', 'llm-guardrails-prompt', 'llm-router-default', 'embedding-space',
-      'redteam2-classic-ssrf',
+      'redteam2-classic-ssrf', 'content-routes-review',
       'llm-carrusel', 'llm-schema', 'llm-cag', 'evals', 'lora-pipeline',
       'llm-groq', 'slm-precompress', 'llm-fallback-chain',
     ],
@@ -223,7 +223,7 @@ export const SECTORS: Record<string, SectorDef> = {
       'email-sender', 'email-templates', 'automation-webhooks', 'webhooks', 'webhook-dedupe',
       'email-channel-reteamailing',
       'jobs', 'jobs-routes', 'backup', 'redteam2-classic-webhooks',
-      'cw202-nav-slack-signing-secret',
+      'cw202-nav-slack-signing-secret', 'kimi-g3-review',
     ],
     sourcePrefixes: [
       'wordpress-connector', 'crm-connectors', 'influencer-crm', 'looker-studio',
@@ -246,8 +246,8 @@ export const SECTORS: Record<string, SectorDef> = {
   },
   ads: {
     description: 'Ads module: AI, UI, job queue, rate limiter, comment sync, Instagram boost',
-    tests: ['ads', 'ads-ai', 'ads-ui', 'ads-video', 'ads-instagram-boost', 'ads-job-queue', 'ads-rate-limiter', 'ad-comments'],
-    sourcePrefixes: ['ads', 'ads-ai', 'ads-ui', 'ads-video', 'ads-instagram-boost', 'ads-job-queue', 'ads-rate-limiter', 'ad-comments'],
+    tests: ['ads', 'ads-ai', 'ads-ui', 'ads-video', 'ads-tenant-refs', 'ads-instagram-boost', 'ads-job-queue', 'ads-rate-limiter', 'ad-comments'],
+    sourcePrefixes: ['ads', 'ads-ai', 'ads-ui', 'ads-video', 'ads-tenant-refs', 'ads-instagram-boost', 'ads-job-queue', 'ads-rate-limiter', 'ad-comments'],
     sourceDirs: [],
   },
   media: {

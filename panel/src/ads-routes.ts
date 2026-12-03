@@ -345,21 +345,23 @@ const metricsFilterSchema = z.object({
 /**
  * findAdSetByExternal - Load an ad set by its external network identifier.
  * @param externalId - External ad set id.
+ * @param tenantId - Tenant that owns the synced campaign (matches never cross tenants).
  * @returns Local ad set or undefined.
  */
-function findAdSetByExternal(externalId: string): AdSet | undefined {
+function findAdSetByExternal(externalId: string, tenantId: string): AdSet | undefined {
   if (!externalId) return undefined;
-  return db.prepare('SELECT * FROM ad_sets WHERE external_adset_id = ? LIMIT 1').get(externalId) as AdSet | undefined;
+  return db.prepare('SELECT * FROM ad_sets WHERE external_adset_id = ? AND tenant_id = ? LIMIT 1').get(externalId, tenantId) as AdSet | undefined;
 }
 
 /**
  * findAdByExternal - Load an ad by its external network identifier.
  * @param externalId - External ad id.
+ * @param tenantId - Tenant that owns the synced campaign (matches never cross tenants).
  * @returns Local ad or undefined.
  */
-function findAdByExternal(externalId: string): Ad | undefined {
+function findAdByExternal(externalId: string, tenantId: string): Ad | undefined {
   if (!externalId) return undefined;
-  return db.prepare('SELECT * FROM ads WHERE external_ad_id = ? LIMIT 1').get(externalId) as Ad | undefined;
+  return db.prepare('SELECT * FROM ads WHERE external_ad_id = ? AND tenant_id = ? LIMIT 1').get(externalId, tenantId) as Ad | undefined;
 }
 
 /**
@@ -440,6 +442,7 @@ adsRoutes.post('/campaigns/new', requirePermission('ads.manage'), async (c) => {
   }
 
   const data = parsed.data;
+  if (forbiddenForTenant(c, 'ad_accounts', data.ad_account_id)) return c.text('Prohibido', 403);
   const campaign = createAdCampaign({
     tenantId: tinsert(c),
     adAccountId: data.ad_account_id,
@@ -565,7 +568,7 @@ adsRoutes.post('/campaigns/:id/sync', requirePermission('ads.manage'), async (c)
     for (const item of adSetsResult.items) {
       const externalId = String(item.id || '');
       if (!externalId) continue;
-      const existing = findAdSetByExternal(externalId);
+      const existing = findAdSetByExternal(externalId, campaign.tenant_id || 'default');
       const status = mapApiStatus(item.status);
       const budget = numberOrZero(item.daily_budget ?? item.lifetime_budget ?? item.budget_amount);
       const bid = numberOrZero(item.bid_amount);
@@ -618,7 +621,7 @@ adsRoutes.post('/campaigns/:id/sync', requirePermission('ads.manage'), async (c)
 
       const status = mapApiStatus(item.status);
       const creativeId = item.creative?.id ? String(item.creative.id) : null;
-      const existing = findAdByExternal(externalId);
+      const existing = findAdByExternal(externalId, campaign.tenant_id || 'default');
 
       if (existing) {
         // Keep the existing creative unless the remote ad explicitly references one.
@@ -700,6 +703,8 @@ adsRoutes.post('/adsets/new', requirePermission('ads.manage'), async (c) => {
     placementJson = JSON.parse(data.placement_json || '{}');
   } catch { /* ignore */ }
 
+  if (forbiddenForTenant(c, 'ad_campaigns', data.campaign_id)) return c.text('Prohibido', 403);
+  if (data.audience_id && forbiddenForTenant(c, 'audience_segments', data.audience_id)) return c.text('Prohibido', 403);
   const adset = createAdSet({
     tenantId: tinsert(c),
     campaignId: data.campaign_id,
@@ -753,6 +758,7 @@ adsRoutes.post('/adsets/:id/edit', requirePermission('ads.manage'), async (c) =>
     placementJson = JSON.parse(data.placement_json || '{}');
   } catch { /* ignore */ }
 
+  if (data.audience_id && forbiddenForTenant(c, 'audience_segments', data.audience_id)) return c.text('Prohibido', 403);
   updateAdSet(id, {
     name: data.name,
     status: data.status,
@@ -826,6 +832,7 @@ adsRoutes.post('/audiences/new', requirePermission('ads.manage'), async (c) => {
     sourceJson = JSON.parse(data.source_json || '{}');
   } catch { /* ignore */ }
 
+  if (forbiddenForTenant(c, 'ad_accounts', data.ad_account_id)) return c.text('Prohibido', 403);
   const audience = createAudienceSegment({
     tenantId: tinsert(c),
     adAccountId: data.ad_account_id,
@@ -947,6 +954,7 @@ adsRoutes.post('/creatives/new', requirePermission('ads.manage'), async (c) => {
     assetIds = Array.isArray(parsedAssets) ? parsedAssets : [];
   } catch { /* ignore */ }
 
+  if (forbiddenForTenant(c, 'ad_accounts', data.ad_account_id)) return c.text('Prohibido', 403);
   const creative = createAdCreative({
     tenantId: tinsert(c),
     adAccountId: data.ad_account_id,
@@ -1071,6 +1079,8 @@ adsRoutes.post('/ads/new', requirePermission('ads.manage'), async (c) => {
   }
 
   const data = parsed.data;
+  if (forbiddenForTenant(c, 'ad_sets', data.ad_set_id)) return c.text('Prohibido', 403);
+  if (data.creative_id && forbiddenForTenant(c, 'ad_creatives', data.creative_id)) return c.text('Prohibido', 403);
   const ad = createAd({
     tenantId: tinsert(c),
     adSetId: data.ad_set_id,
@@ -1113,6 +1123,8 @@ adsRoutes.post('/ads/:id/edit', requirePermission('ads.manage'), async (c) => {
   }
 
   const data = parsed.data;
+  if (forbiddenForTenant(c, 'ad_sets', data.ad_set_id)) return c.text('Prohibido', 403);
+  if (data.creative_id && forbiddenForTenant(c, 'ad_creatives', data.creative_id)) return c.text('Prohibido', 403);
   updateAd(id, {
     ad_set_id: data.ad_set_id,
     creative_id: data.creative_id,
@@ -1154,20 +1166,21 @@ adsRoutes.get('/metrics', requirePermission('ads.view'), (c) => {
   const message = c.req.query('message') || undefined;
   const isError = c.req.query('error') === '1';
 
+  const campaigns = listAdCampaigns({ tenantId: tscope(c) });
+  const accountCampaignIds = new Set(campaigns.filter((cp) => cp.ad_account_id === accountId).map((cp) => cp.id));
   const metrics = getAdMetrics({
     adId,
     campaignId,
     adsetId,
     tenantId: tscope(c),
   }).filter((m) => {
-    if (accountId !== undefined && !m.network) return false;
+    if (accountId !== undefined && !accountCampaignIds.has(m.campaign_id)) return false;
     if (since && m.metric_date < since) return false;
     if (until && m.metric_date > until) return false;
     return true;
   });
 
   const accounts = getAdAccounts({ tenantId: tscope(c) });
-  const campaigns = listAdCampaigns({ tenantId: tscope(c) });
   const adsets = listAdSets({ tenantId: tscope(c) });
   const ads = listAds({ tenantId: tscope(c) });
 
@@ -1449,7 +1462,7 @@ adsRoutes.post('/creatives/:id/push', requirePermission('ads.manage'), async (c)
   const creative = getAdCreativeById(id, tscope(c));
   if (!creative) return c.notFound();
 
-  const account = getAdAccountById(creative.ad_account_id);
+  const account = getAdAccountById(creative.ad_account_id, tscope(c));
   if (!account) return c.notFound();
 
   const connector = getAdsConnector(account.channel);
@@ -1701,7 +1714,7 @@ adsRoutes.post('/creatives/:id/toggle-status', requirePermission('ads.manage'), 
     return redirectWithMessage(c, `/admin/ads/creatives/${id}`, `Estado actualizado a ${nextStatus}`);
   }
 
-  const account = getAdAccountById(creative.ad_account_id);
+  const account = getAdAccountById(creative.ad_account_id, tscope(c));
   if (!account) return c.notFound();
 
   const connector = getAdsConnector(account.channel);
@@ -1821,7 +1834,7 @@ adsRoutes.post('/queue/process', requirePermission('ads.manage'), async (c) => {
 
 adsRoutes.get('/recommendations', requirePermission('ads.view'), (c) => {
   const user = getUser(c);
-  const recommendations = getAdsRecommendations();
+  const recommendations = getAdsRecommendations(20, tscope(c));
   return renderHtml(c, views.adsRecommendationsPage(user, recommendations));
 });
 
@@ -1923,6 +1936,7 @@ adsRoutes.post('/ads/:id/ab-test/winner', requirePermission('ads.manage'), async
   if (Number.isNaN(winnerAdId) || winnerAdId <= 0) {
     return redirectWithMessage(c, `/admin/ads/ads/${id}/ab-test`, 'Ganador inválido', true);
   }
+  if (!getAbTestAdVariants(ad.ab_test_id).some((v) => v.id === winnerAdId) || !getAdById(winnerAdId, tscope(c))) return c.notFound();
   pickAdAbTestWinner(ad.ab_test_id, winnerAdId);
   updateAdStatus(winnerAdId, 'active');
   audit(c, 'update', 'ads_ab_test', ad.ab_test_id, `Usuario ${user.username}: ganador ad ${winnerAdId}`);
@@ -2380,14 +2394,14 @@ adsRoutes.get('/combined-report', requirePermission('ads.view'), (c) => {
     FROM linkedin_analytics la
     JOIN publications p ON p.id = la.publication_id
     WHERE la.fetched_at >= ? AND la.fetched_at <= ?${organicTenantFilter}
-  `).get(...organicTenantParams, `${since}T00:00:00.000Z`, `${until}T23:59:59.999Z`) as { impressions: number; clicks: number; engagement: number };
+  `).get(`${since}T00:00:00.000Z`, `${until}T23:59:59.999Z`, ...organicTenantParams) as { impressions: number; clicks: number; engagement: number };
 
   const organicReach = db.prepare(`
     SELECT COUNT(DISTINCT p.id) as reach
     FROM publications p
     JOIN linkedin_analytics la ON la.publication_id = p.id
     WHERE la.fetched_at >= ? AND la.fetched_at <= ?${organicTenantFilter}
-  `).get(...organicTenantParams, `${since}T00:00:00.000Z`, `${until}T23:59:59.999Z`) as { reach: number };
+  `).get(`${since}T00:00:00.000Z`, `${until}T23:59:59.999Z`, ...organicTenantParams) as { reach: number };
 
   return renderHtml(
     c,

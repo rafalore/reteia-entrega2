@@ -28,6 +28,7 @@
  */
 
 import { promises as dnsPromises } from 'node:dns';
+import { isIP } from 'node:net';
 
 // ---------------------------------------------------------------------------
 // errors
@@ -289,6 +290,40 @@ function sameAddressSet(
   return true;
 }
 
+/**
+ * @summary Pin a request to an already validated IP (anti DNS rebinding).
+ *
+ * The URL host is replaced by the validated address so the transport never
+ * re-resolves DNS; the Host header keeps the original authority and, for
+ * https, `tls.serverName` keeps SNI and certificate verification bound to the
+ * original hostname (verified on Bun 1.3). IP-literal URLs are returned as-is.
+ * Always sets redirect:'manual'.
+ *
+ * @param url - Original URL (already validated).
+ * @param address - One validated address for that URL's hostname.
+ * @param init - Request options to extend.
+ * @returns The URL and init to pass to fetch().
+ */
+export function pinRequest(
+  url: string,
+  address: { address: string; family: number },
+  init: RequestInit = {},
+): { url: string; init: RequestInit } {
+  const parsed = new URL(url);
+  if (isIP(parsed.hostname.replace(/^\[|\]$/g, '')) !== 0) {
+    return { url, init: { ...init, redirect: 'manual' } };
+  }
+  const target = new URL(parsed.toString());
+  target.hostname = address.family === 6 ? `[${address.address}]` : address.address;
+  const headers = new Headers(init.headers);
+  headers.set('host', parsed.host);
+  const pinned: RequestInit & { tls?: Record<string, unknown> } = { ...init, headers, redirect: 'manual' };
+  if (parsed.protocol === 'https:') {
+    pinned.tls = { ...((init as { tls?: Record<string, unknown> }).tls ?? {}), serverName: parsed.hostname };
+  }
+  return { url: target.toString(), init: pinned };
+}
+
 // ---------------------------------------------------------------------------
 // guarded fetch
 // ---------------------------------------------------------------------------
@@ -323,7 +358,8 @@ export async function fetchGuardedText(url: string, opts: SsrfGuardOptions = {})
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     let res: Response;
     try {
-      res = await fetch(current, {
+      // A5/1013: connect to the validated IP (no second DNS resolution).
+      const pinned = pinRequest(current, asserted.addresses[0], {
         redirect: 'manual',
         signal: controller.signal,
         headers: {
@@ -331,6 +367,7 @@ export async function fetchGuardedText(url: string, opts: SsrfGuardOptions = {})
           accept: 'text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.1',
         },
       });
+      res = await fetch(pinned.url, pinned.init);
     } catch (err) {
       clearTimeout(timer);
       const msg = err instanceof Error ? err.message : String(err);

@@ -437,3 +437,85 @@ describe('Client approval preview', () => {
     expect(data.expiresSoon).toBe(false);
   });
 });
+
+describe('client-preview token hardening (1013 MED / LOW-MED)', () => {
+  it('rejects a token whose expiry was re-dated (expiry is signed)', async () => {
+    const draftId = await createDraft();
+    const token = await getClientToken(draftId);
+    const [, sig] = token.split('|');
+    const forged = `${Math.floor(Date.now() / 1000) + 10 * 365 * 86400}|${sig}`;
+    const res = await publicRequest('GET', `/admin/review/${draftId}/client-preview?token=${encodeURIComponent(forged)}`);
+    expect(res.status).toBe(404);
+    const form = new URLSearchParams({ action: 'feedback', comment: 'replay' });
+    const post = await publicRequest('POST', `/admin/review/${draftId}/client-preview?token=${encodeURIComponent(forged)}`, form);
+    expect(post.status).toBe(404);
+  });
+
+  it('rejects an expired token (feedback replay bounded by the TTL)', async () => {
+    const { generateClientPreviewToken, verifyClientPreviewToken } = await import('./client-approval');
+    const draft = db.prepare('SELECT id, updated_at FROM drafts WHERE id = ?').get(await createDraft()) as { id: number; updated_at: string };
+    const { token } = generateClientPreviewToken(draft.id, draft.updated_at);
+    expect(verifyClientPreviewToken(draft.id, draft.updated_at, token)).toBe(true);
+    const realNow = Date.now;
+    Date.now = () => realNow() + 8 * 24 * 60 * 60 * 1000;
+    try {
+      expect(verifyClientPreviewToken(draft.id, draft.updated_at, token)).toBe(false);
+    } finally {
+      Date.now = realNow;
+    }
+  });
+
+  it('approve always kills the old token (same second) and the dead link ends in 404', async () => {
+    const draftId = await createDraft();
+    const token = await getClientToken(draftId);
+    const url = `/admin/review/${draftId}/client-preview?token=${encodeURIComponent(token)}`;
+    const res = await publicRequest('POST', url, new URLSearchParams({ action: 'approve' }));
+    expect(res.status).toBe(302);
+    // Old token is dead immediately, for GET and POST (no redirect loop).
+    expect((await publicRequest('GET', url)).status).toBe(404);
+    expect((await publicRequest('POST', url, new URLSearchParams({ action: 'feedback', comment: 'x' }))).status).toBe(404);
+    // The confirmation redirect carries a fresh, working token.
+    const loc = res.headers.get('location') || '';
+    expect(loc).not.toContain(encodeURIComponent(token));
+    expect((await publicRequest('GET', loc)).status).toBe(200);
+  });
+
+  it('empty feedback redirect uses message + error=1 (no duplicated error param)', async () => {
+    const draftId = await createDraft();
+    const token = await getClientToken(draftId);
+    const res = await publicRequest('POST', `/admin/review/${draftId}/client-preview?token=${encodeURIComponent(token)}`, new URLSearchParams({ action: 'feedback', comment: '' }));
+    expect(res.status).toBe(302);
+    const q = new URL(res.headers.get('location') || '', 'http://localhost').searchParams;
+    expect(q.getAll('error')).toEqual(['1']);
+    expect(q.get('message')).toBe('El comentario no puede estar vacío.');
+  });
+
+  it('rate-limits POSTs per draft (feedback replay bound)', async () => {
+    const { resetRateLimits } = await import('./security');
+    resetRateLimits();
+    const draftId = await createDraft();
+    const token = await getClientToken(draftId);
+    const url = `/admin/review/${draftId}/client-preview?token=${encodeURIComponent(token)}`;
+    for (let i = 0; i < 10; i++) {
+      expect((await publicRequest('POST', url, new URLSearchParams({ action: 'feedback', comment: `c${i}` }))).status).toBe(302);
+    }
+    expect((await publicRequest('POST', url, new URLSearchParams({ action: 'feedback', comment: 'replay' }))).status).toBe(429);
+    resetRateLimits();
+  });
+
+  it('the preview token is redacted when a URL is logged', async () => {
+    const { maskText } = await import('./logger');
+    const draftId = await createDraft();
+    const token = await getClientToken(draftId);
+    const line = maskText(`GET /admin/review/${draftId}/client-preview?token=${encodeURIComponent(token)}`);
+    expect(line).not.toContain(token.split('|')[1]);
+  });
+
+  it('serves the preview with Referrer-Policy: no-referrer', async () => {
+    const draftId = await createDraft();
+    const token = await getClientToken(draftId);
+    const res = await publicRequest('GET', `/admin/review/${draftId}/client-preview?token=${encodeURIComponent(token)}`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('referrer-policy')).toBe('no-referrer');
+  });
+});

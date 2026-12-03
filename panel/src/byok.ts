@@ -35,7 +35,7 @@
 import type { Database } from 'bun:sqlite';
 import { db } from './db';
 import { encryptSecret, decryptSecret } from './crypto';
-import { assertUrlAllowed } from './security';
+import { assertUrlAllowed, pinnedFetch } from './security';
 import { getCurrentTenantId, DEFAULT_TENANT_ID } from './tenant';
 import { logger } from './logger';
 import { withTimeContext } from './time-context';
@@ -552,7 +552,7 @@ export async function callByokProvider(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const response = await fetch(url, {
+    const response = await pinnedFetch(url, {
       method: 'POST',
       headers,
       signal: controller.signal,

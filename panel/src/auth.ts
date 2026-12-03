@@ -148,8 +148,9 @@ export function validatePasswordPolicy(password: string): { valid: boolean; erro
 /**
  * @summary Verify a time-based one-time password (TOTP) token.
  *
- * Allows a window of ±2 steps to account for clock skew between the client and
- * the server.
+ * Allows a window of ±1 step (30s) to account for clock skew between the
+ * client and the server. Does NOT prevent replay: login must use
+ * verifyAndConsumeTOTP, which makes each code single-use per user.
  *
  * @param token - Six-digit TOTP code supplied by the user.
  * @param secret - Base32-encoded shared secret stored for the user.
@@ -162,8 +163,36 @@ export function verifyTOTP(token: string, secret: string): boolean {
     secret,
     encoding: 'base32',
     token,
-    window: 2,
+    window: 1,
   });
+}
+
+/**
+ * @summary Verify a TOTP code and consume its time-step (single-use per user).
+ *
+ * The accepted step is persisted in users.totp_last_step with an atomic
+ * check-and-set, so a captured code cannot be replayed (nor any older step),
+ * not even by parallel logins. Fail-closed on any error.
+ *
+ * @param userId - User the code belongs to.
+ * @param token - Six-digit TOTP code supplied by the user.
+ * @param secret - Base32-encoded shared secret stored for the user.
+ * @param atMs - Current time in ms (injectable for tests).
+ * @returns True only the first time a valid step is presented.
+ */
+export function verifyAndConsumeTOTP(userId: number, token: string, secret: string, atMs = Date.now()): boolean {
+  try {
+    const time = Math.floor(atMs / 1000);
+    const match = speakeasy.totp.verifyDelta({ secret, encoding: 'base32', token, window: 1, time });
+    if (!match) return false;
+    const step = Math.floor(time / 30) + match.delta;
+    const res = db
+      .prepare('UPDATE users SET totp_last_step = ? WHERE id = ? AND (totp_last_step IS NULL OR totp_last_step < ?)')
+      .run(step, userId, step);
+    return res.changes === 1;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -216,15 +245,28 @@ export async function createSession(user: User): Promise<{ session: string; csrf
  */
 export async function verifySession(token: string): Promise<SessionPayload | null> {
   try {
-    const { payload } = await jwtVerify(token, secret);
+    const { payload } = await jwtVerify(token, secret, { algorithms: ['HS256'] });
+    const id = Number(payload.sub);
+    // Fail-closed (1013 MED): when the user exists, its tenant comes from the
+    // users row, never from a missing/stripped claim, so a user with a tenant
+    // can never come back owner-scoped (tenant_id NULL). A token whose user is
+    // gone keeps its claims; every authorization path loads the user row and
+    // denies it anyway.
+    const row = db.prepare('SELECT tenant_id FROM users WHERE id = ?').get(id) as { tenant_id: string | null } | undefined;
+    const tenantId = row ? (row.tenant_id ?? null) : ((payload.tenant_id as string | undefined) ?? null);
+    let partnerId: string | null = null;
+    if (tenantId) {
+      partnerId = tenantId === payload.tenant_id
+        ? ((payload.partner_id as string | undefined) ?? null)
+        : ((db.prepare('SELECT partner_id FROM tenants WHERE id = ?').get(tenantId) as { partner_id: string | null } | undefined)?.partner_id ?? null);
+    }
     return {
-      id: Number(payload.sub),
+      id,
       username: String(payload.username),
       role: String(payload.role),
       csrf: String(payload.csrf || ''),
-      // Tokens emitidos antes de S1 no traen los claims multi-tenant.
-      tenantId: (payload.tenant_id as string | undefined) ?? null,
-      partnerId: (payload.partner_id as string | undefined) ?? null,
+      tenantId,
+      partnerId,
     };
   } catch {
     return null;

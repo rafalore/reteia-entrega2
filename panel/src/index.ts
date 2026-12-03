@@ -172,7 +172,7 @@ import {
 import { syncActiveListeningQueries, importListeningMentions, parseCsvMentions } from './listening-collector';
 import { analyzeSentiment } from './sentiment';
 import { renderComposition, normalizeLayer } from './image-composer';
-import { verifyPassword, verifyTOTP, createSession, verifySession, getUserByUsername, getUserById, getAllUsers, createUser, updateUser, updateUserProfile, deleteUser, generateTOTPSecret, PENDING_TOTP } from './auth';
+import { verifyPassword, verifyTOTP, verifyAndConsumeTOTP, createSession, verifySession, getUserByUsername, getUserById, getAllUsers, createUser, updateUser, updateUserProfile, deleteUser, generateTOTPSecret, PENDING_TOTP } from './auth';
 import * as twofa from './twofa';
 import { generateContent, buildSystemPrompt, buildSystemPromptWithQuality, listOllamaModels, listOpenRouterModels, listOpenAiCompatibleModels, isOpenAiCompatible, testLlmConfig, precompressContextWithSlm } from './llm';
 import { sendEmail, testEmailProvider, sendCampaign, scheduleCampaign, processDueEmailCampaigns, sendTestEmail } from './email-sender';
@@ -769,7 +769,8 @@ app.use('/admin/*', featureGateMiddleware());
 const agentMediation: MiddlewareHandler = async (c, next) => {
   if (c.req.method === 'GET' || c.req.method === 'HEAD' || c.req.method === 'OPTIONS' || !coworkStrict()) return next();
   // Sensitive routes belong to the HITL gate (its own trace); approved replays are traced by the gate too.
-  if ((c.req.method === 'POST' && isGatedPath(c.req.path)) || ['DELETE', 'PUT', 'PATCH'].includes(c.req.method) || c.req.header(APPROVAL_HEADER)) return next();
+  // The approval header alone never skips mediation: it is only verified (consumeApproval) on gated routes.
+  if ((c.req.method === 'POST' && isGatedPath(c.req.path)) || ['DELETE', 'PUT', 'PATCH'].includes(c.req.method)) return next();
   const user = (await getUser(c)) ?? null;
   const tctx = user ? buildTenantContext(user) : null;
   const tid = tctx && !tctx.isOwner ? tctx.tenantId : null;
@@ -1464,7 +1465,7 @@ app.post('/admin/login', async (c) => {
     return c.redirect('/admin/setup-2fa');
   }
 
-  const validTOTP = verifyTOTP(code, user.totp_secret);
+  const validTOTP = verifyAndConsumeTOTP(user.id, code, user.totp_secret);
   if (!validTOTP) {
     recordLoginAttempt(ip, username, false);
     audit(c, 'login_failed', 'auth', undefined, `Usuario ${username}`);
@@ -3602,6 +3603,8 @@ registerRepurposingRoutes(app, requireAuth, renderHtml);
 // --------------------------------------------------------------------------
 app.get('/admin/review/:id/client-preview', async (c) => {
   const id = idParam(c);
+  // Bearer token lives in the URL: never leak it via Referer (1013 LOW-MED).
+  c.header('Referrer-Policy', 'no-referrer');
   const token = String(c.req.query('token') || '');
   const draft = db.prepare('SELECT * FROM drafts WHERE id = ?').get(id) as Draft | undefined;
   if (!draft || !verifyClientPreviewToken(id, draft.updated_at, token)) {
@@ -3618,23 +3621,35 @@ app.get('/admin/review/:id/client-preview', async (c) => {
 
 app.post('/admin/review/:id/client-preview', async (c) => {
   const id = idParam(c);
+  // Bearer token lives in the URL: never leak it via Referer (1013 LOW-MED).
+  c.header('Referrer-Policy', 'no-referrer');
   const token = String(c.req.query('token') || '');
   const draft = db.prepare('SELECT * FROM drafts WHERE id = ?').get(id) as Draft | undefined;
   if (!draft || !verifyClientPreviewToken(id, draft.updated_at, token)) {
     return c.notFound();
   }
+  // Per-draft POST rate limit (1013 MED): bounds feedback replay with a captured link.
+  const rl = checkRateLimit(`client-preview:${id}`, 10, 60 * 60 * 1000);
+  if (rl.limited) return sendRateLimitResponse(c, rl);
   const body = await c.req.parseBody();
   const action = String(body.action || '');
   if (action === 'approve') {
-    db.prepare("UPDATE drafts SET status = 'approved', approved_by = 'client', updated_at = CURRENT_TIMESTAMP WHERE id = ?").run(id);
+    // Approve must always change the token binding (1013): CURRENT_TIMESTAMP has
+    // 1s resolution, so an approve in the same second kept the old link alive.
+    // Use a ms timestamp, bumped if it collides with the current value.
+    let ts = new Date().toISOString().replace('T', ' ').slice(0, 23);
+    if (ts === draft.updated_at) ts = new Date(Date.parse(ts.replace(' ', 'T') + 'Z') + 1).toISOString().replace('T', ' ').slice(0, 23);
+    db.prepare("UPDATE drafts SET status = 'approved', approved_by = 'client', updated_at = ? WHERE id = ?").run(ts, id);
     void triggerAutomationOutbound('draft.approved', { draft_id: id, title: draft.title, approved_by: 'client' });
     await notifyClientApprovalDecision(draft, 'approved', { origin: new URL(c.req.url).origin });
-    return c.redirect(`/admin/review/${id}/client-preview?token=${encodeURIComponent(token)}&message=${encodeURIComponent('Borrador aprobado. Gracias por tu revisión.')}`);
+    // The submitted token is now dead; the confirmation is shown with a fresh one.
+    const fresh = generateClientPreviewToken(id, ts).token;
+    return c.redirect(`/admin/review/${id}/client-preview?token=${encodeURIComponent(fresh)}&message=${encodeURIComponent('Borrador aprobado. Gracias por tu revisión.')}`);
   }
   if (action === 'feedback') {
     const comment = String(body.comment || '').trim();
     if (!comment) {
-      return c.redirect(`/admin/review/${id}/client-preview?token=${encodeURIComponent(token)}&error=${encodeURIComponent('El comentario no puede estar vacío.')}&error=1`);
+      return c.redirect(`/admin/review/${id}/client-preview?token=${encodeURIComponent(token)}&message=${encodeURIComponent('El comentario no puede estar vacío.')}&error=1`);
     }
     // Client feedback is stored in publication_feedback using a neutral rating (3) as a placeholder
     // because the table requires a rating. The created_by='client' value distinguishes it.

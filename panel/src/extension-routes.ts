@@ -206,9 +206,9 @@ export function registerExtensionRoutes(
       return c.text('El ZIP no existe. Ejecutá bun run scripts/package-extension.ts primero.', 404);
     }
     const file = Bun.file(ZIP_PATH);
-    c.header('Content-Type', 'application/zip');
-    c.header('Content-Disposition', 'attachment; filename="browser-extension.zip"');
-    // Return the raw ZIP stream as an attachment for manual extension installation.
-    return new Response(file);
+    // Headers go in the Response init: c.header() is not merged into a raw Response (kimi review).
+    return new Response(file, {
+      headers: { 'Content-Type': 'application/zip', 'Content-Disposition': 'attachment; filename="browser-extension.zip"' },
+    });
   }, 'settings.view'));
 }

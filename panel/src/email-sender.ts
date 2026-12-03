@@ -20,6 +20,7 @@ import { logger } from './logger';
 import { getEffectiveBrand } from './brand';
 import { hasFeature } from './features';
 import { config } from './config';
+import { assertUrlAllowed } from './security';
 
 export type EmailSenderResult = {
   success: boolean;
@@ -184,6 +185,11 @@ async function sendWithSmtp(config: EmailConfig, options: SendEmailOptions): Pro
 }
 
 async function sendWithProvider(config: EmailConfig, options: SendEmailOptions): Promise<EmailSenderResult> {
+  // SSRF guard: a custom endpoint is user-supplied; block private/loopback targets (fail-closed).
+  if (config.endpoint) {
+    const ssrfError = await assertUrlAllowed(config.endpoint);
+    if (ssrfError) return { success: false, provider: config.provider, error: ssrfError };
+  }
   switch (config.provider) {
     case 'brevo':
       return sendWithBrevo(config, options);
@@ -205,11 +211,21 @@ async function sendWithProvider(config: EmailConfig, options: SendEmailOptions):
   }
 }
 
-export async function sendTestEmail(config: EmailConfig, to: string): Promise<EmailSenderResult> {
+export async function sendTestEmail(
+  config: EmailConfig,
+  to: string,
+  content?: { subject: string; html: string },
+): Promise<EmailSenderResult> {
   const brand = getEffectiveBrand();
   const whiteLabel = await hasFeature('white_label');
   const senderName = whiteLabel ? (brand.company_name || brand.panel_title || 'Panel') : 'Reteia';
-  const result = await sendWithProvider(config, {
+  // Draft test: send the draft's own subject/body when provided; otherwise a generic connection test.
+  const result = await sendWithProvider(config, content ? {
+    to,
+    subject: content.subject,
+    textBody: htmlToPlainText(content.html),
+    htmlBody: content.html,
+  } : {
     to,
     subject: `Test de conexión - ${senderName}`,
     textBody: `Este es un email de prueba enviado desde el panel de ${senderName}. Si lo recibiste, la configuración funciona correctamente.`,

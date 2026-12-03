@@ -200,7 +200,8 @@ function emit(fn: (...a: unknown[]) => void, severity: 'INFO' | 'WARN' | 'ERROR'
     fn(line);
   }
   else {
-    try { fn(...redactArgs(args)); } catch { fn('[REDACTION_ERROR]'); }
+    // Plain mode: CR/LF in string args are escaped so one call = one line (log forging, 1013 LOW).
+    try { fn(...redactArgs(args).map((a) => (typeof a === 'string' ? a.replace(/\r/g, '\\r').replace(/\n/g, '\\n') : a))); } catch { fn('[REDACTION_ERROR]'); }
   }
 }
 

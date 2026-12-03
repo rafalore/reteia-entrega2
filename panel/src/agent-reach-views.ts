@@ -8,6 +8,8 @@
  * License: MIT
  */
 
+import { escapeHtml } from './accessibility';
+
 /**
  * agentReachPage - Render the Agent-Reach research page.
  * @param user - Current authenticated user.
@@ -20,7 +22,7 @@ export function agentReachPage(
 ): string {
   const statusHtml = status
     ? `<div class="mb-4 p-3 rounded ${status.installed ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}">
-         ${status.installed ? `✅ Agent-Reach instalado (${status.version})` : `⚠️ ${status.error || 'Agent-Reach no instalado'}`}
+         ${status.installed ? `✅ Agent-Reach instalado (${escapeHtml(status.version ?? '')})` : `⚠️ ${escapeHtml(status.error || 'Agent-Reach no instalado')}`}
        </div>`
     : '';
 

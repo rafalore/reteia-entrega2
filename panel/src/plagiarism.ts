@@ -9,7 +9,7 @@
 import { db, getAppSetting, setAppSetting } from './db';
 import { generateEmbedding, type EmbeddingResult } from './embeddings';
 import { encryptSecret, decryptSecret } from './crypto';
-import { assertUrlAllowed } from './security';
+import { assertUrlAllowed, pinnedFetch } from './security';
 import { logger } from './logger';
 
 export interface PlagiarismMatch {
@@ -178,7 +178,7 @@ async function searchSearxNG(query: string): Promise<PlagiarismSource[]> {
     return [];
   }
   try {
-    const res = await fetch(`${base}/search?q=${encodeURIComponent(query.slice(0, 240))}&format=json`, {
+    const res = await pinnedFetch(`${base}/search?q=${encodeURIComponent(query.slice(0, 240))}&format=json`, {
       signal: AbortSignal.timeout(15000),
     });
     if (!res.ok) return [];
@@ -245,7 +245,7 @@ async function copyleaksCheck(text: string): Promise<PlagiarismResult> {
     return { score: 0, matches: [], sources: [], provider: 'copyleaks' };
   }
   try {
-    const res = await fetch(`${endpoint}/plagiarism-check`, {
+    const res = await pinnedFetch(`${endpoint}/plagiarism-check`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

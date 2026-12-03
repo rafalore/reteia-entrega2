@@ -48,5 +48,5 @@ export function registerUploadRoutes(
       const msg = err instanceof UploadError ? err.message : 'Error al guardar el archivo.';
       return c.json({ ok: false, error: msg }, 400);
     }
-  }));
+  }, 'content.seo.analyze', 'posts.edit', 'assets.manage'));
 }

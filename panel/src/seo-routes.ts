@@ -28,8 +28,8 @@ import { audit } from './rbac';
  * @param isError - Whether the message represents an error state.
  * @returns A 302 redirect response.
  */
-function redirectWithMessage(c: any, path: string, message: string, isError = false) {
-  return c.redirect(`${path}?message=${encodeURIComponent(message)}&error=${isError ? '1' : '0'}`);
+export function redirectWithMessage(c: any, path: string, message: string, isError = false) {
+  return c.redirect(`${path}${path.includes('?') ? '&' : '?'}message=${encodeURIComponent(message)}&error=${isError ? '1' : '0'}`);
 }
 
 /**
@@ -67,7 +67,7 @@ export function registerSeoRoutes(
       message,
       isError,
     }));
-  }, 'content.seo.analyze'));
+  }, 'settings.edit'));
 
   // API: analyze
   app.get('/admin/api/seo/analyze', requireAuth(async (c: any, _user: any) => {
@@ -108,6 +108,8 @@ export function registerSeoRoutes(
     if (!draftId || !analysis || typeof analysis.score !== 'number') {
       return c.json({ error: 'draft_id y analysis válido son requeridos.' }, 400);
     }
+    // Tenant-scoped lookup: never attach an analysis to another tenant's draft.
+    if (!getDraftById(draftId)) return c.json({ error: 'Borrador no encontrado.' }, 404);
     const saved = saveSeoAnalysis(draftId, keyword, analysis);
     audit(c, 'create', 'seo_analysis', String(saved.id), `Análisis SEO guardado para borrador ${draftId}`);
     return c.json({ success: true, id: saved.id });
@@ -143,7 +145,7 @@ export function registerSeoRoutes(
 
     audit(c, 'update', 'seo_settings', undefined, 'Configuración SEO actualizada');
     return redirectWithMessage(c, '/admin/seo-settings', 'Configuración SEO guardada.');
-  }, 'content.seo.analyze'));
+  }, 'settings.edit'));
 
   // Blog SEO editor: list posts, edit metadata, live scoring.
   app.get('/admin/seo-editor', requireAuth(async (c: any, user: any) => {

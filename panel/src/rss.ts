@@ -10,7 +10,7 @@ import {
   createManualDraft,
 } from './db';
 import { generateContent } from './llm';
-import { assertUrlAllowed } from './security';
+import { assertUrlAllowed, pinnedFetch } from './security';
 import { logger } from './logger';
 
 export interface RssArticle {
@@ -96,12 +96,23 @@ export async function fetchRssFeed(url: string): Promise<RssArticle[]> {
     throw new Error(ssrfError);
   }
 
-  const response = await fetch(url, {
-    headers: {
-      'User-Agent': 'Reteia RSS Bot (+https://reteia.com; feed reader)',
-      Accept: 'application/rss+xml, application/xml, text/xml, */*',
-    },
-  });
+  // SSRF (1013): pinned to the validated IP; redirects followed manually (max 3),
+  // each hop re-validated by pinnedFetch.
+  let current = url;
+  let response: Response;
+  for (let hop = 0; ; hop++) {
+    response = await pinnedFetch(current, {
+      headers: {
+        'User-Agent': 'Reteia RSS Bot (+https://reteia.com; feed reader)',
+        Accept: 'application/rss+xml, application/xml, text/xml, */*',
+      },
+    });
+    if (!(response.status >= 300 && response.status < 400)) break;
+    const location = response.headers.get('location');
+    if (!location) break;
+    if (hop >= 3) throw new Error('Demasiados redirects');
+    current = new URL(location, current).toString();
+  }
 
   if (!response.ok) {
     throw new Error(`HTTP ${response.status}: ${response.statusText}`);

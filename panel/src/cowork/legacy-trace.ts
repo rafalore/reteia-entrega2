@@ -9,7 +9,6 @@
 // A trace failure never breaks the request (the decision is still enforced by the gate/kill-switch).
 import { randomUUID } from 'node:crypto';
 import { appendTrace } from './store';
-import { APPROVAL_HEADER } from './gate-paths';
 
 const SKIP = /^\/admin\/(cowork\/|login|logout|setup-2fa|2fa\/)/;
 type Ctx = { req: { method: string; path: string; routePath?: string; param: () => Record<string, string>; header: (n: string) => string | undefined }; set?: (k: string, v: unknown) => void; get?: (k: string) => unknown };
@@ -21,7 +20,9 @@ function isWrite(c: Ctx): boolean {
 
 /** Before the handler: structured intent + agent policy decision (low-risk tier, auto-approved by policy). */
 export function mediateLegacyWrite(c: Ctx, user: { id?: number } | null, tenantId: string | null): void {
-  if (!isWrite(c) || c.req.header(APPROVAL_HEADER)) return; // approved HITL replays are already traced
+  // No skip on the client-supplied approval header: approved replays only target gated routes, which the
+  // caller already routes to the HITL gate; on any other route the header is unverified and ignored (kimi g4).
+  if (!isWrite(c)) return;
   const traceId = randomUUID().replace(/-/g, '');
   c.set?.('coworkTraceId', traceId);
   // In a middleware routePath/param() describe the middleware pattern, not the handler: use the real path.

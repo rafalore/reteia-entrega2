@@ -22,7 +22,7 @@ export function geoOptimizerPage(
 ): string {
   const statusHtml = status
     ? `<div class="mb-4 p-3 rounded ${status.installed ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}">
-         ${status.installed ? `✅ E-GEO instalado (${status.version})` : `⚠️ ${status.error || 'E-GEO no instalado'}`}
+         ${status.installed ? `✅ E-GEO instalado (${escapeHtml(status.version ?? '')})` : `⚠️ ${escapeHtml(status.error || 'E-GEO no instalado')}`}
        </div>`
     : '';
 

@@ -181,7 +181,11 @@ export function seoAssistantPage(
 
         function render(a) {
           // Build the score badge by replacing the placeholder 0 with the real score.
-          document.getElementById('seo-score-badge').innerHTML = '${scoreBadge(0).replace(/0/g, "' + a.score + '")}';
+          var badge = document.createElement('span');
+          badge.className = 'badge ' + (a.score >= 80 ? 'success' : a.score >= 50 ? 'warning' : 'error');
+          badge.style.fontSize = '1.1rem';
+          badge.textContent = a.score + '/100';
+          document.getElementById('seo-score-badge').replaceChildren(badge);
           document.getElementById('res-score').textContent = a.score;
           document.getElementById('res-score').parentElement.className = 'seo-card ' + (a.score >= 80 ? 'ok' : a.score >= 50 ? 'warn' : 'bad');
           document.getElementById('res-readability').textContent = a.readabilityScore + '/100';
@@ -485,10 +489,10 @@ export function seoEditorPage(
       (function(){
         function esc(s){ return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;'); }
 
-        var slug = ${JSON.stringify(p.slug)};
-        var siteUrl = ${JSON.stringify(siteUrl)};
-        var baseTitle = ${JSON.stringify(p.title)};
-        var heroImage = ${JSON.stringify(ogImage)};
+        var slug = ${JSON.stringify(p.slug).replace(/</g, '\\u003c')};
+        var siteUrl = ${JSON.stringify(siteUrl).replace(/</g, '\\u003c')};
+        var baseTitle = ${JSON.stringify(p.title).replace(/</g, '\\u003c')};
+        var heroImage = ${JSON.stringify(ogImage).replace(/</g, '\\u003c')};
 
         function updCounters(){
           var t = document.getElementById('seoTitle').value || baseTitle;

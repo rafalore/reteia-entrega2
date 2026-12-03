@@ -1,5 +1,5 @@
 import { getAudioConfigById } from './db';
-import { assertUrlAllowed } from './security';
+import { assertUrlAllowed, pinnedFetch } from './security';
 
 export interface AudioTestResult {
   success: boolean;
@@ -52,7 +52,7 @@ export async function testAudioConfig(configId: number): Promise<AudioTestResult
       if (ssrfError) {
         return { success: false, error: `Stable Audio error: ${ssrfError}` };
       }
-      const res = await fetch(`${url}/credits`, {
+      const res = await pinnedFetch(`${url}/credits`, {
         headers: { Authorization: `Bearer ${apiKey}` },
       });
       if (!res.ok) {
@@ -74,7 +74,7 @@ export async function testAudioConfig(configId: number): Promise<AudioTestResult
       return { success: false, error: `Local audio error: ${ssrfError}` };
     }
     try {
-      const res = await fetch(endpoint);
+      const res = await pinnedFetch(endpoint);
       if (!res.ok) {
         return { success: false, error: `Local audio HTTP ${res.status}` };
       }

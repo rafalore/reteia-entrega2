@@ -40,7 +40,7 @@ import {
 import { getActiveBrandVoiceProfile, buildBrandVoicePrompt } from './brand-voice';
 import { readFileSync } from 'fs';
 import { sniffImageMime } from './image';
-import { assertUrlAllowed } from './security';
+import { assertUrlAllowed, pinnedFetch } from './security';
 import { logger } from './logger';
 import { checkPrompt } from './guardrails';
 import { detectWritingTask, getTaskSystemPrompt, cleanModelOutput, type WritingTask } from './task-prompts';
@@ -1248,8 +1248,9 @@ export async function generateWithOllama(
   if (key) headers['Authorization'] = `Bearer ${key}`;
 
   try {
-    const response = await fetch(`${endpoint}/v1/chat/completions`, {
+    const response = await pinnedFetch(`${endpoint}/v1/chat/completions`, {
       method: 'POST',
+      redirect: 'manual', // SSRF: never follow 3xx (non-ok -> rejected below)
       headers,
       signal,
       body: JSON.stringify({
@@ -1352,8 +1353,9 @@ async function generateWithOpenAiCompatible(
   };
 
   try {
-    const response = await fetch(`${endpoint}/chat/completions`, {
+    const response = await pinnedFetch(`${endpoint}/chat/completions`, {
       method: 'POST',
+      redirect: 'manual', // SSRF: never follow 3xx
       headers,
       signal,
       body: JSON.stringify({
@@ -1916,7 +1918,7 @@ export async function listOllamaModels(apiKey?: string, url?: string): Promise<M
   const openaiError = await assertUrlAllowed(`${endpoint}/v1/models`);
   if (!openaiError) {
     try {
-      const response = await fetch(`${endpoint}/v1/models`, { headers });
+      const response = await pinnedFetch(`${endpoint}/v1/models`, { headers, redirect: 'manual' });
       if (response.ok) {
         const data = await response.json();
         const models = data.data?.map((m: any) => m.id || m.name) || [];
@@ -1932,7 +1934,7 @@ export async function listOllamaModels(apiKey?: string, url?: string): Promise<M
   }
 
   try {
-    const response = await fetch(`${endpoint}/api/tags`, { headers });
+    const response = await pinnedFetch(`${endpoint}/api/tags`, { headers, redirect: 'manual' });
     if (!response.ok) return { success: false, models: [], error: `HTTP ${response.status}` };
     const data = await response.json();
     return { success: true, models: data.models?.map((m: any) => m.name) || [] };
@@ -1982,8 +1984,9 @@ export async function listOpenAiCompatibleModels(endpoint: string, apiKey: strin
   }
 
   try {
-    const response = await fetch(`${base}/models`, {
+    const response = await pinnedFetch(`${base}/models`, {
       headers: apiKey ? { 'Authorization': `Bearer ${apiKey}` } : {},
+      redirect: 'manual', // SSRF: never follow 3xx
     });
     if (!response.ok) return { success: false, models: [], error: `HTTP ${response.status}` };
     const data = await response.json();
@@ -2099,8 +2102,9 @@ async function analyzeImageWithOpenAiCompatible(
   };
 
   try {
-    const response = await fetch(`${endpoint}/chat/completions`, {
+    const response = await pinnedFetch(`${endpoint}/chat/completions`, {
       method: 'POST',
+      redirect: 'manual', // SSRF: never follow 3xx
       headers,
       body: JSON.stringify({
         model,
@@ -2171,8 +2175,9 @@ async function analyzeImageWithOllama(
   if (apiKey) headers['Authorization'] = `Bearer ${apiKey}`;
 
   try {
-    const response = await fetch(`${endpoint}/v1/chat/completions`, {
+    const response = await pinnedFetch(`${endpoint}/v1/chat/completions`, {
       method: 'POST',
+      redirect: 'manual', // SSRF: never follow 3xx
       headers,
       body: JSON.stringify({
         model,

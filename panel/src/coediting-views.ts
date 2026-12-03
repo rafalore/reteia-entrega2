@@ -52,11 +52,11 @@ export function coeditingComposerScript(
 <script>
 (function() {
   const draftId = ${JSON.stringify(draftId)};
-  const currentUser = ${JSON.stringify(user.username)};
+  const currentUser = ${JSON.stringify(user.username).replace(/</g, '\\u003c')};
   const currentUserId = ${JSON.stringify(user.id)};
   const csrfToken = (document.cookie.match(/csrf_token=([^;]+)/) || [])[1] || '';
   const apiHeaders = { 'x-csrf-token': csrfToken, 'Content-Type': 'application/json' };
-  const fieldMap = ${JSON.stringify(fieldMap)};
+  const fieldMap = ${JSON.stringify(fieldMap).replace(/</g, '\\u003c')};
 
   // Pending remote edits debounce timer per field.
   const pendingEdits = {};

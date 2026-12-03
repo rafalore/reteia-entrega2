@@ -24,6 +24,7 @@ import {
 import { sendTestEmail, sendCampaign, scheduleCampaign } from './email-sender';
 import { markdownToHtml } from './markdown';
 import { audit } from './rbac';
+import { assertUrlAllowed } from './security';
 import { emailConfigsPage, emailConfigFormPage } from './views';
 
 /**
@@ -112,6 +113,8 @@ export function registerEmailRoutes(
     if (!name || !provider || !apiKey || !fromEmail) {
       return renderHtml(c, emailConfigFormPage(user, undefined, 'Nombre, proveedor, API key y email remitente son obligatorios.', true), 400);
     }
+    const endpointError = endpoint ? await assertUrlAllowed(endpoint) : undefined;
+    if (endpointError) return renderHtml(c, emailConfigFormPage(user, undefined, endpointError, true), 400);
 
     const cfg = createEmailConfig({ name, provider, apiKey, endpoint, fromName, fromEmail, isDefault, enabled });
     audit(c, 'create', 'email_config', cfg.id, `Configuración email ${name} creada`);
@@ -133,6 +136,8 @@ export function registerEmailRoutes(
     if (!name || !provider || !fromEmail) {
       return renderHtml(c, emailConfigFormPage(user, getEmailConfigById(id), 'Nombre, proveedor y email remitente son obligatorios.', true), 400);
     }
+    const endpointError = endpoint ? await assertUrlAllowed(endpoint) : undefined;
+    if (endpointError) return renderHtml(c, emailConfigFormPage(user, getEmailConfigById(id), endpointError, true), 400);
 
     updateEmailConfig(id, {
       name,
@@ -219,7 +224,7 @@ export function registerEmailRoutes(
     if (!config) return c.json({ error: 'No hay configuración de email activa' }, 400);
 
     const html = draft.content_html || markdownToHtml(draft.content || '');
-    const result = await sendTestEmail(config, to);
+    const result = await sendTestEmail(config, to, { subject, html });
     audit(c, 'test', 'email_campaign', draftId, result.success ? 'Test OK' : `Error: ${result.error}`);
     return c.json({
       success: result.success,
@@ -242,6 +247,10 @@ export function registerEmailRoutes(
     const audienceText = String(body.audience || '');
     const scheduledAt = String(body.scheduled_at || '').trim();
     const sendNow = body.send_now === '1' || body.send_now === 'true';
+    // A scheduled campaign needs a parseable date, or it would sit in 'scheduled' forever.
+    if (!sendNow && (!scheduledAt || Number.isNaN(Date.parse(scheduledAt)))) {
+      return c.json({ error: 'scheduled_at inválido: indicá una fecha/hora válida o send_now=1' }, 400);
+    }
 
     // Fall back to the first enabled configuration when no explicit config is chosen.
     const config = getEmailConfigById(configId) || getAllEmailConfigs().find(c => c.enabled);

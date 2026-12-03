@@ -20,6 +20,7 @@ import {
   getLatestFieldEdit,
 } from './coediting';
 import { createCoeditingApp } from './coediting-routes';
+import { coeditingComposerScript } from './coediting-views';
 
 /**
  * Cleans up rows created by co-editing tests.
@@ -413,5 +414,14 @@ describe('Co-editing SSE stream', () => {
 
     const events = await eventsPromise;
     expect(events.some((e) => e.type === 'lock-acquired' && String(e.resourceId) === String(draftId))).toBe(true);
+  });
+});
+
+describe('coeditingComposerScript escaping (kimi review)', () => {
+  it('cannot break out of the inline <script> via username or field selector', () => {
+    const evil = '</script><script>alert(1)</script>';
+    const out = coeditingComposerScript(1, { id: 1, username: evil }, [{ name: 'x', selector: evil }]);
+    expect(out.match(/<\/script>/gi)?.length).toBe(1);
+    expect(out).toContain('\\u003c/script>');
   });
 });

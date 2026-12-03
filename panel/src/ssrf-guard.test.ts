@@ -145,8 +145,11 @@ describe('fetchGuardedText', () => {
 
   it('redirect publico permitido y seguido (re-validado con DNS)', async () => {
     const calls: string[] = [];
-    globalThis.fetch = (async (input: any) => {
-      const target = String(input);
+    globalThis.fetch = (async (input: any, init: any) => {
+      // Requests are pinned to the validated IP; rebuild the logical URL from Host.
+      const logical = new URL(String(input));
+      logical.host = init.headers.get('host');
+      const target = logical.toString();
       calls.push(target);
       if (target === 'https://a.example.com/') {
         return {

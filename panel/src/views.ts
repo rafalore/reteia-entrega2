@@ -3720,11 +3720,11 @@ export function dashboardPage(
     <div class="grid">
       <div class="card">
         <h2>${icon('schedule', 20)} Próximas 5 publicaciones</h2>
-        ${dataTable([`Borrador`, `Canal`, `Estado`, `Agendada`, `<span class="sr-only">Acciones</span>`], upcomingRows)}
+        ${dataTable([`Borrador`, `Canal`, `Estado`, `Agendada`, { html: `<span class="sr-only">Acciones</span>` }], upcomingRows)}
       </div>
       <div class="card">
         <h2>${icon('settings', 20)} Estado de cuentas sociales</h2>
-        ${dataTable([`Red`, `Cuenta`, `Salud`, `Vencimiento`, `<span class="sr-only">Acciones</span>`], accountRows)}
+        ${dataTable([`Red`, `Cuenta`, `Salud`, `Vencimiento`, { html: `<span class="sr-only">Acciones</span>` }], accountRows)}
       </div>
     </div>
 

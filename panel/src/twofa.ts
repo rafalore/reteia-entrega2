@@ -23,7 +23,7 @@ import { createHash, randomInt, timingSafeEqual } from 'crypto';
 import speakeasy from 'speakeasy';
 import { db, getAppSetting } from './db';
 import { encryptSecret, decryptSecret } from './crypto';
-import { PENDING_TOTP } from './auth';
+import { PENDING_TOTP, verifyAndConsumeTOTP } from './auth';
 
 // --------------------------------------------------------------------------
 // Policy (env-driven, defaults del contrato 2fa_all_levels_v1.md)
@@ -603,7 +603,8 @@ export function verifyUserCode(
   let method: 'totp' | 'backup' | null = null;
   const code = (rawCode ?? '').trim();
   const secret = getFactorSecret(factor);
-  if (secret && verifyTOTPCode(secret, code, atMs)) {
+  // Single-use per user (1013 MED): a replayed step is rejected.
+  if (secret && /^\d{6}$/.test(code) && verifyAndConsumeTOTP(user.id, code, secret, atMs)) {
     method = 'totp';
   } else if (verifyBackupCode(user.id, code)) {
     method = 'backup';

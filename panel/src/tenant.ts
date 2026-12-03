@@ -120,19 +120,55 @@ export function withTenantFilter(
   if (!ctx.tenantId) {
     throw new Error('Tenant requerido: query sin tenant_id (fail-closed).');
   }
-  const trailing = /\b(order\s+by|group\s+by|limit\b)\b/i.exec(sql);
-  const clause = /\bwhere\b/i.test(sql)
-    ? ` AND tenant_id = ?`
-    : ` WHERE tenant_id = ?`;
-  const filtered = trailing
-    ? sql.slice(0, trailing.index).trimEnd() + clause + ' ' + sql.slice(trailing.index)
-    : sql + clause;
-  // El placeholder del tenant se inyecta tras los placeholders del WHERE/head
-  // del SQL original, no al final: los params posicionales se bindean en orden
-  // de aparicion, asi que un LIMIT ? (u otro param trailing) debe quedar DESPUES
-  // del valor del tenant en el array de params.
-  const bindAt = (sql.slice(0, trailing ? trailing.index : sql.length).match(/\?/g) ?? []).length;
+  // Scan only the OUTER query (paren depth 0, outside quotes): a WHERE/ORDER BY/LIMIT
+  // inside a subquery must never receive the tenant predicate (1013 sec-result BOLA).
+  const { where, trailing, compound } = scanOuterClauses(sql);
+  if (compound) {
+    throw new Error('Tenant filter: UNION/INTERSECT/EXCEPT no soportado (fail-closed).');
+  }
+  const end = trailing ?? sql.length;
+  const head = sql.slice(0, end).trimEnd();
+  const tail = trailing === null ? '' : ' ' + sql.slice(trailing);
+  // The original WHERE body is parenthesized so an OR inside it cannot bypass the filter.
+  const filtered = where === null
+    ? `${head} WHERE tenant_id = ?${tail}`
+    : `${head.slice(0, where)}WHERE (${head.slice(where + 5).trim()}) AND tenant_id = ?${tail}`;
+  // Positional params bind in order of appearance: the tenant value goes after the
+  // placeholders of the head and before any trailing one (e.g. LIMIT ?).
+  const bindAt = (stripQuoted(sql.slice(0, end)).match(/\?/g) ?? []).length;
   return { sql: filtered, params: [...params.slice(0, bindAt), ctx.tenantId, ...params.slice(bindAt)] };
+}
+
+/** Replaces quoted literals/identifiers with spaces (same length) so keyword scans ignore them. */
+function stripQuoted(sql: string): string {
+  return sql.replace(/'(?:[^']|'')*'|"(?:[^"]|"")*"|`[^`]*`|\[[^\]]*\]/g, (m) => ' '.repeat(m.length));
+}
+
+/**
+ * Finds, at paren depth 0 of the outer query, the index of the WHERE, of the first
+ * ORDER BY / GROUP BY / LIMIT after it, and whether a compound operator (UNION...) exists.
+ */
+function scanOuterClauses(sql: string): { where: number | null; trailing: number | null; compound: boolean } {
+  const plain = stripQuoted(sql);
+  const depthAt: number[] = [];
+  let depth = 0;
+  for (let i = 0; i < plain.length; i++) {
+    if (plain[i] === '(') depth++;
+    depthAt.push(depth);
+    if (plain[i] === ')') depth--;
+  }
+  let where: number | null = null;
+  let trailing: number | null = null;
+  let compound = false;
+  const re = /\b(where|order\s+by|group\s+by|limit|union|intersect|except)\b/gi;
+  for (let m = re.exec(plain); m; m = re.exec(plain)) {
+    if (depthAt[m.index] !== 0) continue;
+    const kw = m[1].toLowerCase();
+    if (kw === 'union' || kw === 'intersect' || kw === 'except') compound = true;
+    else if (kw === 'where') { if (trailing === null) where = m.index; }
+    else if (trailing === null) trailing = m.index;
+  }
+  return { where, trailing, compound };
 }
 
 /**
@@ -192,6 +228,7 @@ export function dbRunTenant(database: Database, ctx: TenantContext, sql: string,
  */
 export function belongsToOtherTenant(database: Database, ctx: TenantContext, table: string, id: number): boolean {
   if (ctx.isOwner) return false;
+  if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(table)) throw new Error('belongsToOtherTenant: invalid table name');
   // Deliberately unscoped (must see the other tenant's row to answer 403 instead of 404): GNORM N36.
   const row = runWithTenantScope(null, () => database
     .prepare(`SELECT tenant_id FROM ${table} WHERE id = ?`)

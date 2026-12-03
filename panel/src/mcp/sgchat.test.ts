@@ -17,6 +17,8 @@ import {
   testSgChatMcpConnection,
   clearSgChatJwtCache,
 } from './sgchat';
+import { Hono } from 'hono';
+import { registerSgChatMcpRoutes } from '../sgchat-mcp-routes';
 
 const originalFetch = (globalThis as any).fetch;
 
@@ -184,5 +186,20 @@ describe('SgChat MCP consumer', () => {
     expect(cfg.password).toBe('my-secret-password');
     expect(cfg.passwordCipher).toBeTruthy();
     expect(cfg.passwordCipher).not.toBe('my-secret-password');
+  });
+});
+
+const XSS_G6 = '<img src=x onerror=alert(1)>';
+
+describe('sgchat-mcp settings page escaping (kimi review)', () => {
+  afterEach(() => saveSgChatMcpConfig({ enabled: false, baseUrl: '', tenantId: '', email: '', clientId: '' }));
+  it('escapes the message query param and stored config values', async () => {
+    saveSgChatMcpConfig({ enabled: false, baseUrl: XSS_G6, tenantId: XSS_G6, email: XSS_G6, clientId: XSS_G6 });
+    const app = new Hono();
+    registerSgChatMcpRoutes(app, (h: any) => (c: any) => h(c, { id: 1, username: 'admin', role: 'admin' }));
+    const res = await app.request(`/admin/settings/sgchat-mcp?message=${encodeURIComponent(XSS_G6)}&error=1`);
+    const html = await res.text();
+    expect(html).not.toContain(XSS_G6);
+    expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;');
   });
 });

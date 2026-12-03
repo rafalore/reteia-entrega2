@@ -69,7 +69,7 @@ describe('tenant helpers (fail-closed)', () => {
 
   it('el filtro respeta WHERE existente y ORDER BY', () => {
     const filtered = withTenantFilter(ctxTenantB, 'SELECT * FROM items WHERE name != ? ORDER BY id DESC LIMIT 5', ['x']);
-    expect(filtered.sql).toContain('WHERE name != ? AND tenant_id = ? ORDER BY');
+    expect(filtered.sql).toContain('WHERE (name != ?) AND tenant_id = ? ORDER BY');
     expect(filtered.params).toEqual(['x', TENANT_B]);
   });
 
@@ -90,6 +90,36 @@ describe('tenant helpers (fail-closed)', () => {
     expect(rows).toHaveLength(1);
     expect(rows[0].name).toBe('item-a');
     expect(rows[0].tenant_id).toBe(TENANT_A);
+  });
+
+  it('1013 BOLA: OR in WHERE cannot leak another tenant (read/update/delete)', () => {
+    const rows = dbAllTenant(mem, ctxTenantB, "SELECT id, tenant_id FROM items WHERE name = 'item-a' OR name = 'item-b'") as { tenant_id: string }[];
+    expect(rows.every((r) => r.tenant_id === TENANT_B)).toBe(true);
+    expect(rows).toHaveLength(1);
+    const upd = dbRunTenant(mem, ctxTenantB, "UPDATE items SET name = name WHERE name = 'item-a' OR 1 = 0");
+    expect(upd.changes).toBe(0);
+  });
+
+  it('1013 BOLA: ORDER BY/LIMIT inside a subquery does not move the filter off the outer query', () => {
+    const sql = 'SELECT id, tenant_id FROM items WHERE id IN (SELECT id FROM items ORDER BY id LIMIT 10)';
+    const filtered = withTenantFilter(ctxTenantB, sql);
+    expect(filtered.sql).toBe('SELECT id, tenant_id FROM items WHERE (id IN (SELECT id FROM items ORDER BY id LIMIT 10)) AND tenant_id = ?');
+    const rows = dbAllTenant(mem, ctxTenantB, sql) as { tenant_id: string }[];
+    expect(rows.every((r) => r.tenant_id === TENANT_B)).toBe(true);
+  });
+
+  it('1013 BOLA: compound queries fail closed', () => {
+    expect(() => withTenantFilter(ctxTenantA, 'SELECT id FROM items UNION SELECT id FROM items')).toThrow();
+  });
+
+  it('1013 BOLA: keywords inside quotes are ignored', () => {
+    const filtered = withTenantFilter(ctxTenantA, `SELECT "limit" FROM items WHERE name = 'order by x' ORDER BY id LIMIT ?`, [3]);
+    expect(filtered.sql).toBe(`SELECT "limit" FROM items WHERE (name = 'order by x') AND tenant_id = ? ORDER BY id LIMIT ?`);
+    expect(filtered.params).toEqual([TENANT_A, 3]);
+  });
+
+  it('1013: belongsToOtherTenant rejects a non-identifier table name', () => {
+    expect(() => belongsToOtherTenant(mem, ctxTenantA, 'items; DROP TABLE items', 1)).toThrow();
   });
 
   it('dueno (isOwner) ve todo sin filtro', () => {

@@ -11,7 +11,7 @@
 import { db, getAppSetting, setAppSetting } from './db';
 import { generateEmbedding } from './embeddings';
 import { encryptSecret, decryptSecret } from './crypto';
-import { assertUrlAllowed } from './security';
+import { assertUrlAllowed, pinnedFetch } from './security';
 import { logger } from './logger';
 
 export interface ResearchSource {
@@ -61,7 +61,7 @@ async function searchSearxNG(query: string, limit: number): Promise<ResearchSour
     return [];
   }
   try {
-    const res = await fetch(`${base}/search?q=${encodeURIComponent(query)}&format=json`, {
+    const res = await pinnedFetch(`${base}/search?q=${encodeURIComponent(query)}&format=json`, {
       signal: AbortSignal.timeout(20000),
     });
     if (!res.ok) return [];
@@ -172,7 +172,7 @@ async function searchFirecrawl(query: string, limit: number): Promise<ResearchSo
     return [];
   }
   try {
-    const res = await fetch(`${base}/search`, {
+    const res = await pinnedFetch(`${base}/search`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

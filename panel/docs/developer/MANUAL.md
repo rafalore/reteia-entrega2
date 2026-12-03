@@ -354,7 +354,7 @@ Implemented in `src/security.ts`, `src/security-monitor.ts`, `src/security-scan.
 
 ### 7.6 SSRF Prevention
 
-- `isUrlAllowed()` blocks private/reserved IPv4/IPv6 ranges and non-http(s) protocols in production unless `ALLOW_PRIVATE_IPS=true`.
+- `isUrlAllowed()` blocks non-http(s) protocols and private/reserved IPv4/IPv6 targets in every environment (fail closed): bracketed IPv6 literals are canonicalized (`::1`, `fc00::/7`, `fe80::/10`, IPv4-mapped/NAT64/6to4 embedded IPv4 re-checked), ALL resolved addresses are checked and DNS failure blocks. Opt-outs: `ALLOW_PRIVATE_IPS=true` (self-hosted local providers, e.g. Ollama on 127.0.0.1) and `NODE_ENV=test`. Guarded fetches in `llm.ts` go through `pinnedFetch()` (and `fetchGuardedText()` through `pinRequest()`): the connection goes to the validated IP with the original `Host` header and TLS `serverName`, so DNS rebinding cannot redirect it; `redirect: 'manual'` (3xx rejected in `llm.ts`, re-validated per hop in `fetchGuardedText`).
 - Producers call the `assertUrlAllowed()` wrapper (returns an error message instead of a boolean) before outbound fetch. Verified call sites: `src/llm.ts` (all provider endpoints), `src/image-generation.ts`, `src/video.ts` (ComfyUI) and `src/plagiarism.ts`.
 - `src/scraper.ts` and `src/audio-generation.ts` do **not** call it today; validate URLs before piping untrusted fetches through them.
 

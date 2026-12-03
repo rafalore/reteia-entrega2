@@ -29,7 +29,7 @@ import { getPromptByName, getAudioJob, updateAudioJob, type AudioConfig } from '
 import { getBrand, renderBrandTemplate } from './brand';
 import { config } from './config';
 import { logger } from './logger';
-import { assertUrlAllowed } from './security';
+import { assertUrlAllowed, pinnedFetch } from './security';
 
 /** Default audio master prompt used when no DB prompt is stored. */
 const DEFAULT_AUDIO_MASTER_PROMPT = `Generá una pieza de audio para acompañar un video de {{company_name}}.
@@ -315,7 +315,7 @@ async function generateWithStableAudio(options: GenerateAudioOptions, cfg: Audio
     formData.append('duration_seconds', String(duration));
     formData.append('steps', '50');
 
-    const res = await fetch(`${baseEndpoint}/text-to-music`, {
+    const res = await pinnedFetch(`${baseEndpoint}/text-to-music`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${apiKey}`,
@@ -373,7 +373,7 @@ async function generateWithLocalAudio(options: GenerateAudioOptions, cfg: AudioC
   updateJobProgress(options.jobId, { status: 'processing' });
 
   try {
-    const res = await fetch(endpoint, {
+    const res = await pinnedFetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ prompt: finalPrompt, duration }),
