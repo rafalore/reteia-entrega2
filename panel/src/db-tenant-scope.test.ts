@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from 'bun:test';
 import { createUser, createSession } from './auth';
-import { db, maskSql, unscopedTenantStatements } from './db';
+import { db, maskSql, unscopedTenantStatements, createImageConfig, deleteImageConfig, updateImageConfigSortOrder } from './db';
 import { app } from './index';
 import { runWithTenantScope, wasCrossTenantDenied } from './tenant-scope';
 
@@ -274,5 +274,41 @@ describe('cross-tenant write by id answers 404, not a silent redirect (GNORM N54
     const ok = await app.request(`/admin/cowork/proposals/${j.proposal.proposal_id}/confirm-form`, { method: 'POST', headers: { Cookie: cookie, 'x-csrf-token': csrf }, body: fd, redirect: 'manual' });
     expect(ok.status).toBe(302);
     expect(db.prepare('SELECT 1 FROM publications WHERE id = ?').get(pubA)).toBeFalsy();
+  });
+});
+
+// 1013 white-box (image_configs delete / is_default reset / sort order / insert tenant)
+const A = 'imgcfg-tenant-a';
+const B = 'imgcfg-tenant-b';
+const row = (id: number) => db.prepare('SELECT id, tenant_id, is_default, sort_order FROM image_configs WHERE id = ?').get(id) as
+  { id: number; tenant_id: string; is_default: number; sort_order: number } | null;
+
+describe('image_configs tenant isolation (1013 white-box)', () => {
+  const a = runWithTenantScope(A, () => createImageConfig('openai', 'a-cfg', 'dall-e-3', undefined, undefined, undefined, undefined, true));
+  const b = runWithTenantScope(B, () => createImageConfig('openai', 'b-cfg', 'dall-e-3', undefined, undefined, undefined, undefined, true));
+
+  it('INSERT stamps the ambient tenant', () => {
+    expect(row(a.id)?.tenant_id).toBe(A);
+    expect(row(b.id)?.tenant_id).toBe(B);
+  });
+
+  it('setting a default in tenant B does not clear tenant A default', () => {
+    expect(row(a.id)?.is_default).toBe(1);
+    expect(row(b.id)?.is_default).toBe(1);
+  });
+
+  it('sort order update from another tenant is a no-op', () => {
+    const before = row(a.id)?.sort_order;
+    runWithTenantScope(B, () => updateImageConfigSortOrder(a.id, 999));
+    expect(row(a.id)?.sort_order).toBe(before);
+  });
+
+  it('delete from another tenant is a no-op; own delete works', () => {
+    runWithTenantScope(B, () => deleteImageConfig(a.id));
+    expect(row(a.id)).toBeTruthy();
+    runWithTenantScope(A, () => deleteImageConfig(a.id));
+    runWithTenantScope(B, () => deleteImageConfig(b.id));
+    expect(row(a.id)).toBeFalsy();
+    expect(row(b.id)).toBeFalsy();
   });
 });

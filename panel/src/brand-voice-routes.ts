@@ -358,7 +358,7 @@ export function registerBrandVoiceRoutes(
         try {
           // Content is already loaded inside analyzeDraftsForVoice; re-fetching is cheap enough.
           const { getDraftById } = await import('./db');
-          const draft = getDraftById(draftId);
+          const draft = getDraftById(draftId, tenantScope(c));
           if (draft?.content) {
             await storeBrandVoiceExample(draftId, draft.content, { profile_id: id });
           }

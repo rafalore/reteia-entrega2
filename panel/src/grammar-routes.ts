@@ -22,6 +22,13 @@ import {
 } from './grammar-checker';
 import { audit } from './rbac';
 import { getDraftById } from './db';
+import { getTenantContext } from './tenant';
+
+/** Explicit tenant for by-id draft lookups (does not rely on the ambient scope alone; 1013 LOW). */
+function draftTenant(c: any): string | undefined {
+  const ctx = getTenantContext(c);
+  return ctx.isOwner ? undefined : ctx.tenantId ?? undefined;
+}
 
 /**
  * grammarConfigPage - Render the grammar checker configuration page.
@@ -205,7 +212,7 @@ export function registerGrammarRoutes(
     const draftId = body?.draft_id ? Number(body.draft_id) : undefined;
     if (!text.trim()) return c.json({ error: 'El texto es obligatorio.' }, 400);
     // Tenant-scoped lookup: results are only persisted against a draft of the caller's tenant.
-    if (draftId !== undefined && !getDraftById(draftId)) return c.json({ error: 'Borrador no encontrado.' }, 404);
+    if (draftId !== undefined && !getDraftById(draftId, draftTenant(c))) return c.json({ error: 'Borrador no encontrado.' }, 404);
     try {
       // Persist the result only when a draft_id is provided, so ad-hoc checks stay stateless.
       const result = await checkGrammar(text, { draftId, save: !!draftId, fallback: true });

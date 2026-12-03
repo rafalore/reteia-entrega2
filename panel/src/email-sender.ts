@@ -20,7 +20,8 @@ import { logger } from './logger';
 import { getEffectiveBrand } from './brand';
 import { hasFeature } from './features';
 import { config } from './config';
-import { assertUrlAllowed } from './security';
+import { assertUrlAllowed, pinnedFetch } from './security';
+import { runWithTenantScope } from './tenant-scope';
 
 export type EmailSenderResult = {
   success: boolean;
@@ -85,7 +86,8 @@ async function sendWithBrevo(config: EmailConfig, options: SendEmailOptions): Pr
   if (options.bcc) body.bcc = normalizeRecipients(options.bcc).map(email => ({ email }));
 
   try {
-    const res = await fetch(config.endpoint || 'https://api.brevo.com/v3/smtp/email', {
+    const res = await (config.endpoint ? pinnedFetch : fetch)(config.endpoint || 'https://api.brevo.com/v3/smtp/email', {
+      redirect: 'manual',
       method: 'POST',
       headers: { 'api-key': key, 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
@@ -115,7 +117,8 @@ async function sendWithResend(config: EmailConfig, options: SendEmailOptions): P
   if (options.bcc) body.bcc = normalizeRecipients(options.bcc);
 
   try {
-    const res = await fetch(config.endpoint || 'https://api.resend.com/emails', {
+    const res = await (config.endpoint ? pinnedFetch : fetch)(config.endpoint || 'https://api.resend.com/emails', {
+      redirect: 'manual',
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
@@ -146,7 +149,8 @@ async function sendWithMailchimp(config: EmailConfig, options: SendEmailOptions)
   };
 
   try {
-    const res = await fetch(config.endpoint || 'https://mandrillapp.com/api/1.0/messages/send.json', {
+    const res = await (config.endpoint ? pinnedFetch : fetch)(config.endpoint || 'https://mandrillapp.com/api/1.0/messages/send.json', {
+      redirect: 'manual',
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
@@ -395,7 +399,8 @@ export async function processDueEmailCampaigns(): Promise<{ processed: number; s
     if (!scheduledAtIsDue(campaign.scheduled_at)) continue;
     processed += 1;
     try {
-      const result = await sendCampaign(campaign);
+      // Background job: run each campaign inside its own tenant scope (1013 LOW).
+      const result = await runWithTenantScope((campaign as { tenant_id?: string | null }).tenant_id ?? null, () => sendCampaign(campaign));
       if (result.success) sent += 1;
       else errors += 1;
     } catch (err: any) {

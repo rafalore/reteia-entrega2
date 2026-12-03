@@ -1954,6 +1954,7 @@ export async function listOpenRouterModels(apiKey?: string): Promise<ModelListRe
   if (!key) return { success: false, models: [], error: 'API key no configurada' };
   try {
     const response = await fetch('https://openrouter.ai/api/v1/models', {
+      redirect: 'manual',
       headers: {
         'Authorization': `Bearer ${key}`,
         'HTTP-Referer': config.panelUrl,

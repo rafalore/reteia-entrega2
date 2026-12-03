@@ -19,6 +19,13 @@ import { seoAssistantPage, seoSettingsPage, seoEditorPage } from './seo-views';
 import { listBlogPosts, getBlogPost, updateBlogPost } from './blog';
 import { getBrand } from './brand';
 import { audit } from './rbac';
+import { getTenantContext } from './tenant';
+
+/** Explicit tenant for by-id draft lookups (does not rely on the ambient scope alone; 1013 LOW). */
+function draftTenant(c: any): string | undefined {
+  const ctx = getTenantContext(c);
+  return ctx.isOwner ? undefined : ctx.tenantId ?? undefined;
+}
 
 /**
  * redirectWithMessage - Redirect to an arbitrary admin path with a flash message.
@@ -76,7 +83,7 @@ export function registerSeoRoutes(
     const channel = c.req.query('channel') || '';
     if (!draftId) return c.json({ error: 'draft_id es requerido.' }, 400);
 
-    const draft = getDraftById(draftId);
+    const draft = getDraftById(draftId, draftTenant(c));
     if (!draft) return c.json({ error: 'Borrador no encontrado.' }, 404);
 
     const analysis = analyzeSEO(draft, { keyword, channel });
@@ -91,7 +98,7 @@ export function registerSeoRoutes(
     const channel = String(body.channel || '');
     if (!draftId) return c.json({ error: 'draft_id es requerido.' }, 400);
 
-    const draft = getDraftById(draftId);
+    const draft = getDraftById(draftId, draftTenant(c));
     if (!draft) return c.json({ error: 'Borrador no encontrado.' }, 404);
 
     const analysis = analyzeSEO(draft, { keyword, channel });
@@ -109,7 +116,7 @@ export function registerSeoRoutes(
       return c.json({ error: 'draft_id y analysis válido son requeridos.' }, 400);
     }
     // Tenant-scoped lookup: never attach an analysis to another tenant's draft.
-    if (!getDraftById(draftId)) return c.json({ error: 'Borrador no encontrado.' }, 404);
+    if (!getDraftById(draftId, draftTenant(c))) return c.json({ error: 'Borrador no encontrado.' }, 404);
     const saved = saveSeoAnalysis(draftId, keyword, analysis);
     audit(c, 'create', 'seo_analysis', String(saved.id), `Análisis SEO guardado para borrador ${draftId}`);
     return c.json({ success: true, id: saved.id });

@@ -105,6 +105,17 @@ describe('content routes review fixes', () => {
     expect(n.n).toBe(0);
   });
 
+  it('1013: SEO analyze (GET and POST) answers 404 for another tenant\'s draft; picker hides it', async () => {
+    const g = await authed('GET', `/admin/api/seo/analyze?draft_id=${draftId}&keyword=x`, null, sessB, csrfB);
+    expect(g.status).toBe(404);
+    const p = await authed('POST', '/admin/api/seo/analyze', JSON.stringify({ draft_id: draftId, keyword: 'x' }), sessB, csrfB, jsonHeaders);
+    expect(p.status).toBe(404);
+    const page = await authed('GET', '/admin/seo-assistant', null, sessB, csrfB);
+    expect(await page.text()).not.toContain(DRAFT_TITLE);
+    const own = await authed('GET', `/admin/api/seo/analyze?draft_id=${draftId}&keyword=x`, null, sessA, csrfA);
+    expect(own.status).toBe(200);
+  });
+
   it('SEO save still works for the owning tenant', async () => {
     const body = JSON.stringify({ draft_id: draftId, keyword: 'x', analysis: { score: 10, readabilityScore: 1, recommendations: [], gscData: null } });
     const res = await authed('POST', '/admin/seo-assistant/save', body, sessA, csrfA, jsonHeaders);

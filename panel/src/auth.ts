@@ -250,10 +250,10 @@ export async function verifySession(token: string): Promise<SessionPayload | nul
     // Fail-closed (1013 MED): when the user exists, its tenant comes from the
     // users row, never from a missing/stripped claim, so a user with a tenant
     // can never come back owner-scoped (tenant_id NULL). A token whose user is
-    // gone keeps its claims; every authorization path loads the user row and
-    // denies it anyway.
+    // gone is rejected (no claim is trusted without its users row).
     const row = db.prepare('SELECT tenant_id FROM users WHERE id = ?').get(id) as { tenant_id: string | null } | undefined;
-    const tenantId = row ? (row.tenant_id ?? null) : ((payload.tenant_id as string | undefined) ?? null);
+    if (!row) return null;
+    const tenantId = row.tenant_id ?? null;
     let partnerId: string | null = null;
     if (tenantId) {
       partnerId = tenantId === payload.tenant_id

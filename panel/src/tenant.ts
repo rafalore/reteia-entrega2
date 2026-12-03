@@ -130,18 +130,25 @@ export function withTenantFilter(
   const head = sql.slice(0, end).trimEnd();
   const tail = trailing === null ? '' : ' ' + sql.slice(trailing);
   // The original WHERE body is parenthesized so an OR inside it cannot bypass the filter.
+  // A trailing -- line comment in head would swallow whatever is appended: end the line first.
+  const nl = /--/.test(stripQuotesOnly(head)) ? '\n' : '';
   const filtered = where === null
-    ? `${head} WHERE tenant_id = ?${tail}`
-    : `${head.slice(0, where)}WHERE (${head.slice(where + 5).trim()}) AND tenant_id = ?${tail}`;
+    ? `${head}${nl} WHERE tenant_id = ?${tail}`
+    : `${head.slice(0, where)}WHERE (${head.slice(where + 5).trim()}${nl}) AND tenant_id = ?${tail}`;
   // Positional params bind in order of appearance: the tenant value goes after the
   // placeholders of the head and before any trailing one (e.g. LIMIT ?).
   const bindAt = (stripQuoted(sql.slice(0, end)).match(/\?/g) ?? []).length;
   return { sql: filtered, params: [...params.slice(0, bindAt), ctx.tenantId, ...params.slice(bindAt)] };
 }
 
+/** Quoted literals/identifiers blanked, comments kept (to detect a trailing -- comment). */
+function stripQuotesOnly(sql: string): string {
+  return sql.replace(/'(?:[^']|'')*'|"(?:[^"]|"")*"|`[^`]*`|\[[^\]]*\]/g, (m) => ' '.repeat(m.length));
+}
+
 /** Replaces quoted literals/identifiers with spaces (same length) so keyword scans ignore them. */
 function stripQuoted(sql: string): string {
-  return sql.replace(/'(?:[^']|'')*'|"(?:[^"]|"")*"|`[^`]*`|\[[^\]]*\]/g, (m) => ' '.repeat(m.length));
+  return sql.replace(/'(?:[^']|'')*'|"(?:[^"]|"")*"|`[^`]*`|\[[^\]]*\]|--[^\n]*|\/\*[\s\S]*?\*\//g, (m) => ' '.repeat(m.length));
 }
 
 /**

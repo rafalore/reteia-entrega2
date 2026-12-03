@@ -95,6 +95,17 @@ describe('kimi g3: email-sender fixes', () => {
     expect(calls.length).toBe(0);
   });
 
+  for (const status of [301, 302, 307, 308]) {
+    it(`1013: custom endpoint send never follows a ${status} and treats it as an error`, async () => {
+      // @ts-ignore stub: provider answers a redirect (e.g. to the metadata address)
+      globalThis.fetch = async (...args: any[]) => { calls.push(args); return { ok: false, status, headers: new Headers({ location: 'http://169.254.169.254/latest/meta-data/' }), json: async () => ({}), text: async () => '' } as any; };
+      const r = await sendTestEmail(cfg('https://mail-relay.example.com/v3/send'), 't@example.com');
+      expect(r.success).toBe(false);
+      expect(calls.length).toBe(1);
+      expect(calls[0][1].redirect).toBe('manual');
+    });
+  }
+
   it('draft test sends the draft subject and html', async () => {
     const r = await sendTestEmail(cfg(null), 't@example.com', { subject: 'Draft subject', html: '<p>Draft body</p>' });
     expect(r.success).toBe(true);

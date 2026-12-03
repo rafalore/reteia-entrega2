@@ -200,3 +200,14 @@ describe('TOTP single-use (1013 MED)', () => {
     expect(verifyAndConsumeTOTP(user1013.id, old, totpSecret, atMs)).toBe(false);
   });
 });
+
+
+describe('kimi review: session of a deleted user', () => {
+  it('verifySession rejects a valid token whose users row is gone', async () => {
+    const u = await createUser('deleted-user-session', 'TestPass1234!!!', 'editor', undefined, true, 'default');
+    const t = (await createSession(u)).session;
+    expect(await verifySession(t)).not.toBeNull();
+    db.prepare('DELETE FROM users WHERE id = ?').run(u.id);
+    expect(await verifySession(t)).toBeNull();
+  });
+});

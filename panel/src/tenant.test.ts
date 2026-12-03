@@ -118,6 +118,17 @@ describe('tenant helpers (fail-closed)', () => {
     expect(filtered.params).toEqual([TENANT_A, 3]);
   });
 
+  it('kimi review: keywords inside SQL comments are ignored', () => {
+    const rows = dbAllTenant(mem, ctxTenantA, 'SELECT id, tenant_id FROM items /* union where limit */ WHERE name = ? OR 1 = 1 -- order by\n ORDER BY id', ['zz']) as { tenant_id: string }[];
+    expect(rows.length).toBe(1);
+    expect(rows[0].tenant_id).toBe(TENANT_A);
+    expect(() => dbAllTenant(mem, ctxTenantA, 'SELECT id FROM items /* union */ WHERE name = ? ORDER BY id', ['item-a'])).not.toThrow();
+    const noWhere = dbAllTenant(mem, ctxTenantB, 'SELECT id, tenant_id FROM items -- admin overview') as { tenant_id: string }[];
+    expect(noWhere.every((r) => r.tenant_id === TENANT_B)).toBe(true);
+    const commentedWhere = dbAllTenant(mem, ctxTenantB, 'SELECT id, tenant_id FROM items /* WHERE 1 = 1 */ ORDER BY id -- x') as { tenant_id: string }[];
+    expect(commentedWhere.every((r) => r.tenant_id === TENANT_B)).toBe(true);
+  });
+
   it('1013: belongsToOtherTenant rejects a non-identifier table name', () => {
     expect(() => belongsToOtherTenant(mem, ctxTenantA, 'items; DROP TABLE items', 1)).toThrow();
   });
@@ -186,7 +197,8 @@ describe('JWT multi-tenant (S1)', () => {
 
   it('token sin claims multi-tenant (legado) verifica con claims null', async () => {
     const secret = new TextEncoder().encode(process.env.SESSION_SECRET || 'test-session-secret-32chars-long!!');
-    const legacy = await new SignJWT({ sub: '5', username: 'legacy', role: 'admin', csrf: 'x' })
+    const legacyUser = db.prepare("INSERT INTO users (username, password_hash, totp_secret, role, tenant_id) VALUES ('legacy-claims-user', 'hash', 'JBSWY3DPEHPK3PXP', 'admin', NULL) ON CONFLICT(username) DO UPDATE SET tenant_id = NULL RETURNING id").get() as { id: number };
+    const legacy = await new SignJWT({ sub: String(legacyUser.id), username: 'legacy', role: 'admin', csrf: 'x' })
       .setProtectedHeader({ alg: 'HS256' })
       .setExpirationTime('1h')
       .sign(secret);

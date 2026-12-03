@@ -543,12 +543,25 @@ comway-FINAL/
 
 ## Tests
 
-### Panel
+### Panel (Entrega 2)
+
+Desde la raíz de un clon limpio:
 
 ```bash
-cd /home/claude/comway-FINAL/panel
-bun test
+bun test          # instala las dependencias del panel y corre la verificación de la entrega (test:entrega2)
+bun run test      # lo anterior + la suite completa del panel (cd panel && bun test)
 ```
+
+O directamente en el panel:
+
+```bash
+cd panel
+bun install --frozen-lockfile
+bun run test:entrega2   # contratos, auditoría tenant-scope, tests Co-Work y e2e
+bun test                # suite completa del panel
+```
+
+`bun test` en la raíz solo corre `tests-root/` (ver `bunfig.toml`): el panel y el asistente tienen su propia suite y preload.
 
 ### Sitio web
 

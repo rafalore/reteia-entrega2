@@ -1,0 +1,5 @@
+# Root `bun test` runs the delivery check in tests-root/ (the panel and the
+# assistant each have their own suite and preload; see README "Tests").
+[test]
+root = "tests-root"
+timeout = 1500000
