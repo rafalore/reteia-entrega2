@@ -57,6 +57,13 @@ describe('MCP Co-Work (owner scope)', () => {
     const names = list.result.tools.map((t: { name: string }) => t.name);
     expect(names).toContain('cowork.propose');
     expect(names.some((n: string) => /confirm|approve/i.test(n))).toBe(false);
+    // C19-992c59: exact allow-list snapshot: any NEW tool (cowork.commit/apply/decide...) fails here until reviewed.
+    expect([...names].sort()).toEqual([
+      'accounts.list', 'accounts.test', 'cowork.mediate_write', 'cowork.propose', 'create_draft', 'entitlements.get', 'generate_content',
+      'get_account_credentials', 'get_content_inventory', 'get_deploy_status', 'get_metrics', 'get_publication_status', 'get_recent_analytics',
+      'guard_check', 'list_campaigns', 'list_drafts', 'list_published_content', 'schedule_post', 'social_list_inbound', 'social_reply',
+      'tenant.enable', 'tenant.set_plan', 'tenant.suspend',
+    ].sort());
   });
 
   it('cowork.mediate_write is listed; it mediates a named low-risk class and refuses an unmapped route', async () => {

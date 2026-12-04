@@ -9,7 +9,7 @@
 //    runs, the result lands in the same trace_id. The tool refuses any route outside a low-risk class, and
 //    then the request does not run. Agent off => the kill-switch already answered 503.
 // A trace failure never breaks the request (the decision is still enforced by the gate/kill-switch).
-import { randomUUID } from 'node:crypto';
+import { randomUUID, createHash } from 'node:crypto';
 import type { Context } from 'hono';
 import { appendTrace } from './store';
 import { classifyWrite } from './gate-paths';
@@ -112,5 +112,9 @@ export function traceLegacyWrite(c: Ctx, user: { id?: number } | null, tenantId:
       actor: 'system',
       data: { method: c.req.method, route: c.req.routePath ?? c.req.path, params: c.req.param(), status, mediated: true },
     }, tenantId, user?.id ?? null);
+    // C19-02518c (R4.2): the mediated chain also ends in db_commit with a db_commit_hash.
+    if (status < 400) appendTrace({ trace_id: traceId, stage: 'db_commit', actor: 'system', data: {
+      status: 'COMMITTED', db_commit_hash: createHash('sha256').update(JSON.stringify({ trace_id: traceId, method: c.req.method, route: c.req.path, status })).digest('hex'),
+    } }, tenantId, user?.id ?? null);
   } catch { /* audit is best-effort here */ }
 }

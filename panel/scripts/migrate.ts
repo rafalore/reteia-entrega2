@@ -3729,7 +3729,11 @@ try {
 }
 
 // === Users role CHECK migration: allow 'advocate' ===
-try {
+// 1013 R19-BOLA-WRITE-01 root cause: this rebuild ran on EVERY migrate and dropped users.tenant_id (and every later
+// column), so the next step reset all non-owner users to tenant 'default'. It now runs only while the old CHECK
+// (without 'advocate') is still in place, i.e. once, before tenant_id exists.
+const usersSql = (db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'users'").get() as { sql: string } | null)?.sql ?? '';
+if (usersSql && !usersSql.includes("'advocate'")) try {
   db.exec('PRAGMA foreign_keys = OFF;');
   db.exec('BEGIN TRANSACTION;');
   db.exec(`

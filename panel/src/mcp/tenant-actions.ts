@@ -324,6 +324,10 @@ function invalidArguments(error: z.ZodError): TenantActionResult {
 /**
  * @summary tenant.enable: activa/reactiva o crea un tenant y persiste plan/flags.
  *
+ * HITL (C19-03d7a5): these executeTenant* functions are NOT reachable from MCP directly. The MCP tools tenant.*
+ * only PROPOSE (src/mcp/server.ts -> cowork propose, AWAITING_HUMAN_APPROVAL, exact diff); the only caller is the
+ * typed Co-Work action apply() in src/cowork/tenant-actions.ts, run by engine.confirm() after a human approval.
+ *
  * Con tenant_ref: reactiva ese tenant (404 si no existe). Sin tenant_ref:
  * acuña un slug opaco unico y crea el tenant (name 'Tenant <slug>'). En ambos
  * casos deja el tenant activo y graba el snapshot de entitlements

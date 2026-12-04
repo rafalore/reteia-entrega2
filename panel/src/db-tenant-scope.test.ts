@@ -113,7 +113,11 @@ describe('PANEL_TENANT_STRICT_READS=0 (opt-out de emergencia)', () => {
     const { getTwitterAccountById } = await import('./db');
     const id = Number(db.prepare("INSERT INTO twitter_accounts (name, username, access_token, status, tenant_id) VALUES ('N35-OFF', 'n35off', 'tok', 'active', 'tenant-b')").run().lastInsertRowid);
     expect(runWithTenantScope('tenant-a', () => getTwitterAccountById(id))?.name).toBe('N35-OFF');
-    delete process.env.PANEL_TENANT_STRICT_READS;
+    // 1013 R19 test-gap: in production the opt-out is IGNORED (read scoping cannot be switched off by config).
+    const prevEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'production';
+    try { expect(runWithTenantScope('tenant-a', () => getTwitterAccountById(id)) ?? null).toBeNull(); }
+    finally { process.env.NODE_ENV = prevEnv; delete process.env.PANEL_TENANT_STRICT_READS; }
   });
 });
 

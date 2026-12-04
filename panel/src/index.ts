@@ -821,6 +821,8 @@ const hitlGate: MiddlewareHandler = async (c, next) => {
   // Every write classified 'hitl' goes through the HITL gate: POST on a sensitive path, ANY HTTP
   // DELETE/PUT/PATCH, and any POST not in a named low-risk write class (fail-closed, gate-paths.ts).
   const gatedMethod = classifyWrite(c.req.method, c.req.path).tier === 'hitl';
+  // coworkStrict() (src/cowork/strict.ts) is ALWAYS true outside the test runner: COWORK_STRICT=0 is honored only with
+  // NODE_ENV=test (handler-logic tests); production/development cannot switch the gate off (hardening.test.ts C19-e16082).
   if (!gatedMethod || !coworkStrict()) return next();
   const user = await getUser(c);
   if (!user) return next(); // the route's requireAuth redirects to login

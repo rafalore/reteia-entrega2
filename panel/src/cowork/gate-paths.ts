@@ -32,6 +32,9 @@ export const isGatedPath = (path: string) => (SENSITIVE_LEGACY.test(path) || EXT
 // Built from the real route table (`bun scripts/cowork-ratchet.ts --classes`). Paths are concrete.
 const A = '^/admin/';
 const ID = '[^/]+';
+// C19-aadb25 (2030 R-HITL): settings saves, toggles/ordering and triage status changes MODIFY existing records:
+// they are no longer mediated and fail closed to the HITL gate. Mediated = creates, uploads, generation, pull-sync,
+// presence locks, connection probes and the human-decision clicks only.
 export const LOW_RISK_WRITE_CLASSES: ReadonlyArray<{ name: string; re: RegExp }> = [
   // Approve/reject on review queues and agent workflows: they ARE the human decision.
   { name: 'human_decision', re: /^\/admin\/(?:.+\/(?:approve|approve-admin|approve-reply|reject)|api\/research-advisor\/[^/]+\/approve\/\d+)$/ },
@@ -44,14 +47,10 @@ export const LOW_RISK_WRITE_CLASSES: ReadonlyArray<{ name: string; re: RegExp }>
   // Pull-only refresh/sync: fetches data INTO the panel (metrics, reviews, inbox, mentions).
   { name: 'pull_sync', re: new RegExp(`${A}(?:analytics/refresh|ads/metrics/sync|reviews/sync|ad-comments/sync|api/social/inbox/fetch|api/listening/sync|api/social-intel/refresh|api/social/health/check|youtube/${ID}/refresh|instagram/${ID}/insights/refresh|google-business/${ID}/sync-reviews|publications/${ID}/analytics|competitors/${ID}/(?:fetch|posts)|crm-mapping/${ID}/pull-now|agents/memory/refresh|settings/refresh-site-context|settings/media/check|settings/updates/check|reddit/auth-url|api/billing/provider-credits/${ID}/refresh)$`) },
   // Settings and configuration saves of the tenant's own panel (no privilege, key or billing change).
-  // Credential, provider, backup, profile, wizard and generic settings saves are NOT here (kimi F2 review): they fail closed to HITL.
-  { name: 'settings_save', re: new RegExp(`${A}(?:seo-assistant/save|settings/rag-hybrid|settings/notifications/(?:recipients|fallback)|linkedin/page-select|google-business/select|brand)$`) },
-  // Panel-only toggles, ordering, defaults and read/dismiss marks (no external effect).
-  { name: 'toggle_order', re: new RegExp(`${A}(?!(?:.*/)?(?:users|tenants|roles|api-keys|byok|billing|server-settings|settings)/)(?:.+/)?(?:toggle|default|set-default|move-up|move-down)$|${A}(?:notifications/${ID}/read|notifications/read-all|analytics/alerts/${ID}/read|api/tour/complete|api/social-intel/insights/${ID}/dismiss)$`) },
   // Create-only of the tenant's own panel records (editing/archiving an existing record by id is HITL, not here) (drafts, catalog, templates, assets, queries...).
   { name: 'own_records', re: new RegExp(`${A}(?:campaigns|influencers|influencers/${ID}/collaborations|marketing/case-studies|utm/create|utm/${ID}/metrics/add|ab-tests/create|recycling/create|advocacy/create|blog|linkedin/products|prompts|prompts/image-master|phrases-to-avoid|api/knowledge/(?:base|sources|versions)|evals/case|hashtags|analytics/goals|analytics/alerts|email/subscriptions|email/reports|brand-voice|content-templates/create|content-templates/${ID}/clone|api/content-templates/seed|link-in-bio|responsibles|tutorials|api/tutorials|api/tutorials/${ID}/progress|competitors/create|assets|drafts/new|review/${ID}/feedback|image-editor/save|video-projects/save|video-projects/${ID}/save-asset|seo-editor/save|mailing-studio/compose/save|saved-replies|listening/queries|rss/create|agentic|api/crm/leads|api/review/${ID}/client-preview-token)$|^/advocacy/${ID}/variants$`) },
-  // Triage marks on inbound items (status/sentiment), local to the panel.
-  { name: 'triage_status', re: new RegExp(`${A}(?:inbox/${ID}/status|reviews/${ID}/status|ad-comments/${ID}/status|api/social/inbox/${ID}/status|api/listening/mentions/${ID}/sentiment|influencers/collaborations/${ID}/status)$`) },
+  // Per-user UI state (product tour completion row): no business record, no external effect.
+  { name: 'ui_state', re: new RegExp(`${A}api/tour/complete$`) },
   // Edit-session presence: locks, heartbeats, co-editing cursors.
   { name: 'presence_lock', re: new RegExp(`${A}api/(?:lock/heartbeat|locks/(?:acquire|release)|collision/(?:lock|unlock|heartbeat)|drafts/${ID}/lock|drafts/${ID}/lock/refresh|coediting/(?:cursor|field))$`) },
 ];

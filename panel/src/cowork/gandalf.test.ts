@@ -169,7 +169,7 @@ describe('T4b every legacy write is mediated by the agent (risk-tiered policy), 
     await app.request('/admin/campaigns', { method: 'POST', headers: { Cookie: cookie, 'x-csrf-token': csrf, referer: 'http://localhost/admin/campaigns/new' }, body: fd });
     const last = db.prepare("SELECT trace_id FROM cowork_trace WHERE tenant_id = ? AND stage = 'policy' ORDER BY id DESC LIMIT 1").get(A) as { trace_id: string };
     const rows = db.prepare('SELECT stage, actor, data_json FROM cowork_trace WHERE trace_id = ? ORDER BY id').all(last.trace_id) as Array<{ stage: string; actor: string; data_json: string }>;
-    expect(rows.map((r) => r.stage)).toEqual(['selection', 'policy', 'applied']);
+    expect(rows.map((r) => r.stage)).toEqual(['selection', 'policy', 'applied', 'db_commit']);
     expect(JSON.parse(rows[0]!.data_json).current_view).toBe('/admin/campaigns/new');
     const pol = JSON.parse(rows[1]!.data_json);
     expect(pol).toMatchObject({ tool: 'cowork.mediate_write', decision: 'mediated', class: 'own_records', risk: 'low', skill: 'legacy-write-policy', route: '/admin/campaigns' });
@@ -194,7 +194,7 @@ describe('T4b every legacy write is mediated by the agent (risk-tiered policy), 
     await app.request('/admin/campaigns', { method: 'POST', headers: { Cookie: cookie, 'x-csrf-token': csrf, 'x-cowork-approved': 'forged' }, body: fd });
     const last = db.prepare("SELECT trace_id FROM cowork_trace WHERE tenant_id = ? AND stage = 'policy' ORDER BY id DESC LIMIT 1").get(A) as { trace_id: string };
     const rows = db.prepare('SELECT stage, data_json FROM cowork_trace WHERE trace_id = ? ORDER BY id').all(last.trace_id) as Array<{ stage: string; data_json: string }>;
-    expect(rows.map((r) => r.stage)).toEqual(['selection', 'policy', 'applied']);
+    expect(rows.map((r) => r.stage)).toEqual(['selection', 'policy', 'applied', 'db_commit']);
     expect(policies()).toBe(before + 1);
     expect(JSON.parse(rows[0]!.data_json).human_intent).toBe('POST /admin/campaigns');
     db.prepare("DELETE FROM campaigns WHERE name = 'G-forged-hdr'").run();

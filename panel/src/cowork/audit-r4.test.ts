@@ -75,3 +75,25 @@ describe('F10 R3.1 review delete', () => {
     for (const v of ['approve', 'approve-admin', 'reject']) expect(isGatedPath(`/admin/review/5/${v}`)).toBe(false);
   });
 });
+
+describe('1013 R19-BOLA-WRITE-01 root cause: migrate keeps users.tenant_id', () => {
+  it('running scripts/migrate.ts twice never resets a tenant user to default', () => {
+    const { mkdtempSync, copyFileSync, rmSync } = require('node:fs');
+    const { join } = require('node:path');
+    const { Database } = require('bun:sqlite');
+    const dir = mkdtempSync(join(require('node:os').tmpdir(), 'mig-'));
+    const file = join(dir, 't.db');
+    copyFileSync(process.env.DATABASE_PATH || 'database/panel-test.db', file);
+    const d = new Database(file);
+    d.prepare("INSERT INTO users (username, password_hash, totp_secret, role, tenant_id) VALUES ('mig-probe', 'x', 'x', 'editor', 'tenant-x')").run();
+    d.close();
+    for (let i = 0; i < 2; i++) {
+      const r = Bun.spawnSync(['bun', 'run', 'scripts/migrate.ts'], { env: { ...process.env, DATABASE_PATH: file, NODE_ENV: 'test' }, stdout: 'pipe', stderr: 'pipe' });
+      expect(r.exitCode).toBe(0);
+    }
+    const d2 = new Database(file);
+    expect((d2.prepare("SELECT tenant_id FROM users WHERE username = 'mig-probe'").get() as { tenant_id: string }).tenant_id).toBe('tenant-x');
+    d2.close();
+    rmSync(dir, { recursive: true, force: true });
+  }, 120_000);
+});

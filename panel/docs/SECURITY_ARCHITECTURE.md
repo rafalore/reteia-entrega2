@@ -26,7 +26,8 @@ Corrección central (equivalente SQLite de Row Level Security de Postgres), en `
 | 7. 404 en escrituras ajenas (N54) | Un `UPDATE`/`DELETE` por id que no cambió filas y cuyo id no existe en el tenant del request (fila de otro tenant o inexistente: misma respuesta, sin oráculo de existencia) marca el request (`markCrossTenantDenied`, `src/tenant-scope.ts`); `requireAuth` responde 404 en vez del redirect del handler. Una fila propia que no cumplió otra condición conserva la respuesta normal. |
 
 - El dueño (tenant `NULL`) y el código fuera de un request (jobs, CLI, webhooks) no se filtran, igual que antes.
-- Encendido por defecto. Apagado de emergencia: `PANEL_TENANT_STRICT_READS=0`.
+- Encendido por defecto. Apagado de emergencia `PANEL_TENANT_STRICT_READS=0` solo fuera de producción: con `NODE_ENV=production` se ignora y el filtro sigue activo.
+- Sentencias que el reescritor no puede limitar (UNION, `UPDATE ... FROM`, JOIN no limpio, etc.) quedan registradas en `unscopedTenantStatements` y, dentro de un request de tenant, **fallan cerradas** (lanzan error en `get/all/run/values/iterate`); la única excepción es la allowlist exacta `TENANT_SAFE_UNSCOPED` (`src/db.ts`).
 - No hace falta migrar datos: el censo de las 163 tablas con `tenant_id` (2026-11-28) mostró que sólo hay usuarios en `default` más el dueño; los `NULL`/`''` existentes son por diseño (`users` del dueño, `feature_overrides` globales, `twofa_audit_log`).
 - Tests: `src/db-tenant-scope.test.ts`. Revisión adversarial: kimi, APPROVE en la ronda 3.
 - Pendiente: consultas con `JOIN`, subconsultas u `OR`, y SQL ejecutado con `db.exec`/`db.run`, no pasan por la capa; se auditan aparte.
