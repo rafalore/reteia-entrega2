@@ -106,3 +106,12 @@ describe('C19-e16082 mediation cannot be switched off outside the test runner', 
     }
   });
 });
+
+describe('1013 R19 #1: system update/release routes are owner-only', () => {
+  it('a tenant ADMIN gets 403 on /admin/settings/updates and /admin/ops/releases', async () => {
+    for (const p of ['/admin/settings/updates', '/admin/ops/releases']) {
+      const r = await app.request(p, { headers: { Cookie: cookie, accept: 'application/json' } });
+      expect(r.status, p).toBe(403);
+    }
+  });
+});

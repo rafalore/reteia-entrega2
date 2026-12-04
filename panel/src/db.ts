@@ -169,13 +169,23 @@ function scopeList(sql: string, rest: unknown[], stmt: Stmt): Stmt | null {
   const qmasked = maskSql(sql).replace(/;\s*$/, ''); // for ? counting (sub-SELECT params included)
   const masked = flattenSubqueries(qmasked); // outer statement only, for keyword positions
   const m = LIST_RE.exec(masked);
-  if (!m || !hasTenantColumn(m[1])) return null;
+  // 1013 R19 #3: quoted identifiers are unquoted by maskSql ("drafts" -> drafts), so LIST_RE still parses and scopes them.
+  if (!m) return null;
+  if (!hasTenantColumn(m[1])) return null;
   const w = /\bWHERE\b/i.exec(masked);
   const whereStart = w ? w.index + w[0].length : -1;
   const tailFrom = w ? whereStart : m[0].length;
   const t = TAIL_RE.exec(masked.slice(tailFrom));
   const end = t ? tailFrom + t.index : masked.length;
-  if (w && /\btenant_id\b/i.test(masked.slice(whereStart, end))) return null; // already scoped by the caller
+  if (w && /\btenant_id\b/i.test(masked.slice(whereStart, end))) {
+    // Caller-scoped. 1013 R19 #2: a top-level OR next to the tenant predicate ('id = ? OR tenant_id IS NULL') can widen it:
+    // record it so prepareScoped fails closed for tenant requests (exact allowlist TENANT_SAFE_UNSCOPED still applies).
+    const whereNoCanon = masked.slice(whereStart, end).replace(/\(\s*\?\s+IS\s+NULL\s+OR\s+(?:\w+\.)?tenant_id\s*(?:=|IS)\s*\?\s*\)/gi, ' ').replace(/\(\s*(?:\w+\.)?tenant_id\s*(?:=|IS)\s*\?\s+OR\s+\?\s+IS\s+NULL\s*\)/gi, ' ');
+    let topLevel = whereNoCanon; // only a TOP-LEVEL OR can widen the caller's tenant predicate (kimi): drop parenthesized groups
+    while (/\([^()]*\)/.test(topLevel)) topLevel = topLevel.replace(/\([^()]*\)/g, ' ');
+    if (/\bOR\b/i.test(topLevel)) unscopedTenantStatements.set(sql.replace(/\s+/g, ' ').trim(), m[1].toLowerCase());
+    return null; // already scoped by the caller
+  }
   const isJoin = /\bJOIN\b/i.test(masked);
   const fa = isJoin ? FROM_ALIAS_RE.exec(masked) : null;
   const col = fa ? `${fa[2] ?? fa[1]}.tenant_id` : 'tenant_id';
@@ -241,8 +251,10 @@ const rawExec = db.exec.bind(db);
   return rawExec(sql);
 };
 // Recorded-but-tenant-safe statements (explicit tenant predicate bound to scopeTid()), exact normalized SQL only (kimi).
-const TENANT_SAFE_UNSCOPED = new Set<string>([
+export const TENANT_SAFE_UNSCOPED = new Set<string>([
   'SELECT * FROM video_jobs WHERE id = ? AND (? IS NULL OR tenant_id = ?)',
+  // Tenant's own workflow definitions plus the global (tenant_id NULL) built-ins: read-only, intended sharing.
+  'SELECT * FROM workflow_definitions WHERE tenant_id = ? OR tenant_id IS NULL ORDER BY name ASC, version DESC',
 ]);
 function prepareScoped(sql: string, ...rest: unknown[]): ReturnType<typeof db.prepare> {
   const stmt = (rawPrepare as (...a: unknown[]) => ReturnType<typeof db.prepare>)(sql, ...rest);

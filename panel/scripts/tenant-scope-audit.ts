@@ -4,7 +4,7 @@
 import { readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 if (!process.env.DATABASE_PATH) process.env.DATABASE_PATH = 'database/panel-test.db';
-const { db, unscopedTenantStatements } = await import('../src/db');
+const { db, unscopedTenantStatements, TENANT_SAFE_UNSCOPED } = await import('../src/db');
 const files: string[] = [];
 const walk = (d: string) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (p.endsWith('.ts') && !p.endsWith('.test.ts')) files.push(p); } };
 walk('src');
@@ -22,12 +22,13 @@ for (const f of files) {
     }
   }
 }
-const count = unscopedTenantStatements.size;
+// Exact-allowlisted statements (explicit tenant predicate or intended global read) are safe and not counted.
+const count = [...unscopedTenantStatements.keys()].filter((k) => !TENANT_SAFE_UNSCOPED.has(k)).length;
 const basePath = 'scripts/tenant-scope-audit.baseline.json';
 if (process.argv.includes('--write')) writeFileSync(basePath, `${JSON.stringify({ unscoped: count, date: new Date().toISOString().slice(0, 10) })}\n`);
 const base = JSON.parse(readFileSync(basePath, 'utf8')) as { unscoped: number };
 const byTable = new Map<string, number>();
-for (const t of unscopedTenantStatements.values()) byTable.set(t, (byTable.get(t) ?? 0) + 1);
+for (const [k, t] of unscopedTenantStatements) if (!TENANT_SAFE_UNSCOPED.has(k)) byTable.set(t, (byTable.get(t) ?? 0) + 1);
 if (process.argv.includes("--sql")) for (const [q, t] of unscopedTenantStatements) console.log(`${t}\t${q.slice(0, 230)}`);
 if (process.argv.includes('--list')) for (const [t, n] of [...byTable].sort((x, y) => y[1] - x[1])) console.log(`${n}\t${t}`);
 for (const c of crashes) console.log(`REWRITE_CRASH ${c}`);

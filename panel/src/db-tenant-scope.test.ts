@@ -224,6 +224,16 @@ describe('list/bulk tenant scoping (GNORM N39, A268 BOLA self-test)', () => {
 });
 
 describe('unscopable shapes fail closed in a tenant request (1013 residual 1)', () => {
+  it('1013 R19 #2/#3: OR next to a caller tenant predicate and quoted table names fail closed for a tenant', () => {
+    const orSql = 'SELECT name FROM twitter_accounts WHERE id = ? OR tenant_id IS NULL';
+    expect(() => runWithTenantScope('tenant-b', () => db.prepare(orSql).all(1))).toThrow(/fail-closed/);
+    const quoted = 'SELECT name FROM "twitter_accounts" ORDER BY name'; // (by-id quoted forms are already scoped by scopeById)
+    const rows = runWithTenantScope('tenant-b', () => db.prepare(quoted).all()) as { name: string }[];
+    const own = (db.prepare("SELECT COUNT(*) n FROM twitter_accounts WHERE tenant_id = 'tenant-b'").get() as { n: number }).n;
+    expect(rows.length).toBe(own); // quoted table name is still tenant-scoped (maskSql unquotes identifiers)
+    // canonical owner-or-tenant form stays allowed
+    expect(() => runWithTenantScope('tenant-b', () => db.prepare('SELECT name FROM twitter_accounts WHERE id = ? AND (? IS NULL OR tenant_id = ?)').all(1, 'tenant-b', 'tenant-b'))).not.toThrow();
+  });
   it('UNION on a tenant table throws for a tenant, runs for the owner', () => {
     const sql = 'SELECT name FROM twitter_accounts UNION ALL SELECT name FROM tenants WHERE 1 = 0';
     expect(() => runWithTenantScope('tenant-b', () => db.prepare(sql).all())).toThrow(/fail-closed/);

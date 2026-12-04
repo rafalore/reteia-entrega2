@@ -1,3 +1,4 @@
+import { buildTenantContext } from './tenant';
 /**
  * update-routes.ts - HTTP routes for system updates and release management
  *
@@ -86,6 +87,12 @@ function requireAuth(handler: (c: Context, user: any) => Promise<Response> | Res
     const user = await getUser(c);
     if (!user) return c.redirect('/admin/login');
     c.set('user', user);
+    // 1013 R19 #1: system updates/releases are owner-level; a tenant user never reaches them (and they run unscoped).
+    const tctx = buildTenantContext(user);
+    if (!tctx || !tctx.isOwner) {
+      if (c.req.header('accept')?.includes('application/json')) return c.json({ error: 'Solo el dueño de la instalación.' }, 403);
+      return renderHtml(c, views.permissionDeniedPage(user, getNonce(c)), 403);
+    }
     if (permissions.length && !hasAnyPermission(user.id, permissions)) {
       // Prefer JSON error for API clients; otherwise render the permission denied page.
       if (c.req.header('accept')?.includes('application/json')) {
