@@ -12,6 +12,12 @@
  */
 
 import { describe, it, expect, beforeAll, beforeEach, afterAll } from 'bun:test';
+
+// GNORM CW9: these tests cover the ORIGINAL handler logic; the HITL gate in front has its own tests.
+import { beforeAll as __cwBefore, afterAll as __cwAfter } from 'bun:test';
+const __cwStrict = process.env.COWORK_STRICT;
+__cwBefore(() => { process.env.COWORK_STRICT = '0'; });
+__cwAfter(() => { if (__cwStrict === undefined) delete process.env.COWORK_STRICT; else process.env.COWORK_STRICT = __cwStrict; });
 import { db } from '../db';
 import { createUser, createSession, generateTOTPSecret } from '../auth';
 

@@ -25,6 +25,12 @@ import { createUser, createSession, generateTOTPSecret } from './auth';
 import { assignRoleToUser, getRoleByName } from './rbac';
 import { resetRateLimits } from './security';
 
+// Handler-logic tests: the HITL gate in front of these routes is covered by src/cowork/legacy-gate.test.ts;
+// here the original handler is exercised directly (COWORK_STRICT=0 is honored only under NODE_ENV=test).
+const __strictPrev = process.env.COWORK_STRICT;
+beforeAll(() => { process.env.COWORK_STRICT = '0'; });
+afterAll(() => { if (__strictPrev === undefined) delete process.env.COWORK_STRICT; else process.env.COWORK_STRICT = __strictPrev; });
+
 const TENANT_A = 'ha-t1';
 const TOTP_SECRET = 'JBSWY3DPEHPK3PXP';
 /** 1x1 transparent PNG (valid magic bytes, well-formed). */

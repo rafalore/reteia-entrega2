@@ -25,6 +25,6 @@ allowed_mcp_tools: [campaign.update, campaign.delete]
 JSON only: `{"action": "<tool>", "args": {...}}`. For update: `{"ids": [..], "fields": {..}}`. For delete: `{"ids": [..]}`.
 
 ## Validation
-- A complete audit event chain exists (selection -> skill -> proposal -> approval -> applied) in `cowork_trace` / `audit_trace.jsonl`.
+- A complete audit event chain exists (selection -> skill -> proposal -> approval -> applied -> db_commit) in `cowork_trace` / `audit_trace.jsonl`.
 - The proposal diff lists every selected id; `before` equals the value on screen.
 - No field outside the allowed list is present; an empty change is refused (`no_change`).

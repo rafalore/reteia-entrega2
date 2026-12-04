@@ -186,6 +186,7 @@ describe('generic HITL gate (legacy sensitive routes)', () => {
     expect((await form(`/admin/cowork/proposals/${j.proposal.proposal_id}/confirm-form`, { diff_sha256: '0'.repeat(64) })).status).toBe(409);
     expect((await form(`/admin/cowork/proposals/${j.proposal.proposal_id}/reject-form`)).status).toBe(409); // must carry the card hash
     expect((await form(`/admin/cowork/proposals/${j.proposal.proposal_id}/reject-form`, { diff_sha256: j.diff_sha256 })).status).toBe(302);
+    expect(db.prepare('SELECT status FROM cowork_proposals WHERE proposal_id = ?').get(j.proposal.proposal_id)).toEqual({ status: 'CANCELLED_BY_HUMAN' });
     expect(exists(pub)).toBe(true);
     const forged = await form(`/admin/publications/${pub}/delete`, {}, { accept: 'application/json', 'x-cowork-approved': 'deadbeef' });
     expect(forged.status).toBe(202);
@@ -197,6 +198,9 @@ describe('generic HITL gate (legacy sensitive routes)', () => {
     const j = await (await form(`/admin/publications/${pub}/delete`, {}, { accept: 'application/json' })).json();
     await form(`/admin/cowork/proposals/${j.proposal.proposal_id}/confirm-form`, { diff_sha256: j.diff_sha256 });
     const stages = (db.prepare('SELECT stage FROM cowork_trace WHERE trace_id = ? ORDER BY id').all(j.proposal.trace_id) as Array<{ stage: string }>).map((r) => r.stage);
-    expect(stages).toEqual(['selection', 'proposal', 'approval', 'applied']);
+    expect(stages).toEqual(['selection', 'proposal', 'approval', 'applied', 'db_commit']);
+    const last = db.prepare("SELECT data_json FROM cowork_trace WHERE trace_id = ? AND stage = 'db_commit'").get(j.proposal.trace_id) as { data_json: string };
+    expect(JSON.parse(last.data_json).db_commit_hash).toMatch(/^[a-f0-9]{64}$/);
+    expect(db.prepare('SELECT status FROM cowork_proposals WHERE proposal_id = ?').get(j.proposal.proposal_id)).toEqual({ status: 'COMMITTED' });
   });
 });

@@ -56,8 +56,7 @@
  "required": [
   "selected_ids",
   "current_view",
-  "human_intent",
-  "constraints"
+  "human_intent"
  ],
  "additionalProperties": false
 }

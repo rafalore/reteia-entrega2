@@ -1,0 +1,154 @@
+{
+ "$id": "cw:contract:cowork-intent-response:1.0.0",
+ "title": "Co-Work intent response (HITL card + skill/provider/model)",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "type": "object",
+ "properties": {
+  "ui_component": {
+   "type": "string",
+   "const": "HITL_DIFF_CARD"
+  },
+  "proposal": {
+   "type": "object",
+   "properties": {
+    "proposal_id": {
+     "type": "string",
+     "pattern": "^HITL-[A-F0-9]{12}$"
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "AWAITING_HUMAN_APPROVAL",
+      "APPROVED",
+      "COMMITTED",
+      "CANCELLED_BY_HUMAN",
+      "REJECTED",
+      "EXPIRED",
+      "CONFLICT",
+      "FAILED"
+     ]
+    },
+    "skill": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 64
+    },
+    "action": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_.]{1,63}$"
+    },
+    "args": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": true
+    },
+    "diffs": {
+     "minItems": 1,
+     "maxItems": 500,
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "entity": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64
+       },
+       "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+       },
+       "field": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64
+       },
+       "before": {},
+       "after": {}
+      },
+      "required": [
+       "entity",
+       "id",
+       "field",
+       "before",
+       "after"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "summary": {
+     "type": "string",
+     "maxLength": 1000
+    },
+    "justificacion": {
+     "type": "string",
+     "maxLength": 1000
+    },
+    "trace_id": {
+     "type": "string"
+    },
+    "expires_at": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "proposal_id",
+    "status",
+    "skill",
+    "action",
+    "args",
+    "diffs",
+    "summary",
+    "justificacion",
+    "trace_id",
+    "expires_at"
+   ],
+   "additionalProperties": false
+  },
+  "diff_sha256": {
+   "type": "string",
+   "pattern": "^[a-f0-9]{64}$"
+  },
+  "skill_loaded": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "version": {
+     "type": "string"
+    },
+    "method": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "name",
+    "version",
+    "method"
+   ],
+   "additionalProperties": false
+  },
+  "provider_used": {
+   "type": "string"
+  },
+  "model_used": {
+   "type": [
+    "string",
+    "null"
+   ]
+  }
+ },
+ "required": [
+  "ui_component",
+  "proposal",
+  "diff_sha256",
+  "skill_loaded",
+  "provider_used",
+  "model_used"
+ ],
+ "additionalProperties": false
+}

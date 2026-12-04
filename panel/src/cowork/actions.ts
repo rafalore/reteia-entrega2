@@ -8,6 +8,7 @@ import { triggerWebhook } from '../webhooks';
 import { triggerAutomationOutbound } from '../automation-webhooks';
 import { remember } from '../memory';
 import { createSocialReply, getSocialInboxItemById, updateSocialInboxItem } from '../db';
+import { TENANT_ACTIONS } from './tenant-actions';
 
 const Ids = z.array(z.coerce.number().int().positive()).min(1).max(50);
 const CAMPAIGN_FIELDS = ['name', 'description', 'objective', 'target_audience', 'keywords', 'desired_posts', 'status'] as const;
@@ -250,7 +251,7 @@ export function runInTx(fn: () => void): void {
 }
 
 export function registerCoreActions(): void {
-  for (const a of [campaignUpdate, campaignDelete, draftApprove, draftReject, draftDelete, socialReply, draftCreate, publicationSchedule] as CoworkAction<unknown>[]) {
+  for (const a of [campaignUpdate, campaignDelete, draftApprove, draftReject, draftDelete, socialReply, draftCreate, publicationSchedule, ...TENANT_ACTIONS] as CoworkAction<unknown>[]) {
     if (!getAction(a.name)) registerAction(a);
   }
 }

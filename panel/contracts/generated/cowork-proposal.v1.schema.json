@@ -13,6 +13,8 @@
    "enum": [
     "AWAITING_HUMAN_APPROVAL",
     "APPROVED",
+    "COMMITTED",
+    "CANCELLED_BY_HUMAN",
     "REJECTED",
     "EXPIRED",
     "CONFLICT",
@@ -33,7 +35,7 @@
    "propertyNames": {
     "type": "string"
    },
-   "additionalProperties": {}
+   "additionalProperties": true
   },
   "diffs": {
    "minItems": 1,
@@ -74,6 +76,10 @@
    "type": "string",
    "maxLength": 1000
   },
+  "justificacion": {
+   "type": "string",
+   "maxLength": 1000
+  },
   "trace_id": {
    "type": "string"
   },
@@ -89,6 +95,7 @@
   "args",
   "diffs",
   "summary",
+  "justificacion",
   "trace_id",
   "expires_at"
  ],

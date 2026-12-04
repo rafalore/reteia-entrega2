@@ -36,6 +36,6 @@ Corrección central (equivalente SQLite de Row Level Security de Postgres), en `
 - **Kill-switch** (`src/agent-killswitch.ts`): with `AGENT_ENABLED=false` (alias `MCP_ENABLED`, or app setting `agent_enabled=false`) every request other than GET outside the login/2FA/owner-switch allowlist answers `503 agent_disabled`, and every generation entry point (LLM, image, audio, video) throws before calling a provider.
 - **HITL** (`src/cowork/engine.ts`): sensitive changes are typed actions. `propose` stores the exact diff (`AWAITING_HUMAN_APPROVAL`) and writes nothing; `confirm` needs `{approved:true}` from a human session, re-reads current values (compare-before-write, `409 stale_diff`), claims the proposal atomically (no double apply) and applies in one transaction. MCP can only propose.
 - **Least agency**: a skill may only call the tools in its `tools:` list (`403 tool_not_allowed`, traced).
-- **Audit** (`cowork_trace`): selection -> skill -> proposal -> approval -> applied, per-tenant sha256 hash chain, append-only triggers; `GET /admin/cowork/trace/:id` returns the events and the chain check.
+- **Audit** (`cowork_trace`): selection -> skill -> proposal -> approval -> applied -> db_commit (`db_commit_hash` = sha256 of the committed state), per-tenant sha256 hash chain, append-only triggers; `GET /admin/cowork/trace/:id` returns the events and the chain check.
 - **Migrated buttons** refuse direct writes (`409 use_cowork`); `scripts/cowork-ratchet.ts` keeps the number of blind mutating routes from growing.
 - Bootstrap for agents: `AGENT_BOOTSTRAP.md`.

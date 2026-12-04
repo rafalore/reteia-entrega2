@@ -19,9 +19,6 @@ import { getTenant } from '../tenants';
 import { getCurrentTenantId } from '../tenant-scope';
 import { logger } from '../logger';
 import {
-  executeTenantEnable,
-  executeTenantSetPlan,
-  executeTenantSuspend,
   readLastSnapshot,
   tenantEnableSchema,
   tenantSetPlanSchema,
@@ -35,10 +32,14 @@ import { isSemanticGuardEnabled, scanSemantic } from '../agentic/semantic-guard'
 import { sanitizePublicErrorMessage } from '../error-sanitize';
 import { runWithTenantScope } from '../tenant-scope';
 import { parseIntent, propose, CoworkError } from '../cowork/engine';
-import { selectSkill } from '../cowork/skills';
+import { selectSkill, loadCoworkSkills } from '../cowork/skills';
+
+/** Co-Work skill whose allowed_mcp_tools authorize the tenant.* proposals (skills/tenant-admin/SKILL.md). */
+const TENANT_SKILL = 'tenant-admin';
 import '../cowork/actions';
 import { RESOURCES, readResourceRows } from '../cowork/resources';
 import { appendTrace } from '../cowork/store';
+import { mediateWrite, MediationRefusedError } from '../cowork/legacy-trace';
 
 /**
  * @summary Allowlist estricta para servidores MCP con scope tenant (server-to-server).
@@ -93,6 +94,17 @@ const toolArgumentSchemas = {
     intent: z.object({}).passthrough(),
     action: z.string().min(1).max(64),
     args: z.record(z.string(), z.unknown()),
+  }).strict(),
+  // GNORM CW9: policy decision for a legacy low-risk write (the panel middleware dispatches the same
+  // function in-process). Pure: writes nothing; refuses any route outside a named low-risk class.
+  'cowork.mediate_write': z.object({
+    selected_ids: z.array(z.string().max(64)).max(100),
+    current_view: z.string().max(512),
+    human_intent: z.string().max(1024),
+    constraints: z.record(z.string(), z.unknown()).default({}),
+    method: z.enum(['POST', 'PUT', 'PATCH', 'DELETE']),
+    route: z.string().min(1).max(512).regex(/^\//),
+    payload: z.unknown().optional(),
   }).strict(),
   list_drafts: z.object({}).strict(),
   create_draft: z.object({
@@ -190,6 +202,7 @@ export const toolNames = [
   'tenant.set_plan',
   'tenant.suspend',
   'cowork.propose',
+  'cowork.mediate_write',
 ] as const;
 
 type ToolName = (typeof toolNames)[number];
@@ -423,7 +436,7 @@ function buildToolsList(allowedTools?: string[]) {
     {
       name: 'tenant.enable',
       description:
-        'Activa o crea un tenant (scope owner; canal MCP inverso Odoo). Con tenant_ref reactiva ese tenant (404 si no existe); sin tenant_ref acuña un slug opaco único y lo crea. Persiste plan/flags en entitlement_snapshots (flags restringidos a las claves conocidas del bundle). Idempotente por idempotency_key.',
+        'Propone (HITL, no escribe) activar o crear un tenant (scope owner; canal MCP inverso Odoo). Devuelve la propuesta AWAITING_HUMAN_APPROVAL con el diff exacto; un humano la aplica en el panel (Co-Work). Con tenant_ref reactiva ese tenant (404 si no existe); sin tenant_ref acuña un slug opaco único y lo crea. Persiste plan/flags en entitlement_snapshots (flags restringidos a las claves conocidas del bundle). Idempotente por idempotency_key.',
       inputSchema: {
         type: 'object' as const,
         properties: {
@@ -441,7 +454,7 @@ function buildToolsList(allowedTools?: string[]) {
     {
       name: 'tenant.set_plan',
       description:
-        'Cambia el plan/flags de un tenant existente (scope owner; canal MCP inverso Odoo), conservando su status actual. Upsert del snapshot de entitlement_snapshots. 404 si el tenant no existe. Idempotente por idempotency_key.',
+        'Propone (HITL, no escribe) cambiar el plan/flags de un tenant existente (scope owner; canal MCP inverso Odoo); un humano la aplica en el panel (Co-Work), conservando su status actual. Upsert del snapshot de entitlement_snapshots. 404 si el tenant no existe. Idempotente por idempotency_key.',
       inputSchema: {
         type: 'object' as const,
         properties: {
@@ -458,7 +471,7 @@ function buildToolsList(allowedTools?: string[]) {
     {
       name: 'tenant.suspend',
       description:
-        'Suspende un tenant (soft; scope owner; canal MCP inverso Odoo). reason "debt" marca suspended_debt; cualquier otro motivo, suspended_voluntary. Conserva plan/flags del último snapshot. PROHIBIDO suspender el tenant "default" (409). Idempotente por idempotency_key.',
+        'Propone (HITL, no escribe) suspender un tenant (soft; scope owner; canal MCP inverso Odoo); un humano la aplica en el panel (Co-Work). reason "debt" marca suspended_debt; cualquier otro motivo, suspended_voluntary. Conserva plan/flags del último snapshot. PROHIBIDO suspender el tenant "default" (409). Idempotente por idempotency_key.',
       inputSchema: {
         type: 'object' as const,
         properties: {
@@ -482,6 +495,24 @@ function buildToolsList(allowedTools?: string[]) {
           args: { type: 'object', description: 'Argumentos tipados de la accion' },
         },
         required: ['intent', 'action', 'args'],
+      },
+    },
+    {
+      name: 'cowork.mediate_write',
+      description:
+        'Co-Work politica de escritura legacy: clasifica una escritura del panel (method + route) y devuelve la decision {decision: mediated, class, risk: low, skill: legacy-write-policy} con el payload redactado. Solo acepta rutas de una clase de bajo riesgo con nombre; cualquier otra ruta se rechaza (requiere aprobacion humana del diff exacto). No escribe nada.',
+      inputSchema: {
+        type: 'object' as const,
+        properties: {
+          selected_ids: { type: 'array', items: { type: 'string' }, description: 'IDs seleccionados en la vista' },
+          current_view: { type: 'string', description: 'Vista actual del panel' },
+          human_intent: { type: 'string', description: 'Intencion humana, ej. "POST /admin/campaigns"' },
+          constraints: { type: 'object', description: 'Restricciones (opcional)' },
+          method: { type: 'string', enum: ['POST', 'PUT', 'PATCH', 'DELETE'], description: 'Metodo HTTP' },
+          route: { type: 'string', description: 'Ruta concreta, ej. /admin/campaigns' },
+          payload: { type: 'object', description: 'Cuerpo de la solicitud (se redacta)' },
+        },
+        required: ['selected_ids', 'current_view', 'human_intent', 'method', 'route'],
       },
     },
   ];
@@ -525,23 +556,6 @@ class ToolHttpError extends Error {
     super(message);
     this.name = 'ToolHttpError';
   }
-}
-
-/**
- * @summary Convierte el resultado de una accion de tenant (tenant-actions.ts)
- * en el valor de retorno del tool o en un ToolHttpError con body/code/details.
- */
-function tenantActionResult(out: { status: number; body: unknown }): unknown {
-  if (out.status !== 200) {
-    const errBody = (out.body as { error?: { code?: string; message?: string; details?: unknown } } | null)?.error;
-    throw new ToolHttpError(
-      out.status,
-      errBody?.message ?? 'No se pudo ejecutar la acción del tenant.',
-      errBody?.details,
-      errBody?.code,
-    );
-  }
-  return out.body;
 }
 
 /**
@@ -1246,18 +1260,24 @@ async function executeTool(
       };
     }
 
-    case 'tenant.enable': {
-      // Actions del canal MCP inverso Odoo -> Reteia (scope owner; la allowlist
-      // de scope tenant ya las bloquea con 403 antes de llegar aca).
-      return tenantActionResult(executeTenantEnable(args, db));
-    }
-
-    case 'tenant.set_plan': {
-      return tenantActionResult(executeTenantSetPlan(args, db));
-    }
-
+    // F11 (Prueba 3 HITL): the Odoo reverse-channel tenant tools only PROPOSE (owner scope; the tenant
+    // allowlist already blocks them with 403). Nothing is written until a human confirms the exact diff
+    // in /admin/cowork; the confirm applies it via executeTenant* (idempotency + audit, compare-before-write).
+    case 'tenant.enable':
+    case 'tenant.set_plan':
     case 'tenant.suspend': {
-      return tenantActionResult(executeTenantSuspend(args, db));
+      const tenantId = tenantCtx.isOwner ? null : tenantCtx.tenantId;
+      return runWithTenantScope(tenantId, () => {
+        const ctx = { tenantId, userId: null, traceId: crypto.randomUUID().replace(/-/g, '') };
+        const skill = loadCoworkSkills().find((m) => m.name === TENANT_SKILL);
+        try {
+          const proposal = propose(TENANT_SKILL, skill?.tools ?? [], name, args, ctx);
+          return { ui_component: 'HITL_DIFF_CARD', skill: TENANT_SKILL, status: proposal.status, proposal_id: proposal.proposal_id, approve_at: '/admin/cowork', proposal };
+        } catch (e) {
+          if (e instanceof CoworkError) throw new ToolHttpError(e.status, e.message, e.details, e.code);
+          throw e;
+        }
+      });
     }
 
     case 'cowork.propose': {
@@ -1277,6 +1297,16 @@ async function executeTool(
           throw e;
         }
       });
+    }
+
+    case 'cowork.mediate_write': {
+      const a = args as z.infer<(typeof toolArgumentSchemas)['cowork.mediate_write']>;
+      try {
+        return mediateWrite(a);
+      } catch (e) {
+        if (e instanceof MediationRefusedError) throw new Error(`${e.code}: ${e.message}`);
+        throw e;
+      }
     }
 
     default: {

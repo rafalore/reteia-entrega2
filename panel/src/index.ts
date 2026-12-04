@@ -98,7 +98,8 @@ import { registerCoworkRoutes } from './cowork/routes';
 import { traceLegacyWrite, mediateLegacyWrite } from './cowork/legacy-trace';
 import { coworkStrict } from './cowork/strict';
 import type { MiddlewareHandler } from 'hono';
-import { isGatedPath, consumeApproval, proposeLegacy, snapshot, APPROVAL_HEADER } from './cowork/legacy-gate';
+import { consumeApproval, proposeLegacy, snapshot, APPROVAL_HEADER } from './cowork/legacy-gate';
+import { classifyWrite } from './cowork/gate-paths';
 import { diffSha256 } from './cowork/engine';
 import { problem } from './problem';
 import { checkAndConsumeQuota } from './quotas';
@@ -770,11 +771,14 @@ const agentMediation: MiddlewareHandler = async (c, next) => {
   if (c.req.method === 'GET' || c.req.method === 'HEAD' || c.req.method === 'OPTIONS' || !coworkStrict()) return next();
   // Sensitive routes belong to the HITL gate (its own trace); approved replays are traced by the gate too.
   // The approval header alone never skips mediation: it is only verified (consumeApproval) on gated routes.
-  if ((c.req.method === 'POST' && isGatedPath(c.req.path)) || ['DELETE', 'PUT', 'PATCH'].includes(c.req.method)) return next();
+  // Only named low-risk write classes are mediated; 'hitl' (gated or UNMAPPED, fail-closed) goes to the gate below.
+  if (classifyWrite(c.req.method, c.req.path).tier !== 'mediated') return next();
   const user = (await getUser(c)) ?? null;
   const tctx = user ? buildTenantContext(user) : null;
   const tid = tctx && !tctx.isOwner ? tctx.tenantId : null;
-  mediateLegacyWrite(c, user, tid);
+  // In-process dispatch of the MCP tool cowork.mediate_write: a refusal means the request does not run.
+  const refused = await mediateLegacyWrite(c, user, tid);
+  if (refused) return problem(c, 409, 'Esta acción necesita aprobación humana del cambio exacto: usá Co-Work.', { code: refused.code });
   await next();
   traceLegacyWrite(c, user, tid, c.res.status);
 };
@@ -811,8 +815,9 @@ const postRouteExists = (path: string) => routeExists('POST', path);
 // GNORM CW9: generic HITL gate for sensitive legacy routes (delete/send/reply/publish/approve/reject/retry):
 // propose with a record snapshot -> human approves -> the ORIGINAL handler runs once (single-use token).
 const hitlGate: MiddlewareHandler = async (c, next) => {
-  // POST on a sensitive path, or ANY HTTP DELETE/PUT/PATCH, goes through the HITL gate.
-  const gatedMethod = (c.req.method === 'POST' && isGatedPath(c.req.path)) || ['DELETE', 'PUT', 'PATCH'].includes(c.req.method);
+  // Every write classified 'hitl' goes through the HITL gate: POST on a sensitive path, ANY HTTP
+  // DELETE/PUT/PATCH, and any POST not in a named low-risk write class (fail-closed, gate-paths.ts).
+  const gatedMethod = classifyWrite(c.req.method, c.req.path).tier === 'hitl';
   if (!gatedMethod || !coworkStrict()) return next();
   const user = await getUser(c);
   if (!user) return next(); // the route's requireAuth redirects to login

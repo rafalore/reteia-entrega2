@@ -15,6 +15,12 @@ import { describe, it, expect, beforeAll, afterAll } from 'bun:test';
 import { execFileSync } from 'child_process';
 import { resolve } from 'path';
 
+// Handler-logic tests: the HITL gate in front of these routes is covered by src/cowork/legacy-gate.test.ts;
+// here the original handler is exercised directly (COWORK_STRICT=0 is honored only under NODE_ENV=test).
+const __strictPrev = process.env.COWORK_STRICT;
+beforeAll(() => { process.env.COWORK_STRICT = '0'; });
+afterAll(() => { if (__strictPrev === undefined) delete process.env.COWORK_STRICT; else process.env.COWORK_STRICT = __strictPrev; });
+
 // Env must be set BEFORE importing any module that reads config/db at load time.
 process.env.NODE_ENV = 'test';
 process.env.DATABASE_PATH = process.env.DATABASE_PATH || resolve(import.meta.dir, '../database/panel-test.db');

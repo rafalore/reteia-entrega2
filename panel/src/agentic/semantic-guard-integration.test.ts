@@ -51,6 +51,12 @@ import { startAgentRunV2 } from '../agents/orchestrator-v2';
 import { listWorkflowEvents } from '../db';
 import { createMcpServer } from '../mcp/server';
 
+// Handler-logic tests: the HITL gate in front of these routes is covered by src/cowork/legacy-gate.test.ts;
+// here the original handler is exercised directly (COWORK_STRICT=0 is honored only under NODE_ENV=test).
+const __strictPrev = process.env.COWORK_STRICT;
+beforeAll(() => { process.env.COWORK_STRICT = '0'; });
+afterAll(() => { if (__strictPrev === undefined) delete process.env.COWORK_STRICT; else process.env.COWORK_STRICT = __strictPrev; });
+
 const GUARD_KEYS = [
   'guard_promptguard_mode',
   'guard_llm_mode',

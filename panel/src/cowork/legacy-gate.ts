@@ -9,7 +9,7 @@ import { db } from '../db';
 import { runWithTenantScope } from '../tenant-scope';
 import { diffsToPatch, newProposalId, type FieldDiff, type Proposal } from './contracts';
 import { insertProposal, appendTrace, tx, getProposal, transitionWithTrace, canonical } from './store';
-import { diffSha256 } from './engine';
+import { diffSha256, dbCommitHash } from './engine';
 import { redactForDisplay } from '../logger';
 import { getCurrentTenantId } from '../tenant-scope';
 
@@ -78,7 +78,8 @@ export function proposeLegacy(args: LegacyArgs, tenantId: string | null, userId:
   const traceId = randomUUID().replace(/-/g, '');
   const proposal: Proposal = {
     proposal_id: newProposalId(), status: 'AWAITING_HUMAN_APPROVAL', skill: 'legacy-gate', action: 'legacy.request',
-    args: args as unknown as Record<string, unknown>, diffs, summary: `${action} ${args.path}`, trace_id: traceId,
+    args: args as unknown as Record<string, unknown>, diffs, summary: `${action} ${args.path}`,
+    justificacion: `Acción sensible "${action}" sobre ${snap.entity} ${snap.id}: requiere aprobación humana antes de ejecutarse.`, trace_id: traceId,
     expires_at: new Date(Date.now() + 30 * 60_000).toISOString(),
   };
   tx(() => {
@@ -123,14 +124,21 @@ export async function confirmLegacy(proposalId: string, tenantId: string | null,
       redirect: 'manual',
     });
   } catch (e) {
-    runWithTenantScope(tenantId, () => appendTrace({ trace_id: p.trace_id, stage: 'failed', actor: 'system', data: { proposal_id: proposalId, error: String((e as Error).message).slice(0, 300) } }, tenantId, userId));
+    runWithTenantScope(tenantId, () => transitionWithTrace(proposalId, tenantId, 'APPROVED', 'FAILED', userId, { trace_id: p.trace_id, stage: 'failed', actor: 'system', data: { proposal_id: proposalId, error: String((e as Error).message).slice(0, 300) } }));
     throw Object.assign(new Error('the approved action failed to run'), { status: 502, code: 'legacy_failed' });
   } finally {
     tokens.delete(token);
   }
   const body = await res.text();
-  runWithTenantScope(tenantId, () => appendTrace({ trace_id: p.trace_id, stage: res.status < 400 ? 'applied' : 'failed', actor: 'system', data: { proposal_id: proposalId, status: res.status } }, tenantId, userId));
-  return { status: res.status, location: res.headers.get('location'), proposal: { ...p, status: 'APPROVED' }, body, contentType: res.headers.get('content-type') || 'text/plain' };
+  const ok = res.status < 400;
+  // The business write already happened: a trace/snapshot failure here must never turn it into a 500 (kimi F2 review).
+  try { runWithTenantScope(tenantId, () => {
+    if (!ok) { transitionWithTrace(proposalId, tenantId, 'APPROVED', 'FAILED', userId, { trace_id: p.trace_id, stage: 'failed', actor: 'system', data: { proposal_id: proposalId, status: res.status } }); return; }
+    appendTrace({ trace_id: p.trace_id, stage: 'applied', actor: 'system', data: { proposal_id: proposalId, status: res.status } }, tenantId, userId);
+    // R4.2: the chain ends in db_commit; db_commit_hash covers the patch and the record re-read after the handler committed.
+    transitionWithTrace(proposalId, tenantId, 'APPROVED', 'COMMITTED', userId, { trace_id: p.trace_id, stage: 'db_commit', actor: 'system', data: { proposal_id: proposalId, status: 'COMMITTED', db_commit_hash: dbCommitHash(proposalId, p.patch, (() => { try { return snapshot(args.path).before; } catch { return null; } })()) } });
+  }); } catch { /* audit is best-effort after the committed write */ }
+  return { status: res.status, location: res.headers.get('location'), proposal: { ...p, status: ok ? 'COMMITTED' : 'FAILED' }, body, contentType: res.headers.get('content-type') || 'text/plain' };
 }
 
 /** True when the request carries the single-use token minted for exactly this path. Consumes it. */

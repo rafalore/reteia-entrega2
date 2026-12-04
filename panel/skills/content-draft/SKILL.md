@@ -26,5 +26,5 @@ JSON only: `{"action": "draft.approve" | "draft.reject" | "draft.delete", "args"
 An admin approval sets status=approved and approved_by; a non-admin on a pending draft only marks it as editor-reviewed (approved_by). Approval notifies the draft.approved automations and stores the approved text in the brand memory.
 
 ## Validation
-- A complete audit event chain exists (selection -> skill -> proposal -> approval -> applied) in `cowork_trace` / `audit_trace.jsonl`.
+- A complete audit event chain exists (selection -> skill -> proposal -> approval -> applied -> db_commit) in `cowork_trace` / `audit_trace.jsonl`.
 - Text after the change is non-empty and at most the channel limit given in `constraints.max_chars` when present.

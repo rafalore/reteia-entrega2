@@ -97,7 +97,7 @@ Habilitá estas tools solo cuando ambos lados confirmen que quieren probar la in
 
 - `accounts.list`, `accounts.test` — cuentas sociales del tenant con estado de conexión.
 - `entitlements.get` — flags y topes del plan del tenant.
-- `tenant.enable`, `tenant.set_plan`, `tenant.suspend` — administración del tenant (uso operativo interno).
+- `tenant.enable`, `tenant.set_plan`, `tenant.suspend` — administración del tenant (uso operativo interno, scope owner): solo **proponen** (HITL, `AWAITING_HUMAN_APPROVAL` con diff exacto); un humano las aplica en `/admin/cowork`.
 
 > **Regla de frontera:** SgChat es dueño del chatbot/RAG/guardrails. Reteia es dueño de la publicación/scheduling/analytics/contenido. Delegá la generación de respuestas conversacionales en SgChat, no en las tools de escritura de Reteia, salvo que el flujo de negocio lo exija explícitamente.
 

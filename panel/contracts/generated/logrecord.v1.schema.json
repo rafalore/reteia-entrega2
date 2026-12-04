@@ -45,7 +45,7 @@
    "propertyNames": {
     "type": "string"
    },
-   "additionalProperties": {},
+   "additionalProperties": true,
    "description": "extra fields; values under sensitive keys are '[REDACTED]'"
   },
   "redaction": {

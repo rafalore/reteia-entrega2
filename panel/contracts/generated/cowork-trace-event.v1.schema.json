@@ -16,6 +16,7 @@
     "approval",
     "rejection",
     "applied",
+    "db_commit",
     "conflict",
     "denied",
     "failed",
@@ -38,7 +39,7 @@
    "propertyNames": {
     "type": "string"
    },
-   "additionalProperties": {}
+   "additionalProperties": true
   }
  },
  "required": [

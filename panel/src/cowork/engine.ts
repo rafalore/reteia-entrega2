@@ -7,7 +7,7 @@ import { insertProposal, getProposal, setProposalStatus, appendTrace, canonical,
 import { createHash } from 'node:crypto';
 import { assertAgentEnabled, AgentDisabledError } from '../agent-killswitch';
 
-export interface ActionContext { tenantId: string | null; userId: number | null; traceId: string; /** ids the human selected; typed args must stay inside it */ selection?: readonly string[]; /** the approving human (role-dependent actions, audit fields) */ actor?: { username: string; role: string }; /** live UI/business constraints, enforced server-side */ constraints?: Record<string, unknown>; }
+export interface ActionContext { tenantId: string | null; userId: number | null; traceId: string; /** ids the human selected; typed args must stay inside it */ selection?: readonly string[]; /** the approving human (role-dependent actions, audit fields) */ actor?: { username: string; role: string }; /** live UI/business constraints, enforced server-side */ constraints?: Record<string, unknown>; /** why the agent proposes this (shown on the card); a default is derived when absent */ justificacion?: string; }
 export interface CoworkAction<A> {
   name: string;
   sensitive: boolean;
@@ -23,7 +23,7 @@ export interface CoworkAction<A> {
   afterApply?(args: A, ctx: ActionContext): void;
 }
 export class CoworkError extends Error {
-  constructor(public status: 400 | 403 | 404 | 409 | 410 | 503, public code: string, message: string) { super(message); }
+  constructor(public status: 400 | 403 | 404 | 409 | 410 | 503, public code: string, message: string, public details?: unknown) { super(message); }
 }
 
 const registry = new Map<string, CoworkAction<unknown>>();
@@ -42,6 +42,11 @@ function agentOn(): void {
 }
 const same = (a: unknown, b: unknown) => canonical(a ?? null) === canonical(b ?? null);
 const firstIssue = (e: z.ZodError) => e.issues[0]?.message ?? 'invalid';
+
+/** db_commit_hash: sha256 of the canonical committed state (proposal id + applied patch + re-read rows). */
+export function dbCommitHash(proposalId: string, patch: unknown, rows: unknown): string {
+  return createHash('sha256').update(canonical({ proposal_id: proposalId, patch, rows })).digest('hex');
+}
 
 /** sha256 of the canonical diffs: what the human approves is bound to exactly these values. */
 export function diffSha256(diffs: FieldDiff[]): string {
@@ -84,6 +89,7 @@ export function propose(skill: string, allowedTools: readonly string[], actionNa
   const proposal: Proposal = {
     proposal_id: newProposalId(), status: 'AWAITING_HUMAN_APPROVAL', skill, action: actionName,
     args: parsed.data as Record<string, unknown>, diffs, summary: `${actionName}: ${diffs.length} field(s)`,
+    justificacion: (ctx.justificacion ?? `Skill ${skill} propone ${actionName} sobre ${Array.isArray(ids) ? ids.length : 1} registro(s) seleccionado(s): ${diffs.length} campo(s) cambian.`).slice(0, 1000),
     trace_id: ctx.traceId, expires_at: new Date(Date.now() + ttlMinutes * 60_000).toISOString(),
   };
   tx(() => {
@@ -99,6 +105,7 @@ class StaleDiff extends Error { constructor(public detail: Record<string, unknow
  * Human approval. Compare-before-write, the atomic claim, apply, a post-apply check and the trace
  * all run in ONE transaction: a conflict or an apply error rolls everything back (the proposal stays
  * retryable until it is marked CONFLICT/FAILED in a follow-up transaction); no APPROVED-but-unapplied state.
+ * Success ends COMMITTED with a final db_commit trace event (db_commit_hash).
  */
 export function confirm(proposalId: string, approved: boolean, ctx: ActionContext, runInTx: (fn: () => void) => void, expectedDiffSha256?: string, note?: string): { proposal: Proposal; patch: JsonPatchOp[] } {
   agentOn();
@@ -144,6 +151,10 @@ export function confirm(proposalId: string, approved: boolean, ctx: ActionContex
         }
       }
       appendTrace({ trace_id: p.trace_id, stage: 'applied', actor: 'system', data: { proposal_id: proposalId, patch: p.patch } }, ctx.tenantId, ctx.userId);
+      // R4.2: the chain ends in db_commit, written in the same transaction as the business rows
+      // (both commit or neither does); db_commit_hash covers the re-read committed state.
+      if (!setProposalStatus(proposalId, ctx.tenantId, 'APPROVED', 'COMMITTED', ctx.userId)) throw new Error('commit transition failed');
+      appendTrace({ trace_id: p.trace_id, stage: 'db_commit', actor: 'system', data: { proposal_id: proposalId, status: 'COMMITTED', db_commit_hash: dbCommitHash(proposalId, p.patch, now) } }, ctx.tenantId, ctx.userId);
     });
   } catch (e) {
     if (e instanceof StaleDiff) {
@@ -155,14 +166,14 @@ export function confirm(proposalId: string, approved: boolean, ctx: ActionContex
     throw e;
   }
   try { action.afterApply?.(parsed.data, ctx); } catch { /* post-commit side effects never undo an applied change */ }
-  return { proposal: { ...p, status: 'APPROVED' }, patch: p.patch };
+  return { proposal: { ...p, status: 'COMMITTED' }, patch: p.patch };
 }
 
 export function reject(proposalId: string, ctx: ActionContext, note?: string): Proposal {
   const p = getProposal(proposalId, ctx.tenantId);
   if (!p) throw new CoworkError(404, 'not_found', 'proposal not found');
-  if (!transitionWithTrace(proposalId, ctx.tenantId, 'AWAITING_HUMAN_APPROVAL', 'REJECTED', ctx.userId, { trace_id: p.trace_id, stage: 'rejection', actor: 'human', data: { proposal_id: proposalId, reviewed_by: ctx.actor?.username ?? null, note: note ?? null } })) {
+  if (!transitionWithTrace(proposalId, ctx.tenantId, 'AWAITING_HUMAN_APPROVAL', 'CANCELLED_BY_HUMAN', ctx.userId, { trace_id: p.trace_id, stage: 'rejection', actor: 'human', data: { proposal_id: proposalId, reviewed_by: ctx.actor?.username ?? null, note: note ?? null } })) {
     throw new CoworkError(409, 'not_pending', `proposal is ${p.status}`);
   }
-  return { ...p, status: 'REJECTED' };
+  return { ...p, status: 'CANCELLED_BY_HUMAN' };
 }

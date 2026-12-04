@@ -105,7 +105,7 @@ function post(path: string, fields: Record<string, string | number>): Promise<Re
   });
 }
 
-function count(table: string, where: string, ...params: unknown[]): number {
+function count(table: string, where: string, ...params: Array<string | number | null>): number {
   return (db.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE ${where}`).get(...params) as { n: number }).n;
 }
 

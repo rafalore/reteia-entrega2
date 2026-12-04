@@ -40,5 +40,5 @@
   "status",
   "detail"
  ],
- "additionalProperties": {}
+ "additionalProperties": true
 }

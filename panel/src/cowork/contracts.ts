@@ -6,7 +6,8 @@ export const IntentPayloadSchema = z.object({
   selected_ids: z.array(z.string().min(1).max(128)).min(1, 'Seleccioná al menos un registro en la pantalla.').max(200),
   current_view: z.string().regex(/^[a-z][a-z0-9_.-]{0,63}$/),
   human_intent: z.string().trim().min(1).max(500),
-  constraints: z.record(z.string().max(64), z.union([z.string().max(500), z.number(), z.boolean(), z.null()])).default({}),
+  // Optional (spec R2.1): omitted -> {}.
+  constraints: z.record(z.string().max(64), z.union([z.string().max(500), z.number(), z.boolean(), z.null()])).optional().default({}),
   trace_id: z.string().regex(/^[A-Za-z0-9_-]{8,64}$/).optional(),
 }).strict();
 
@@ -18,9 +19,13 @@ export const FieldDiffSchema = z.object({
   after: z.unknown(),
 }).strict();
 
+// Lifecycle: AWAITING_HUMAN_APPROVAL -> APPROVED (claimed, applying) -> COMMITTED (written, db_commit traced);
+// human reject -> CANCELLED_BY_HUMAN. REJECTED is the pre-R3.5 reject value: still accepted when reading old rows.
 export const ProposalStatusSchema = z.enum([
   'AWAITING_HUMAN_APPROVAL',
   'APPROVED',
+  'COMMITTED',
+  'CANCELLED_BY_HUMAN',
   'REJECTED',
   'EXPIRED',
   'CONFLICT',
@@ -35,6 +40,8 @@ export const ProposalSchema = z.object({
   args: z.record(z.string(), z.unknown()),
   diffs: z.array(FieldDiffSchema).min(1).max(500),
   summary: z.string().max(1000),
+  /** Why the agent proposes this change (skill, selection method, intent): shown to the human. */
+  justificacion: z.string().max(1000),
   trace_id: z.string(),
   expires_at: z.string(),
 }).strict();
@@ -60,6 +67,7 @@ export const TraceStageSchema = z.enum([
   'approval',
   'rejection',
   'applied',
+  'db_commit',
   'conflict',
   'denied',
   'failed',
@@ -76,6 +84,18 @@ export const TraceEventSchema = z.object({
   data: z.record(z.string(), z.unknown()),
 }).strict();
 
+/** POST /admin/cowork/intent response: the HITL card plus which skill/provider/model produced it. */
+export const IntentResponseSchema = z.object({
+  ui_component: z.literal('HITL_DIFF_CARD'),
+  proposal: ProposalSchema,
+  diff_sha256: z.string().regex(/^[a-f0-9]{64}$/),
+  skill_loaded: z.object({ name: z.string(), version: z.string(), method: z.string() }).strict(),
+  /** LLM provider that chose the skill/plan; 'deterministic' when no LLM was used. */
+  provider_used: z.string(),
+  /** LLM model id; null when no LLM was used. */
+  model_used: z.string().nullable(),
+}).strict();
+
 // Inferred types from schemas
 export type IntentPayload = z.infer<typeof IntentPayloadSchema>;
 export type FieldDiff = z.infer<typeof FieldDiffSchema>;
@@ -85,6 +105,7 @@ export type JsonPatchOp = z.infer<typeof JsonPatchOpSchema>;
 export type ConfirmRequest = z.infer<typeof ConfirmRequestSchema>;
 export type TraceStage = z.infer<typeof TraceStageSchema>;
 export type TraceEvent = z.infer<typeof TraceEventSchema>;
+export type IntentResponse = z.infer<typeof IntentResponseSchema>;
 
 // Helper functions
 export function jsonPointer(...segments: (string | number)[]): string {

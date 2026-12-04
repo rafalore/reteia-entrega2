@@ -16,7 +16,13 @@
  * License: MIT
  */
 
-import { describe, it, expect, beforeAll, beforeEach, afterEach } from 'bun:test';
+import { describe, it, expect, beforeAll, beforeEach, afterEach, afterAll } from 'bun:test';
+
+// Handler-logic tests: the HITL gate in front of these routes is covered by src/cowork/legacy-gate.test.ts;
+// here the original handler is exercised directly (COWORK_STRICT=0 is honored only under NODE_ENV=test).
+const __strictPrev = process.env.COWORK_STRICT;
+beforeAll(() => { process.env.COWORK_STRICT = '0'; });
+afterAll(() => { if (__strictPrev === undefined) delete process.env.COWORK_STRICT; else process.env.COWORK_STRICT = __strictPrev; });
 
 beforeAll(() => {
   process.env.PORT = '0';

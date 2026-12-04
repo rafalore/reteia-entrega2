@@ -164,7 +164,7 @@ function canonicalize(value: unknown): string {
 /**
  * @summary sha256 hex del JSON canonico de los args (request_hash de idempotencia).
  */
-function requestHash(args: Record<string, unknown>): string {
+export function requestHash(args: Record<string, unknown>): string {
   return createHash('sha256').update(canonicalize(args)).digest('hex');
 }
 
@@ -186,7 +186,7 @@ export function mintTenantSlug(database: Database): string {
  * conocidas del bundle (BUNDLE_FLAGS) y valores numericos/booleanos validos.
  * Claves desconocidas se ignoran (fail-closed).
  */
-function mergeFlags(
+export function mergeFlags(
   base: Record<string, number | boolean>,
   overrides: Record<string, number | boolean> | undefined,
 ): Record<string, number | boolean> {
@@ -205,7 +205,7 @@ function mergeFlags(
 /**
  * @summary Flags base del ultimo snapshot, o tier gratis si no hay snapshot util.
  */
-function baseFlagsFromSnapshot(snap: LastSnapshotPayload | null): Record<string, number | boolean> {
+export function baseFlagsFromSnapshot(snap: LastSnapshotPayload | null): Record<string, number | boolean> {
   const flags = snap?.flags;
   if (flags && typeof flags === 'object' && !Array.isArray(flags)) {
     return { ...(flags as Record<string, number | boolean>) };

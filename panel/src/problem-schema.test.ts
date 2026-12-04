@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { readFileSync } from 'node:fs';
 import { ProblemSchema } from './problem-schema';
 import { makeProblem } from './problem';
+import { normalizeOpen } from '../scripts/gen-contracts';
 
 const canonical = JSON.parse(readFileSync(new URL('../contracts/problem.v1.schema.json', import.meta.url), 'utf8'));
 const generated = z.toJSONSchema(ProblemSchema) as Record<string, any>;
@@ -30,6 +31,11 @@ describe('generated contract file is fresh (ADR-001 v1.1: zod is the source)', (
   test('contracts/generated/problem.v1.schema.json == z.toJSONSchema(ProblemSchema)', () => {
     const file = JSON.parse(readFileSync(new URL('../contracts/generated/problem.v1.schema.json', import.meta.url), 'utf8'));
     const { $id: _id, title: _t, ...rest } = file;
-    expect(rest).toEqual(JSON.parse(JSON.stringify(generated)));
+    expect(rest).toEqual(JSON.parse(JSON.stringify(normalizeOpen(generated))));
+  });
+  test('F9: canonical and generated problem.v1 share $id and are the same schema (additionalProperties: true in both)', () => {
+    const file = JSON.parse(readFileSync(new URL('../contracts/generated/problem.v1.schema.json', import.meta.url), 'utf8'));
+    expect(file.$id).toBe(canonical.$id);
+    expect(file).toEqual(canonical);
   });
 });

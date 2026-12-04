@@ -42,8 +42,11 @@ describe('MCP Co-Work (owner scope)', () => {
       arguments: { intent: { selected_ids: [String(camp)], current_view: 'campaigns', human_intent: 'pausar la campaña' }, action: 'campaign.update', args: { ids: [camp], fields: { status: 'paused' } } },
     })).json();
     expect(res.result.isError).toBe(false);
-    const text = JSON.stringify(res.result);
-    expect(text).toContain('AWAITING_HUMAN_APPROVAL');
+    const body = JSON.parse(res.result.content[0].text);
+    expect(body.ui_component).toBe('HITL_DIFF_CARD');
+    expect(body.proposal.status).toBe('AWAITING_HUMAN_APPROVAL');
+    // Exact diff: entity/id/field, before = current stored value, after = proposed value.
+    expect(body.proposal.diffs).toEqual([{ entity: 'campaigns', id: String(camp), field: 'status', before: 'active', after: 'paused' }]);
     expect((db.prepare('SELECT status FROM campaigns WHERE id = ?').get(camp) as { status: string }).status).toBe('active');
     const pend = await (await rpc(server(), 6, 'resources/read', { uri: 'project://state/proposals' })).json();
     expect(pend.result.contents[0].text).toContain('campaign.update');
@@ -54,5 +57,19 @@ describe('MCP Co-Work (owner scope)', () => {
     const names = list.result.tools.map((t: { name: string }) => t.name);
     expect(names).toContain('cowork.propose');
     expect(names.some((n: string) => /confirm|approve/i.test(n))).toBe(false);
+  });
+
+  it('cowork.mediate_write is listed; it mediates a named low-risk class and refuses an unmapped route', async () => {
+    const list = await (await rpc(server(), 8, 'tools/list')).json();
+    expect(list.result.tools.map((t: { name: string }) => t.name)).toContain('cowork.mediate_write');
+    const base = { selected_ids: [], current_view: '/admin/campaigns/new', human_intent: 'crear campaña', method: 'POST' };
+    const ok = await (await rpc(server(), 9, 'tools/call', { name: 'cowork.mediate_write', arguments: { ...base, route: '/admin/campaigns', payload: { name: 'x', password: 'hunter2' } } })).json();
+    expect(ok.result.isError).toBe(false);
+    const decision = JSON.parse(ok.result.content[0].text);
+    expect(decision).toMatchObject({ decision: 'mediated', class: 'own_records', risk: 'low', skill: 'legacy-write-policy', tool: 'cowork.mediate_write', payload: { name: 'x' } });
+    expect(JSON.stringify(decision)).not.toContain('hunter2');
+    const no = await (await rpc(server(), 10, 'tools/call', { name: 'cowork.mediate_write', arguments: { ...base, route: '/admin/settings/updates/apply' } })).json();
+    expect(JSON.stringify(no)).toContain('mediation_refused');
+    expect(no.result?.isError ?? true).toBe(true);
   });
 });

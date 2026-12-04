@@ -23,5 +23,5 @@ allowed_mcp_tools: [social.reply]
 JSON only: `{"action": "social.reply", "args": {"message_id": "..", "text": ".."}}`.
 
 ## Validation
-- A complete audit event chain exists (selection -> skill -> proposal -> approval -> applied) in `cowork_trace` / `audit_trace.jsonl`.
+- A complete audit event chain exists (selection -> skill -> proposal -> approval -> applied -> db_commit) in `cowork_trace` / `audit_trace.jsonl`.
 - Text 1..1000 chars, same language as the inbound message.

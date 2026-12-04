@@ -16,6 +16,9 @@
  *   - entitlements.get con tenant_ref (HTTP): shape v1 extendido desde el
  *     registro local, 404 para slug desconocido, 403 para scope tenant.
  *   - Scope tenant (no owner): tenant.enable bloqueada con 403 (allowlist).
+ *   - F11 HITL: via MCP the tools only PROPOSE (HITL_DIFF_CARD, exact diff, no
+ *     DB change); a human confirm applies them (compare-before-write, same
+ *     idempotency/audit); a tenant user can neither propose nor confirm.
  *
  * Project: Reteia (comway-panel)
  * Author: Reteia Team
@@ -33,6 +36,8 @@ import { TENANT_SLUG_RE, getTenant, setTenantStatus } from '../tenants';
 import { FREE_TIER_FLAGS, planDefaultFlags } from '../entitlements';
 import { db } from '../db';
 import { createMcpServer } from './server';
+import { confirm, propose, getAction } from '../cowork/engine';
+import { runInTx } from '../cowork/actions';
 
 /**
  * Base en memoria con el mismo schema de tenants/entitlement_snapshots que
@@ -483,40 +488,116 @@ describe('tenant-actions vía HTTP (server MCP, base de test real)', () => {
     expect(row.n).toBe(0);
   });
 
-  it('owner: tenant.enable vía HTTP activa, audita y registra idempotencia', async () => {
+  // F11 (Prueba 3 HITL): the MCP call only PROPOSES; a human confirm in the panel applies it.
+  const OWNER = { tenantId: null, userId: 1, traceId: 'f11-owner-confirm', actor: { username: 'owner', role: 'admin' } };
+  const auditCount = (key: string) =>
+    (db.prepare('SELECT COUNT(*) AS n FROM mcp_action_audit WHERE idempotency_key = ?').get(key) as { n: number }).n;
+  const idemCount = (key: string) =>
+    (db.prepare('SELECT COUNT(*) AS n FROM mcp_idempotency WHERE key = ?').get(key) as { n: number }).n;
+  const snapOf = (id: string) =>
+    JSON.parse((db.prepare('SELECT payload FROM entitlement_snapshots WHERE tenant_id = ?').get(id) as { payload: string }).payload);
+
+  it('owner: tenant.enable vía MCP solo PROPONE (HITL_DIFF_CARD, diff exacto) y no escribe nada', async () => {
+    setTenantStatus(`${SEED_PREFIX}debt`, 'suspended');
     const server = makeServer();
     const key = `${SEED_PREFIX}http-1`;
+    const before = snapOf(`${SEED_PREFIX}debt`);
     const { res, data } = await mcpCall(server, 'tenant.enable', {
       idempotency_key: key,
-      tenant_ref: `${SEED_PREFIX}acme`,
+      tenant_ref: `${SEED_PREFIX}debt`,
       plan: 'enterprise',
     });
     expect(res.status).toBe(200);
     const body = envelopeBody(data);
-    expect(body).toEqual({ tenant_id: `${SEED_PREFIX}acme`, status: 'active', plan: 'enterprise', partner_id: null });
+    expect(body.ui_component).toBe('HITL_DIFF_CARD');
+    expect(body.skill).toBe('tenant-admin');
+    expect(body.status).toBe('AWAITING_HUMAN_APPROVAL');
+    const diffs = body.proposal.diffs as Array<{ entity: string; id: string; field: string; before: unknown; after: unknown }>;
+    const d = (entity: string, field: string) => diffs.find((x) => x.entity === entity && x.field === field);
+    expect(d('tenants', 'status')).toEqual({ entity: 'tenants', id: `${SEED_PREFIX}debt`, field: 'status', before: 'suspended', after: 'active' });
+    expect(d('entitlement_snapshots', 'status')).toEqual({ entity: 'entitlement_snapshots', id: `${SEED_PREFIX}debt`, field: 'status', before: 'suspended_debt', after: 'active' });
+    expect(d('entitlement_snapshots', 'plan')).toEqual({ entity: 'entitlement_snapshots', id: `${SEED_PREFIX}debt`, field: 'plan', before: 'pro', after: 'enterprise' });
+    expect(d('entitlement_snapshots', 'flags')!.after).toEqual(planDefaultFlags('enterprise'));
+    expect(d('mcp_idempotency', 'status_code')).toEqual({ entity: 'mcp_idempotency', id: key, field: 'status_code', before: null, after: 200 });
+    // Nothing written: tenant row, snapshot, idempotency and audit are untouched.
+    expect(getTenant(`${SEED_PREFIX}debt`)!.status).toBe('suspended');
+    expect(snapOf(`${SEED_PREFIX}debt`)).toEqual(before);
+    expect(idemCount(key)).toBe(0);
+    expect(auditCount(key)).toBe(0);
 
-    const audit = db
-      .prepare('SELECT COUNT(*) AS n FROM mcp_action_audit WHERE idempotency_key = ?')
-      .get(key) as { n: number };
-    expect(audit.n).toBe(1);
-    const idem = db
-      .prepare('SELECT tool, status_code FROM mcp_idempotency WHERE key = ?')
-      .get(key) as { tool: string; status_code: number };
-    expect(idem.tool).toBe('tenant.enable');
-    expect(idem.status_code).toBe(200);
+    // Human confirm in the panel applies it (compare-before-write, same executeTenantEnable).
+    const out = confirm(body.proposal_id, true, OWNER, runInTx);
+    expect(out.proposal.status).toBe('COMMITTED');
+    expect(getTenant(`${SEED_PREFIX}debt`)!.status).toBe('active');
+    expect(snapOf(`${SEED_PREFIX}debt`).plan).toBe('enterprise');
+    expect(idemCount(key)).toBe(1);
+    expect(auditCount(key)).toBe(1);
 
-    // Replay vía HTTP: 409 idempotent_replay con el resultado original.
-    const replay = await mcpCall(server, 'tenant.enable', {
-      idempotency_key: key,
-      tenant_ref: `${SEED_PREFIX}acme`,
-      plan: 'enterprise',
-    });
+    // Idempotency kept: the same key + args is answered 409 idempotent_replay at propose time, no new audit row.
+    const replay = await mcpCall(server, 'tenant.enable', { idempotency_key: key, tenant_ref: `${SEED_PREFIX}debt`, plan: 'enterprise' });
     expect(replay.res.status).toBe(409);
     expect(replay.data.error.code).toBe('idempotent_replay');
-    expect(replay.data.error.details).toEqual(body);
-    const auditAfter = db
-      .prepare('SELECT COUNT(*) AS n FROM mcp_action_audit WHERE idempotency_key = ?')
-      .get(key) as { n: number };
-    expect(auditAfter.n).toBe(1);
+    expect(replay.data.error.details).toEqual({ tenant_id: `${SEED_PREFIX}debt`, status: 'active', plan: 'enterprise', partner_id: null });
+    expect(auditCount(key)).toBe(1);
+  });
+
+  it('owner: tenant.enable sin tenant_ref propone tenants/new y el confirm crea el tenant', async () => {
+    const key = `${SEED_PREFIX}http-new`;
+    const n0 = (db.prepare('SELECT COUNT(*) AS n FROM tenants').get() as { n: number }).n;
+    const { data } = await mcpCall(makeServer(), 'tenant.enable', { idempotency_key: key, plan: 'growth', partner_id: 'p-new' });
+    const body = envelopeBody(data);
+    expect(body.proposal.diffs[0]).toEqual({ entity: 'tenants', id: 'new', field: '*', before: null, after: { status: 'active', plan: 'growth', flags: planDefaultFlags('growth'), partner_id: 'p-new' } });
+    expect((db.prepare('SELECT COUNT(*) AS n FROM tenants').get() as { n: number }).n).toBe(n0);
+    confirm(body.proposal_id, true, OWNER, runInTx);
+    const created = JSON.parse((db.prepare('SELECT response FROM mcp_idempotency WHERE key = ?').get(key) as { response: string }).response);
+    expect(TENANT_SLUG_RE.test(created.tenant_id)).toBe(true);
+    expect(getTenant(created.tenant_id)!.partner_id).toBe('p-new');
+    db.prepare('DELETE FROM entitlement_snapshots WHERE tenant_id = ?').run(created.tenant_id);
+    db.prepare('DELETE FROM mcp_action_audit WHERE tenant_id = ?').run(created.tenant_id);
+    db.prepare('DELETE FROM tenants WHERE id = ?').run(created.tenant_id);
+  });
+
+  it('owner: tenant.set_plan y tenant.suspend proponen sin escribir; el confirm aplica', async () => {
+    setTenantStatus(`${SEED_PREFIX}acme`, 'active');
+    const server = makeServer();
+    const sp = envelopeBody((await mcpCall(server, 'tenant.set_plan', { idempotency_key: `${SEED_PREFIX}sp-1`, tenant_ref: `${SEED_PREFIX}acme`, plan: 'pro' })).data);
+    const planDiff = sp.proposal.diffs.find((x: { field: string; entity: string }) => x.entity === 'entitlement_snapshots' && x.field === 'plan');
+    expect(planDiff.after).toBe('pro');
+    expect(snapOf(`${SEED_PREFIX}acme`).plan).toBe(planDiff.before);
+    confirm(sp.proposal_id, true, OWNER, runInTx);
+    expect(snapOf(`${SEED_PREFIX}acme`).plan).toBe('pro');
+
+    const su = envelopeBody((await mcpCall(server, 'tenant.suspend', { idempotency_key: `${SEED_PREFIX}su-1`, tenant_ref: `${SEED_PREFIX}acme`, reason: 'debt' })).data);
+    expect(su.proposal.diffs.find((x: { entity: string; field: string }) => x.entity === 'tenants' && x.field === 'status')).toEqual({ entity: 'tenants', id: `${SEED_PREFIX}acme`, field: 'status', before: 'active', after: 'suspended' });
+    expect(getTenant(`${SEED_PREFIX}acme`)!.status).toBe('active');
+    confirm(su.proposal_id, true, OWNER, runInTx);
+    expect(getTenant(`${SEED_PREFIX}acme`)!.status).toBe('suspended');
+    expect(snapOf(`${SEED_PREFIX}acme`).status).toBe('suspended_debt');
+
+    const def = await mcpCall(server, 'tenant.suspend', { idempotency_key: `${SEED_PREFIX}su-def`, tenant_ref: 'default', reason: 'debt' });
+    expect(def.res.status).toBe(409);
+    expect(def.data.error.code).toBe('default_tenant_protected');
+  });
+
+  it('compare-before-write: si el tenant cambia entre propuesta y confirm -> 409 stale_diff, nada aplicado', async () => {
+    setTenantStatus(`${SEED_PREFIX}acme`, 'suspended');
+    const key = `${SEED_PREFIX}stale-1`;
+    const body = envelopeBody((await mcpCall(makeServer(), 'tenant.enable', { idempotency_key: key, tenant_ref: `${SEED_PREFIX}acme`, plan: 'growth' })).data);
+    setTenantStatus(`${SEED_PREFIX}acme`, 'active'); // changed by someone else after the proposal
+    expect(() => confirm(body.proposal_id, true, OWNER, runInTx)).toThrow(/changed since the proposal/);
+    expect(idemCount(key)).toBe(0);
+    expect(auditCount(key)).toBe(0);
+  });
+
+  it('un usuario de tenant no puede proponer ni confirmar tenant.*', async () => {
+    const tenantCtx = { tenantId: `${SEED_PREFIX}acme`, userId: 99, traceId: 'f11-tenant-user', actor: { username: 'tu', role: 'admin' } };
+    expect(() => propose('tenant-admin', ['tenant.enable', 'tenant.set_plan', 'tenant.suspend'], 'tenant.set_plan',
+      { idempotency_key: `${SEED_PREFIX}tu-1`, tenant_ref: `${SEED_PREFIX}acme`, plan: 'pro' }, tenantCtx)).toThrow(/dueño/);
+    const body = envelopeBody((await mcpCall(makeServer(), 'tenant.set_plan', { idempotency_key: `${SEED_PREFIX}tu-2`, tenant_ref: `${SEED_PREFIX}acme`, plan: 'enterprise' })).data);
+    // The owner's proposal is invisible from a tenant scope (404), and nothing is applied.
+    expect(() => confirm(body.proposal_id, true, tenantCtx, runInTx)).toThrow(/not found/);
+    expect(idemCount(`${SEED_PREFIX}tu-2`)).toBe(0);
+    // Even with the owner's proposal row, a tenant ctx fails closed inside the action (owner_only).
+    expect(() => getAction('tenant.set_plan')!.current(body.proposal.args, tenantCtx)).toThrow(/dueño/);
   });
 });

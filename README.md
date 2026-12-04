@@ -563,6 +563,8 @@ bun test                # suite completa del panel
 
 `bun test` en la raíz solo corre `tests-root/` (ver `bunfig.toml`): el panel y el asistente tienen su propia suite y preload.
 
+`test:entrega2` descarga Chromium para el e2e (`playwright install chromium`). En una máquina sin las librerías del sistema que necesita Chromium, instalalas una vez con `cd panel && bunx playwright install --with-deps chromium` (requiere root).
+
 ### Sitio web
 
 ```bash

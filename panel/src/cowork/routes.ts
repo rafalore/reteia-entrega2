@@ -7,7 +7,7 @@ import { problem } from '../problem';
 import { setAppSetting } from '../db';
 import { getCurrentTenantId } from '../tenant-scope';
 import { isAgentEnabled } from '../agent-killswitch';
-import { ConfirmRequestSchema } from './contracts';
+import { ConfirmRequestSchema, type IntentResponse } from './contracts';
 import { CoworkError, parseIntent, propose, confirm, reject, diffSha256, getAction, type ActionContext } from './engine';
 import { hasAnyPermission } from '../rbac';
 import { appendTrace, getProposal, getTrace, verifyTraceChain, listPending } from './store';
@@ -66,8 +66,16 @@ export function registerCoworkRoutes(app: Hono<any>, requireAuth: RequireAuth, r
         : await planAction(intent, choice.skill);
       if ('llm' in plan && plan.llm) appendTrace({ trace_id: ctx.traceId, stage: 'llm_call', actor: 'agent', data: { ...plan.llm } }, ctx.tenantId, ctx.userId);
       assertActionPermission(user, plan.action);
-      const proposal = propose(choice.skill.name, choice.skill.tools, plan.action, plan.args, ctx);
-      return c.json({ ui_component: 'HITL_DIFF_CARD', proposal, diff_sha256: diffSha256(proposal.diffs) });
+      // Provenance for the card (R2.3): the planner's LLM, else the router's; 'deterministic' when none ran.
+      const llm = ('llm' in plan && plan.llm) || choice.llm;
+      const justificacion = `Skill ${choice.skill.name} v${choice.skill.version} (selección: ${choice.method}) propone ${plan.action} para "${intent.human_intent.slice(0, 200)}" sobre ${intent.selected_ids.length} registro(s) seleccionado(s).`;
+      const proposal = propose(choice.skill.name, choice.skill.tools, plan.action, plan.args, { ...ctx, justificacion });
+      const out: IntentResponse = {
+        ui_component: 'HITL_DIFF_CARD', proposal, diff_sha256: diffSha256(proposal.diffs),
+        skill_loaded: { name: choice.skill.name, version: choice.skill.version, method: choice.method },
+        provider_used: llm ? llm.provider : 'deterministic', model_used: llm ? llm.model : null,
+      };
+      return c.json(out);
     } catch (e) { return fail(c, e); }
   }, 'posts.create'));
 

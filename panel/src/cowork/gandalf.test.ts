@@ -9,6 +9,7 @@ import { app } from '../index';
 import { registerAction, getAction } from './engine';
 import { selectSkill, loadCoworkSkills, planAction } from './skills';
 import { runWithTenantScope } from '../tenant-scope';
+import { classifyWrite } from './gate-paths';
 
 const A = 'gandalf-a', B = 'gandalf-b';
 let cookie = '', csrf = '', campA = 0, campB = 0;
@@ -96,14 +97,18 @@ describe('T1b migrated buttons never write blind, even with the agent on', () =>
 });
 
 describe('T4b every legacy write is mediated by the agent (risk-tiered policy), same trace', () => {
-  it('a legacy POST (create campaign): selection -> policy(auto_approved_low_risk) BEFORE the handler -> applied', async () => {
-    const fd = new FormData(); fd.set('name', 'G-legacy-trace');
+  it('a low-risk class POST (create campaign): selection -> policy(cowork.mediate_write, class, payload) BEFORE the handler -> applied', async () => {
+    const fd = new FormData(); fd.set('name', 'G-legacy-trace'); fd.set('api_token', 'sk-should-never-be-traced');
     await app.request('/admin/campaigns', { method: 'POST', headers: { Cookie: cookie, 'x-csrf-token': csrf, referer: 'http://localhost/admin/campaigns/new' }, body: fd });
     const last = db.prepare("SELECT trace_id FROM cowork_trace WHERE tenant_id = ? AND stage = 'policy' ORDER BY id DESC LIMIT 1").get(A) as { trace_id: string };
     const rows = db.prepare('SELECT stage, actor, data_json FROM cowork_trace WHERE trace_id = ? ORDER BY id').all(last.trace_id) as Array<{ stage: string; actor: string; data_json: string }>;
     expect(rows.map((r) => r.stage)).toEqual(['selection', 'policy', 'applied']);
     expect(JSON.parse(rows[0]!.data_json).current_view).toBe('/admin/campaigns/new');
-    expect(JSON.parse(rows[1]!.data_json).decision).toBe('auto_approved_low_risk');
+    const pol = JSON.parse(rows[1]!.data_json);
+    expect(pol).toMatchObject({ tool: 'cowork.mediate_write', decision: 'mediated', class: 'own_records', risk: 'low', skill: 'legacy-write-policy', route: '/admin/campaigns' });
+    expect(pol.payload).toEqual({ name: 'G-legacy-trace' }); // secret-named field redacted away
+    expect(pol.diff[0]).toMatchObject({ entity: 'request', field: 'payload', before: null, after: { name: 'G-legacy-trace' } });
+    expect(rows[1]!.data_json).not.toContain('sk-should-never-be-traced');
     expect(rows[1]!.actor).toBe('agent');
     db.prepare("DELETE FROM campaigns WHERE name = 'G-legacy-trace'").run();
   });
@@ -127,6 +132,43 @@ describe('T4b every legacy write is mediated by the agent (risk-tiered policy), 
     expect(JSON.parse(rows[0]!.data_json).human_intent).toBe('POST /admin/campaigns');
     db.prepare("DELETE FROM campaigns WHERE name = 'G-forged-hdr'").run();
   });
+  it('an UNMAPPED admin write (no named low-risk class) is caught by the HITL gate: 202 diff card, handler not run', async () => {
+    expect(classifyWrite('POST', '/admin/webhooks')).toEqual({ tier: 'hitl', class: 'unmapped' });
+    const before = (db.prepare('SELECT COUNT(*) n FROM webhooks').get() as { n: number }).n;
+    const fd = new FormData(); fd.set('name', 'G-unmapped'); fd.set('url', 'https://example.com/hook');
+    const r = await app.request('/admin/webhooks', { method: 'POST', headers: { Cookie: cookie, 'x-csrf-token': csrf, accept: 'application/json' }, body: fd });
+    expect(r.status).toBe(202);
+    const body = await r.json() as { ui_component: string; proposal: { status: string } };
+    expect(body.ui_component).toBe('HITL_DIFF_CARD');
+    expect(body.proposal.status).toBe('AWAITING_HUMAN_APPROVAL');
+    expect((db.prepare('SELECT COUNT(*) n FROM webhooks').get() as { n: number }).n).toBe(before);
+  });
+  it('classifyWrite: gated -> hitl, named class -> mediated, unmapped -> hitl (fail-closed), uploads stay mediated', () => {
+    expect(classifyWrite('POST', '/admin/review/1/send').tier).toBe('hitl');
+    expect(classifyWrite('DELETE', '/admin/campaigns/1')).toEqual({ tier: 'hitl', class: 'http_mutation' });
+    expect(classifyWrite('POST', '/admin/media/upload')).toEqual({ tier: 'mediated', class: 'upload' });
+    expect(classifyWrite('POST', '/admin/settings/updates/apply')).toEqual({ tier: 'hitl', class: 'unmapped' });
+    // kimi F2 review: credential/provider/backup/profile saves and privilege toggles fail closed to HITL.
+    for (const p of ['/admin/settings/linkedin/app', '/admin/settings/llm-adapters/adapter', '/admin/settings/mcp', '/admin/settings/save', '/admin/email-configs', '/admin/backups/save', '/admin/profile', '/admin/settings/guard/save', '/admin/users/5/toggle', '/admin/api/users/5/test', '/admin/seo-settings/save', '/admin/grammar-config', '/admin/grammar-config/test', '/admin/websites', '/admin/websites/3', '/admin/api/knowledge/connectors', '/admin/api/twitch/4/clips/approve'])
+      expect(classifyWrite('POST', p).tier, p).toBe('hitl');
+    expect(classifyWrite('POST', '/admin/brand-new-route-nobody-mapped')).toEqual({ tier: 'hitl', class: 'unmapped' });
+  });
+});
+
+describe('T4d Zero Blind Buttons ratchet over the real route table', () => {
+  it('counts mediated only for named classes, unmapped panel writes as hitl_gated, blind <= baseline', () => {
+    const p = Bun.spawnSync(['bun', 'scripts/cowork-ratchet.ts', '--classes'], { env: { ...process.env, AGENT_ENABLED: 'true' } });
+    const out = p.stdout.toString();
+    expect(p.exitCode).toBe(0);
+    const line = out.split('\n').find((l) => l.startsWith('COWORK_RATCHET'))!;
+    expect(line).toMatch(/^COWORK_RATCHET OK blind=0 /);
+    const n = (k: string) => Number(line.match(new RegExp(` ${k}=(\\d+)`))![1]);
+    expect(n('mediated')).toBeGreaterThan(0);
+    expect(n('hitl_gated')).toBeGreaterThan(0);
+    const perClass = [...out.matchAll(/^class ([a-z_]+)=(\d+)$/gm)].reduce((s, m) => s + Number(m[2]), 0);
+    expect(perClass).toBe(n('mediated'));
+    expect(out).toMatch(/^class hitl:unmapped=\d+$/m);
+  }, 120_000);
 });
 
 describe('T4c draft/inbox actions are tenant-scoped by the data layer (kimi g4: no explicit tenant filter needed)', () => {
@@ -159,7 +201,7 @@ describe('T4c draft/inbox actions are tenant-scoped by the data layer (kimi g4: 
 describe('T2 selection + progressive skill loading', () => {
   it('view + trigger words pick campaign-adjust deterministically; other skills are not loaded', async () => {
     const metas = loadCoworkSkills();
-    expect(metas.map((m) => m.name).sort()).toEqual(['campaign-adjust', 'content-draft', 'social-reply']);
+    expect(metas.map((m) => m.name).sort()).toEqual(['campaign-adjust', 'content-draft', 'social-reply', 'tenant-admin']);
     const ch = await selectSkill({ selected_ids: ['1'], current_view: 'campaigns', human_intent: 'Pausá la campaña', constraints: {} }, metas);
     expect(ch.skill.name).toBe('campaign-adjust');
     expect(ch.method).toBe('view+trigger');
@@ -284,7 +326,8 @@ describe('T3 HITL brake: exact diff before any write', () => {
       const r = await app.request(`/admin/cowork/trace/${trace}`, { headers: { Cookie: cookie } });
       expect(r.status).toBe(200);
       const j = await r.json();
-      expect(j.events.map((e: { stage: string }) => e.stage)).toEqual(['selection', 'skill', 'proposal', 'approval', 'applied']);
+      expect(j.events.map((e: { stage: string }) => e.stage)).toEqual(['selection', 'skill', 'proposal', 'approval', 'applied', 'db_commit']);
+      expect(j.events.at(-1).data.db_commit_hash).toMatch(/^[a-f0-9]{64}$/);
       expect(j.events[0].data.selected_ids).toEqual([String(campA)]);
       expect(j.events[1].data.skill).toBe('campaign-adjust');
       expect(j.chain.ok).toBe(true);

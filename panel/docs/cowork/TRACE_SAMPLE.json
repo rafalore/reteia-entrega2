@@ -2,7 +2,7 @@
   "hitl_card": {
     "ui_component": "HITL_DIFF_CARD",
     "proposal": {
-      "proposal_id": "HITL-5752503A857E",
+      "proposal_id": "HITL-AC43F08A68E5",
       "status": "AWAITING_HUMAN_APPROVAL",
       "skill": "campaign-adjust",
       "action": "campaign.update",
@@ -24,13 +24,21 @@
         }
       ],
       "summary": "campaign.update: 1 field(s)",
-      "trace_id": "a8009214351c44c08b81404572b4ef9f",
+      "justificacion": "Skill campaign-adjust v1.0.0 (selección: view+trigger) propone campaign.update para \"pausá esta campaña\" sobre 1 registro(s) seleccionado(s).",
+      "trace_id": "17acc0a3dda7445194cc56a1d13b9d44",
       "expires_at": "<timestamp>"
     },
-    "diff_sha256": "2c21fd239ab92fb769f41b4a045b4cd7fa7232284b3315d9532b7e4afa048d1a"
+    "diff_sha256": "2c21fd239ab92fb769f41b4a045b4cd7fa7232284b3315d9532b7e4afa048d1a",
+    "skill_loaded": {
+      "name": "campaign-adjust",
+      "version": "1.0.0",
+      "method": "view+trigger"
+    },
+    "provider_used": "deterministic",
+    "model_used": null
   },
   "confirm": {
-    "status": "APPROVED",
+    "status": "COMMITTED",
     "json_patch": [
       {
         "op": "replace",
@@ -38,18 +46,18 @@
         "value": "paused"
       }
     ],
-    "trace_id": "a8009214351c44c08b81404572b4ef9f"
+    "trace_id": "17acc0a3dda7445194cc56a1d13b9d44"
   },
   "trace": {
-    "trace_id": "a8009214351c44c08b81404572b4ef9f",
+    "trace_id": "17acc0a3dda7445194cc56a1d13b9d44",
     "events": [
       {
-        "id": 4,
+        "id": 1,
         "stage": "selection",
         "actor": "human",
         "user_id": 1,
         "created_at": "<timestamp>",
-        "hash": "776a50ed66f49e7d2247646b5d7d1d7e80f70d680bb997560192c58eef37dbbc",
+        "hash": "06a6935f664b8d5ce78c4d21a59ff4ec417623767f544f2221b044bb9be9559d",
         "data": {
           "client_trace_id": null,
           "constraints": {
@@ -63,12 +71,12 @@
         }
       },
       {
-        "id": 5,
+        "id": 2,
         "stage": "skill",
         "actor": "agent",
         "user_id": 1,
         "created_at": "<timestamp>",
-        "hash": "55af841b276ae9c38ace19d2622536c596d8c02f76dbc49ea5e4fefe2a0e08d4",
+        "hash": "81315bfc44147dfea6d3757108ae4a7eaf00b72537e672eabf89538500bce482",
         "data": {
           "considered": [
             "campaign-adjust"
@@ -79,12 +87,12 @@
         }
       },
       {
-        "id": 6,
+        "id": 3,
         "stage": "proposal",
         "actor": "agent",
         "user_id": 1,
         "created_at": "<timestamp>",
-        "hash": "4ba9eed0b6d6e693fcc76f1ddb3ce9ade019d1fecde04787f8506ea5bd3198c6",
+        "hash": "594153e04ad2fed35ecf6a69a7e51c29def5b9db9904ee0263649adb36e84c49",
         "data": {
           "action": "campaign.update",
           "diffs": [
@@ -96,30 +104,30 @@
               "id": "1"
             }
           ],
-          "proposal_id": "HITL-5752503A857E"
+          "proposal_id": "HITL-AC43F08A68E5"
         }
       },
       {
-        "id": 7,
+        "id": 4,
         "stage": "approval",
         "actor": "human",
         "user_id": 1,
         "created_at": "<timestamp>",
-        "hash": "692f60ce08d17162c375069881875d4e9300fc51af3aa48f5ab335146ad2b289",
+        "hash": "c25099ee2d32ae97049daa44bb86570f1237eea252c70c35b0dd1bd8f2bb46b0",
         "data": {
           "diff_sha256": "2c21fd239ab92fb769f41b4a045b4cd7fa7232284b3315d9532b7e4afa048d1a",
           "note": "ok",
-          "proposal_id": "HITL-5752503A857E",
+          "proposal_id": "HITL-AC43F08A68E5",
           "reviewed_by": "evidence-admin"
         }
       },
       {
-        "id": 8,
+        "id": 5,
         "stage": "applied",
         "actor": "system",
         "user_id": 1,
         "created_at": "<timestamp>",
-        "hash": "014cd1ddaf6553841a568043fd4416b33d27ea75ae9bbf3962a04d90c3e5a24c",
+        "hash": "659c7b04d0138b8fcdc0a28abf7b1bee67067c78c369a25f4d8d00eb054fa782",
         "data": {
           "patch": [
             {
@@ -128,13 +136,26 @@
               "value": "paused"
             }
           ],
-          "proposal_id": "HITL-5752503A857E"
+          "proposal_id": "HITL-AC43F08A68E5"
+        }
+      },
+      {
+        "id": 6,
+        "stage": "db_commit",
+        "actor": "system",
+        "user_id": 1,
+        "created_at": "<timestamp>",
+        "hash": "02e66daeb63f722581bac682040811f4c58c6dbaa82a6c2f3dd00e7dec51eab1",
+        "data": {
+          "db_commit_hash": "35195caec0a3e0143684fb5d01b9cacc5f288ed73c86a65c18266b7de609b94f",
+          "proposal_id": "HITL-AC43F08A68E5",
+          "status": "COMMITTED"
         }
       }
     ],
     "chain": {
       "ok": true,
-      "rows": 12
+      "rows": 10
     }
   }
 }

@@ -1615,7 +1615,7 @@ Encola una respuesta a un mensaje entrante de red social. Por defecto queda pend
 
 ### tenant.enable
 
-Activa o crea un tenant (scope owner; canal MCP inverso Odoo). Con tenant_ref reactiva ese tenant (404 si no existe); sin tenant_ref acuña un slug opaco único y lo crea. Persiste plan/flags en entitlement_snapshots (flags restringidos a las claves conocidas del bundle). Idempotente por idempotency_key.
+Propone (HITL, no escribe) activar o crear un tenant (scope owner; canal MCP inverso Odoo). Devuelve la propuesta AWAITING_HUMAN_APPROVAL con el diff exacto; un humano la aplica en el panel (Co-Work). Con tenant_ref reactiva ese tenant (404 si no existe); sin tenant_ref acuña un slug opaco único y lo crea. Persiste plan/flags en entitlement_snapshots (flags restringidos a las claves conocidas del bundle). Idempotente por idempotency_key.
 
 | Parámetro | Tipo | Requerido | Descripción |
 |---|---|---|---|
@@ -1629,7 +1629,7 @@ Activa o crea un tenant (scope owner; canal MCP inverso Odoo). Con tenant_ref re
 
 ### tenant.set_plan
 
-Cambia el plan/flags de un tenant existente (scope owner; canal MCP inverso Odoo), conservando su status actual. Upsert del snapshot de entitlement_snapshots. 404 si el tenant no existe. Idempotente por idempotency_key.
+Propone (HITL, no escribe) cambiar el plan/flags de un tenant existente (scope owner; canal MCP inverso Odoo); un humano la aplica en el panel (Co-Work), conservando su status actual. Upsert del snapshot de entitlement_snapshots. 404 si el tenant no existe. Idempotente por idempotency_key.
 
 | Parámetro | Tipo | Requerido | Descripción |
 |---|---|---|---|
@@ -1642,7 +1642,7 @@ Cambia el plan/flags de un tenant existente (scope owner; canal MCP inverso Odoo
 
 ### tenant.suspend
 
-Suspende un tenant (soft; scope owner; canal MCP inverso Odoo). reason "debt" marca suspended_debt; cualquier otro motivo, suspended_voluntary. Conserva plan/flags del último snapshot. PROHIBIDO suspender el tenant "default" (409). Idempotente por idempotency_key.
+Propone (HITL, no escribe) suspender un tenant (soft; scope owner; canal MCP inverso Odoo); un humano la aplica en el panel (Co-Work). reason "debt" marca suspended_debt; cualquier otro motivo, suspended_voluntary. Conserva plan/flags del último snapshot. PROHIBIDO suspender el tenant "default" (409). Idempotente por idempotency_key.
 
 | Parámetro | Tipo | Requerido | Descripción |
 |---|---|---|---|
