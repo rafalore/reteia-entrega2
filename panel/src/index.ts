@@ -767,7 +767,8 @@ app.use('/admin/*', featureGateMiddleware());
 // requireOwner, requirePermission, sub-apps): intent + policy decision traced before the handler runs,
 // result traced after, same trace_id. Sensitive routes were already stopped by the HITL gate above.
 const agentMediation: MiddlewareHandler = async (c, next) => {
-  if (c.req.method === 'GET' || c.req.method === 'HEAD' || c.req.method === 'OPTIONS' || !coworkStrict()) return next();
+  // C19-e16082: mediation is unconditional (no config/test switch): it only runs for named low-risk classes and never blocks them.
+  if (c.req.method === 'GET' || c.req.method === 'HEAD' || c.req.method === 'OPTIONS') return next();
   // Sensitive routes belong to the HITL gate (its own trace); approved replays are traced by the gate too.
   // The approval header alone never skips mediation: it is only verified (consumeApproval) on gated routes.
   // Only named low-risk write classes are mediated; 'hitl' (gated or UNMAPPED, fail-closed) goes to the gate below.

@@ -28,7 +28,7 @@ La Entrega 2 convierte a Reteia —un panel de marketing y comunicación multi-t
 
 El alcance entregado cubre la totalidad de la consigna. Un censo automatizado de la tabla de rutas real (`scripts/cowork-ratchet.ts`, "ratchet") clasifica **643 entradas** y mide **blind=0**: migrated=6 (botones migrados que responden 409 `use_cowork`), gated=167 (rutas sensibles detrás de la compuerta HITL genérica), human_decision=12 (botones que ya son el paso de aprobación humana de un flujo de revisión), mediated=245 (escrituras de bajo riesgo en clases nombradas: antes de ejecutar, la herramienta MCP `cowork.mediate_write` decide con la clase y el payload redactado, y el resultado queda en la misma traza), hitl_gated=190 (escrituras sin clase nombrada: la compuerta HITL las detiene por defecto, fail-closed), machine_public=13 y exempt=10. Con el agente apagado (`AGENT_ENABLED=false`, alias `MCP_ENABLED=false`), un kill-switch en capas —middleware global, guarda en la capa de datos, jobs y funciones salientes— bloquea **toda** mutación con HTTP 503 `agent_disabled` y toda generación (LLM, imagen, audio, video) antes de llamar a cualquier proveedor.
 
-La verificación es integral y reproducible: `bun run test:entrega2` corre las pruebas del Filtro Gandalf y la suite completa (`bun test`) da **4422 tests pasan, 0 fallan**; el e2e de navegador real pasa **7/7**; TypeScript compila con **0 errores**; la compuerta de seguridad reporta **0 hallazgos altos**. El motor de razonamiento es multi-proveedor (Ollama, Groq, OpenRouter, Hugging Face, OpenAI-compatible) con cascada automática ante 429/timeout, medida en la evidencia: Ollama caído → Groq 429 → OpenRouter respondió, con `fallback_count=2` y sin cambios de código.
+La verificación es integral y reproducible: `bun run test:entrega2` corre las pruebas del Filtro Gandalf y la suite completa (`bun test`) da **4424 tests pasan, 0 fallan**; el e2e de navegador real pasa **7/7**; TypeScript compila con **0 errores**; la compuerta de seguridad reporta **0 hallazgos altos**. El motor de razonamiento es multi-proveedor (Ollama, Groq, OpenRouter, Hugging Face, OpenAI-compatible) con cascada automática ante 429/timeout, medida en la evidencia: Ollama caído → Groq 429 → OpenRouter respondió, con `fallback_count=2` y sin cambios de código.
 
 El proceso de desarrollo fue en sí mismo agéntico: un `AGENT_BOOTSTRAP.md` como contrato, ciclo de revisión multi-IA con la regla *writer ≠ reviewer*, y cuatro rondas de examinador externo (kimi swarm sobre clon fresco, rúbrica Filtro Gandalf) cuyas rondas fallidas (r3 con T1 fail; r4 con T3 fail) produjeron correcciones con tests, cerrando en **r5: 28/23/24/19 = 94/100, todo PASS**.
 
@@ -77,7 +77,7 @@ El flujo lógico completo es el siguiente:
    ▼
  propose()  ──► diff exacto (before re-leído de la DB), AWAITING_HUMAN_APPROVAL
    │           NO SE ESCRIBE NADA
-   ▼   tarjeta HITL en la UI (antes | después) + diff_sha256
+   ▼   MCP Elicitation: tarjeta HITL en la UI (antes | después) + diff_sha256
  Humano: confirm {approved:true, diff_sha256}  |  reject (approved:false)
    ▼
  compare-before-write (409 stale_diff si el valor cambió)
@@ -91,9 +91,12 @@ El flujo lógico completo es el siguiente:
  Agente apagado (AGENT_ENABLED / MCP_ENABLED=false, cualquiera de los dos)
    ─► TODA mutación (incl. callbacks OAuth) 503, sin generación LLM/imagen/audio/video
  Rutas legacy sensibles (/admin/*, /advocacy/*)
-   ─► compuerta HITL genérica: snapshot + payload, el handler ORIGINAL corre una vez
+   ─► compuerta HITL genérica (MCP Elicitation): snapshot + payload, el handler ORIGINAL corre una vez
  MCP (agente externo) ─► solo PROPONE (cowork.propose); nada aprueba por MCP
 ```
+
+**Freno HITL = MCP Elicitation.** En los términos de la consigna (Fig. 1, recuadro 3; SOTA §6-7, pilar 5), el freno HITL es una *MCP Elicitation*: el agente propone por MCP (`cowork.propose`), el servidor pausa (`AWAITING_HUMAN_APPROVAL`) y solicita al humano la confirmación estructurada del diff exacto; nada se aplica hasta esa respuesta humana.
+
 
 Los componentes y su ubicación en el código:
 
@@ -282,7 +285,7 @@ El desarrollo de la entrega fue, en sí mismo, un ejercicio de co-work con IA ba
 
 Cada ronda fallida produjo correcciones con tests: la r3 (T1 fail) endureció el kill-switch hasta la capa de datos; la r4 (T3 fail) afinó la compuerta HITL; la r5 cerró con 94/100 y las cuatro pruebas en PASS. Este bucle —examen externo sobre clon limpio, corrección, nuevo examen— es lo que distingue una demo de un sistema verificable.
 
-**Verificación continua.** Sobre el código final: suite completa **4422 pass / 0 fail**; e2e en navegador real **7/7** (`e2e/cowork-campaigns.e2e.ts`, con Aprobar/Rechazar en un browser verdadero); **TypeScript 0 errores**; compuerta de seguridad con **0 hallazgos altos**; censo ratchet **blind=0**. La evidencia de las pruebas no se redactó a mano: la genera `bun run evidence:entrega2` (`src/cowork/evidence.test.ts`) desde una corrida real de la aplicación sobre la base de datos de test aislada.
+**Verificación continua.** Sobre el código final: suite completa **4424 pass / 0 fail**; e2e en navegador real **7/7** (`e2e/cowork-campaigns.e2e.ts`, con Aprobar/Rechazar en un browser verdadero); **TypeScript 0 errores**; compuerta de seguridad con **0 hallazgos altos**; censo ratchet **blind=0**. La evidencia de las pruebas no se redactó a mano: la genera `bun run evidence:entrega2` (`src/cowork/evidence.test.ts`) desde una corrida real de la aplicación sobre la base de datos de test aislada.
 
 ---
 
@@ -330,7 +333,7 @@ Las cuatro pruebas se regeneran con `bun run evidence:entrega2`, que ejecuta la 
 
 **Ninguna función perdida.** La regla de migración fue estricta: cada botón migrado conserva sus efectos —webhooks, automatizaciones, memoria de marca, reglas de rol— y `src/cowork/parity.test.ts` **falla si una ruta migrada pierde alguno**. La compuerta genérica, por construcción, ejecuta el **handler original sin modificar** después de la aprobación, con un token de un solo uso: el comportamiento de negocio es idéntico; lo que cambia es que ahora requiere un diff aprobado. Las skills, además, replican las reglas de los flujos existentes (por ejemplo, la regla de aprobación de `content-draft` es la misma de la página de revisión, incluyendo la notificación a las automatizaciones `draft.approved` y el guardado del texto en la memoria de marca).
 
-**Secretos.** Nunca en prompts, skills, trazas ni `.env.example`. Los proveedores se configuran solo en `.env` (en `.gitignore`); `bun run llm:chain` muestra la cadena activa sin exponer claves; las pruebas no usan credenciales reales y la base de producción jamás se toca. La compuerta de seguridad del pipeline reporta **0 hallazgos altos**, TypeScript compila con **0 errores** y la suite completa cierra en **4422 pass / 0 fail**, con el e2e de navegador en **7/7**. La traza append-only con cadena sha256 por tenant (incluyendo el timestamp en `hash_v` 2) aporta, además, integridad verificable por terceros sobre todo lo anterior.
+**Secretos.** Nunca en prompts, skills, trazas ni `.env.example`. Los proveedores se configuran solo en `.env` (en `.gitignore`); `bun run llm:chain` muestra la cadena activa sin exponer claves; las pruebas no usan credenciales reales y la base de producción jamás se toca. La compuerta de seguridad del pipeline reporta **0 hallazgos altos**, TypeScript compila con **0 errores** y la suite completa cierra en **4424 pass / 0 fail**, con el e2e de navegador en **7/7**. La traza append-only con cadena sha256 por tenant (incluyendo el timestamp en `hash_v` 2) aporta, además, integridad verificable por terceros sobre todo lo anterior.
 
 ---
 
@@ -385,7 +388,7 @@ bun run contracts:check       # JSON Schemas generados desde zod
 bun run test:tenant-scope     # aislamiento multi-tenant
 ```
 
-Resultados esperados sobre el código entregado: **4422 pass / 0 fail**; e2e **7/7**; **blind=0** (migrated=6, gated=167, human_decision=12, mediated=245, hitl_gated=190, machine_public=13, exempt=10); TypeScript **0 errores**; seguridad **0 hallazgos altos**.
+Resultados esperados sobre el código entregado: **4424 pass / 0 fail**; e2e **7/7**; **blind=0** (migrated=6, gated=167, human_decision=12, mediated=245, hitl_gated=190, machine_public=13, exempt=10); TypeScript **0 errores**; seguridad **0 hallazgos altos**.
 
 ---
 

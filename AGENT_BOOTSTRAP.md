@@ -15,7 +15,7 @@ UI selection ──intent──> /admin/cowork/intent ──> skill router (view
                                      planner -> ONE allowed tool call (typed action, zod)
                                                    ▼
                                      propose(): exact diff, AWAITING_HUMAN_APPROVAL, nothing written
-                                                   ▼  HITL card in the UI (before | after)
+                                                   ▼  HITL card in the UI (before | after) = MCP Elicitation
                          human: confirm {approved:true}  |  reject
                                                    ▼
                   compare-before-write (409 stale_diff) -> one transaction -> RFC 6902 JSON Patch to the UI
@@ -42,7 +42,7 @@ UI selection ──intent──> /admin/cowork/intent ──> skill router (view
 ## Rules for agents and developers
 1. A new mutation = a new typed action in `src/cowork/actions.ts` (`schema`, `preview` with exact before/after, `current`, `apply`) + its tool name in the `tools:` list of the skill that may use it. Never a new direct-write route.
 2. Migrating a legacy button: point the UI to a `data-cowork-action` button and make the old route answer `problem(c, 409, ..., { code: 'use_cowork' })`; then `bun run scripts/cowork-ratchet.ts --update` (the count only goes down).
-3. The agent may PROPOSE through MCP (`cowork.propose`); nothing approves through MCP. Approval is a human session action. Legacy writes are tiered by `classifyWrite` (`src/cowork/gate-paths.ts`): a POST is mediated (MCP tool `cowork.mediate_write`, class + redacted payload in the trace, no card) ONLY if it matches a named class in `LOW_RISK_WRITE_CLASSES`; anything unmapped goes to the HITL gate (fail-closed). Add a route to a class only if it has no external effect and no privilege/credential/billing change; check with `bun scripts/cowork-ratchet.ts --classes`.
+3. The agent may PROPOSE through MCP (`cowork.propose`); nothing approves through MCP. Approval is a human session action (the HITL brake = MCP Elicitation: the server pauses AWAITING_HUMAN_APPROVAL and asks the human for a structured confirmation of the exact diff). Legacy writes are tiered by `classifyWrite` (`src/cowork/gate-paths.ts`): a POST is mediated (MCP tool `cowork.mediate_write`, class + redacted payload in the trace, no card) ONLY if it matches a named class in `LOW_RISK_WRITE_CLASSES`; anything unmapped goes to the HITL gate (fail-closed). Add a route to a class only if it has no external effect and no privilege/credential/billing change; check with `bun scripts/cowork-ratchet.ts --classes`.
 4. Skills: frontmatter `name, description, version, views, triggers, tools`; body = rules, output format, validation. Keep bodies short; they are loaded only when chosen.
 5. Tenant isolation: every action reads/writes with `ctx.tenantId`; the data layer also scopes by-id statements.
 6. Secrets: never in prompts, skills, traces or `.env.example`.

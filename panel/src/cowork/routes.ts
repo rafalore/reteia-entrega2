@@ -55,9 +55,10 @@ export function registerCoworkRoutes(app: Hono<any>, requireAuth: RequireAuth, r
     try {
       const body = (await jsonBody(c)) as { intent?: unknown; action?: unknown; args?: unknown } & Record<string, unknown>;
       const intent = parseIntent(body.intent ?? body);
+      // C19-81fced: kill switch first — with the agent off nothing is written, not even the trace.
+      if (!isAgentEnabled()) throw new CoworkError(503, 'agent_disabled', 'Agent/MCP disabled');
       const ctx = { ...ctxOf(user, newTraceId(), intent.selected_ids), constraints: intent.constraints };
       appendTrace({ trace_id: ctx.traceId, stage: 'selection', actor: 'human', data: { selected_ids: intent.selected_ids, current_view: intent.current_view, human_intent: intent.human_intent, constraints: intent.constraints, client_trace_id: intent.trace_id ?? null } }, ctx.tenantId, ctx.userId);
-      if (!isAgentEnabled()) throw new CoworkError(503, 'agent_disabled', 'Agent/MCP disabled');
       const choice = await selectSkill(intent);
       if (choice.llm) appendTrace({ trace_id: ctx.traceId, stage: 'llm_call', actor: 'agent', data: { ...choice.llm } }, ctx.tenantId, ctx.userId);
       appendTrace({ trace_id: ctx.traceId, stage: 'skill', actor: 'agent', data: { skill: choice.skill.name, version: choice.skill.version, method: choice.method, considered: choice.considered } }, ctx.tenantId, ctx.userId);

@@ -17,6 +17,8 @@ export interface CoworkAction<A> {
   preview(args: A, ctx: ActionContext): FieldDiff[];
   current(args: A, ctx: ActionContext): FieldDiff[];
   apply(args: A, ctx: ActionContext): void;
+  /** Record ids this action targets (checked against the human selection). Default: args.ids / message_id / draft_id. */
+  targets?(args: A): unknown[] | undefined;
   /** true = the action creates a new record (no row to re-read: diff is before null -> after values). */
   creates?: boolean;
   /** Side effects that must run only after the transaction committed (webhooks, notifications). */
@@ -72,8 +74,9 @@ export function propose(skill: string, allowedTools: readonly string[], actionNa
   const parsed = action.schema.safeParse(rawArgs);
   if (!parsed.success) throw new CoworkError(400, 'invalid_args', firstIssue(parsed.error));
   // Targets must be a subset of what the human selected (the planner/LLM cannot widen the scope).
-  const pd = parsed.data as { ids?: unknown; message_id?: unknown };
-  const ids = pd?.ids ?? (pd?.message_id !== undefined ? [pd.message_id] : undefined);
+  // C19-cf3174: every id-bearing key is checked (ids, message_id, draft_id) or the action's own extractor.
+  const pd = parsed.data as { ids?: unknown; message_id?: unknown; draft_id?: unknown };
+  const ids = action.targets ? action.targets(parsed.data as never) : (pd?.ids ?? (pd?.message_id !== undefined ? [pd.message_id] : (pd?.draft_id !== undefined ? [pd.draft_id] : undefined)));
   if (ctx.selection && Array.isArray(ids) && ids.some((i) => !ctx.selection!.includes(String(i)))) {
     appendTrace({ trace_id: ctx.traceId, stage: 'denied', actor: 'agent', data: { skill, action: actionName, reason: 'outside_selection' } }, ctx.tenantId, ctx.userId);
     throw new CoworkError(403, 'outside_selection', 'the action targets records the operator did not select');

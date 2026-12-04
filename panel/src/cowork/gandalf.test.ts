@@ -43,12 +43,15 @@ describe('T1 Zero Blind Buttons: agent off => no mutation completes', () => {
   it('legacy button and cowork intent both answer 503; data and proposals unchanged', async () => {
     process.env.AGENT_ENABLED = 'false';
     const before = (db.prepare('SELECT COUNT(*) n FROM cowork_proposals').get() as { n: number }).n;
+    const traceBefore = (db.prepare('SELECT COUNT(*) n FROM cowork_trace').get() as { n: number }).n;
     const legacy = await app.request(`/admin/campaigns/${campA}/delete`, { method: 'POST', headers: { Cookie: cookie, 'x-csrf-token': csrf }, body: new FormData() });
     expect(legacy.status).toBe(503);
     const r = await post('/admin/cowork/intent', intent([campA], 'pausar', 'campaign.update', { ids: [campA], fields: { status: 'paused' } }));
     expect(r.status).toBe(503);
     expect(status(campA)).toBe('active');
     expect((db.prepare('SELECT COUNT(*) n FROM cowork_proposals').get() as { n: number }).n).toBe(before);
+    // C19-81fced: strict "0 rows modified": not even a trace row is written with the agent off.
+    expect((db.prepare('SELECT COUNT(*) n FROM cowork_trace').get() as { n: number }).n).toBe(traceBefore);
   });
 });
 
@@ -116,6 +119,33 @@ describe('T1b migrated buttons never write blind, even with the agent on', () =>
     expect(r.status).toBe(409);
     expect((await r.json()).code).toBe('use_cowork');
     expect(db.prepare('SELECT id FROM drafts WHERE id = ?').get(d)).toBeTruthy();
+    db.prepare('DELETE FROM drafts WHERE id = ?').run(d);
+  });
+});
+
+describe('C19-36686c approving with the agent OFF commits nothing', () => {
+  it('confirm and confirm-form on a pending proposal answer 503 with the kill switch on; row intact', async () => {
+    db.prepare("UPDATE campaigns SET status = 'active' WHERE id = ?").run(campA);
+    const j = await (await post('/admin/cowork/intent', intent([campA], 'pausar', 'campaign.update', { ids: [campA], fields: { status: 'paused' } }))).json();
+    process.env.AGENT_ENABLED = 'false';
+    try {
+      const r1 = await post(`/admin/cowork/proposals/${j.proposal.proposal_id}/confirm`, { approved: true, diff_sha256: j.diff_sha256 });
+      expect(r1.status).toBe(503);
+      const fd = new FormData(); fd.set('diff_sha256', j.diff_sha256);
+      const r2 = await app.request(`/admin/cowork/proposals/${j.proposal.proposal_id}/confirm-form`, { method: 'POST', headers: { Cookie: cookie, 'x-csrf-token': csrf }, body: fd, redirect: 'manual' });
+      expect(r2.status).toBe(503);
+    } finally { delete process.env.AGENT_ENABLED; }
+    expect(status(campA)).toBe('active');
+  });
+});
+
+describe('C19-cf3174 the selection guard covers every id-bearing argument', () => {
+  it('publication.schedule on an UNSELECTED draft -> 403 outside_selection; the selected one passes the guard', () => {
+    const d = Number(db.prepare("INSERT INTO drafts (title, content, content_type, status, tenant_id) VALUES ('G-SEL', 'x', 'post', 'approved', ?)").run(A).lastInsertRowid);
+    const ctx = { tenantId: A, userId: null, traceId: 'gsel000000000000', selection: ['999999'] };
+    const run = (sel: string[]) => { try { runWithTenantScope(A, () => propose('content-draft', ['publication.schedule'], 'publication.schedule', { draft_id: d, channel: 'blog', scheduled_at: '2030-01-01T00:00:00Z' }, { ...ctx, selection: sel } as never)); return 'ok'; } catch (e) { return (e as { code?: string }).code ?? String(e); } };
+    expect(run(['999999'])).toBe('outside_selection');
+    expect(run([String(d)])).not.toBe('outside_selection');
     db.prepare('DELETE FROM drafts WHERE id = ?').run(d);
   });
 });

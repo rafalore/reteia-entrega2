@@ -82,6 +82,12 @@ describe('Co-Work hardening (review r1)', () => {
     expect(r.status).not.toBe(200);
     expect([403, 404]).toContain(r.status);
     expect((db.prepare('SELECT COUNT(*) n FROM cowork_proposals').get() as { n: number }).n).toBe(before);
+    // C19-f5bddf: ...nor CONFIRM a proposal an authorized user created; nothing is written.
+    const j = await (await post('/admin/cowork/intent', intent([id], 'campaign.update', { ids: [id], fields: { status: 'paused' } }))).json();
+    const c = await post(`/admin/cowork/proposals/${j.proposal.proposal_id}/confirm`, { approved: true, diff_sha256: j.diff_sha256 }, roCookie, roCsrf);
+    expect([403, 404]).toContain(c.status);
+    expect((db.prepare('SELECT status FROM campaigns WHERE id = ?').get(id) as { status: string }).status).toBe('active');
+    expect((db.prepare('SELECT status FROM cowork_proposals WHERE proposal_id = ?').get(j.proposal.proposal_id) as { status: string }).status).toBe('AWAITING_HUMAN_APPROVAL');
   });
 });
 

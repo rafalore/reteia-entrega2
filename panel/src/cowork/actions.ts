@@ -236,6 +236,7 @@ const PublicationScheduleArgs = z.object({ draft_id: z.number().int().positive()
 type PublicationSchedule = z.infer<typeof PublicationScheduleArgs>;
 const publicationSchedule: CoworkAction<PublicationSchedule> = {
   name: 'publication.schedule', sensitive: true, permission: 'posts.create', creates: true, schema: PublicationScheduleArgs,
+  targets: (a) => [a.draft_id], // the draft must be one the human selected (C19-cf3174)
   preview(a) {
     const d = getDraft(a.draft_id);
     if (!d) throw new CoworkError(404, 'not_found', `draft ${a.draft_id} not found`);
