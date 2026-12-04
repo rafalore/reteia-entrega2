@@ -84,3 +84,19 @@ describe('Co-Work hardening (review r1)', () => {
     expect((db.prepare('SELECT COUNT(*) n FROM cowork_proposals').get() as { n: number }).n).toBe(before);
   });
 });
+
+describe('C19-e16082 mediation cannot be switched off outside the test runner', () => {
+  it('COWORK_STRICT=0 is ignored unless NODE_ENV=test (production stays strict)', async () => {
+    const { coworkStrict } = await import('./strict');
+    const prev = { s: process.env.COWORK_STRICT, n: process.env.NODE_ENV };
+    try {
+      process.env.COWORK_STRICT = '0';
+      process.env.NODE_ENV = 'production'; expect(coworkStrict()).toBe(true);
+      process.env.NODE_ENV = 'development'; expect(coworkStrict()).toBe(true);
+      delete process.env.COWORK_STRICT; process.env.NODE_ENV = 'production'; expect(coworkStrict()).toBe(true);
+    } finally {
+      if (prev.s === undefined) delete process.env.COWORK_STRICT; else process.env.COWORK_STRICT = prev.s;
+      process.env.NODE_ENV = prev.n;
+    }
+  });
+});

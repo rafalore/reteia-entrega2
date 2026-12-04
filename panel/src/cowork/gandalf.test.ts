@@ -6,7 +6,8 @@ import { z } from 'zod';
 import { createUser, createSession } from '../auth';
 import { db } from '../db';
 import { app } from '../index';
-import { registerAction, getAction } from './engine';
+import { registerAction, getAction, propose } from './engine';
+import { getProposal } from './store';
 import { selectSkill, loadCoworkSkills, planAction } from './skills';
 import { runWithTenantScope } from '../tenant-scope';
 import { classifyWrite } from './gate-paths';
@@ -109,6 +110,27 @@ describe('T1b migrated buttons never write blind, even with the agent on', () =>
     }
     expect(status(campA)).toBe('active');
   });
+  it('legacy POST /admin/review/:id/delete answers 409 use_cowork; draft intact (C19-b258a5: migrated, not gated)', async () => {
+    const d = Number(db.prepare("INSERT INTO drafts (title, content, content_type, status, tenant_id) VALUES ('G-DEL', 'x', 'post', 'pending', ?)").run(A).lastInsertRowid);
+    const r = await app.request(`/admin/review/${d}/delete`, { method: 'POST', headers: { Cookie: cookie, 'x-csrf-token': csrf }, body: new FormData() });
+    expect(r.status).toBe(409);
+    expect((await r.json()).code).toBe('use_cowork');
+    expect(db.prepare('SELECT id FROM drafts WHERE id = ?').get(d)).toBeTruthy();
+    db.prepare('DELETE FROM drafts WHERE id = ?').run(d);
+  });
+});
+
+describe('C19-afc9ce browser extension writes go through the MCP mediation tool', () => {
+  it('POST /api/extension/quick-post is classified and traced by cowork.mediate_write BEFORE the handler runs', async () => {
+    const { classifyWrite } = await import('./gate-paths');
+    expect(classifyWrite('POST', '/api/extension/quick-post')).toEqual({ tier: 'mediated', class: 'extension_draft' });
+    expect(classifyWrite('POST', '/api/extension/anything-else').tier).toBe('hitl');
+    const n = () => (db.prepare("SELECT COUNT(*) n FROM cowork_trace WHERE stage = 'policy' AND data_json LIKE '%/api/extension/quick-post%' AND data_json LIKE '%cowork.mediate_write%'").get() as { n: number }).n;
+    const before = n();
+    const r = await app.request('/api/extension/quick-post', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer invalid' }, body: JSON.stringify({ text: 'x' }) });
+    expect(r.status).toBe(401); // handler still authenticates; the policy decision was recorded first
+    expect(n()).toBe(before + 1);
+  });
 });
 
 describe('T4b every legacy write is mediated by the agent (risk-tiered policy), same trace', () => {
@@ -157,6 +179,27 @@ describe('T4b every legacy write is mediated by the agent (risk-tiered policy), 
     expect(body.ui_component).toBe('HITL_DIFF_CARD');
     expect(body.proposal.status).toBe('AWAITING_HUMAN_APPROVAL');
     expect((db.prepare('SELECT COUNT(*) n FROM webhooks').get() as { n: number }).n).toBe(before);
+  });
+  it('C19-87e21e webhook create/update/delete buttons: HITL card with the agent on, 503 with it off; row never changes', async () => {
+    const id = Number(db.prepare("INSERT INTO webhooks (name, url, tenant_id) VALUES ('G-WH', 'https://example.com/h', ?)").run(A).lastInsertRowid);
+    const row = () => db.prepare('SELECT name, url FROM webhooks WHERE id = ?').get(id) as { name: string; url: string } | null;
+    const send = (path: string) => { const fd = new FormData(); fd.set('name', 'G-WH-EDIT'); fd.set('url', 'https://example.com/x'); return app.request(path, { method: 'POST', headers: { Cookie: cookie, 'x-csrf-token': csrf, accept: 'application/json' }, body: fd }); };
+    // C19-95226d: the test-delivery button (real external POST) is an outbound send -> gated too.
+    for (const path of ['/admin/webhooks', `/admin/webhooks/${id}`, `/admin/webhooks/${id}/delete`, `/admin/api/webhooks/${id}/test`]) {
+      const r = await send(path);
+      expect(r.status, path).toBe(202);
+      const body = await r.json() as { ui_component: string; proposal: { proposal_id: string; trace_id: string } };
+      expect(body.ui_component).toBe('HITL_DIFF_CARD');
+      // C19-37921e: the gate writes the chained audit (selection -> proposal with the same proposal_id), not just a log line.
+      const stages = (db.prepare('SELECT stage, data_json FROM cowork_trace WHERE trace_id = ? ORDER BY id').all(body.proposal.trace_id) as Array<{ stage: string; data_json: string }>);
+      expect(stages.map((x) => x.stage)).toEqual(['selection', 'proposal']);
+      expect(JSON.parse(stages[1]!.data_json).proposal_id).toBe(body.proposal.proposal_id);
+    }
+    process.env.AGENT_ENABLED = 'false';
+    try { for (const path of ['/admin/webhooks', `/admin/webhooks/${id}`, `/admin/webhooks/${id}/delete`, `/admin/api/webhooks/${id}/test`]) expect((await send(path)).status, path).toBe(503); }
+    finally { delete process.env.AGENT_ENABLED; }
+    expect(row()).toEqual({ name: 'G-WH', url: 'https://example.com/h' });
+    db.prepare('DELETE FROM webhooks WHERE id = ?').run(id);
   });
   it('classifyWrite: gated -> hitl, named class -> mediated, unmapped -> hitl (fail-closed), uploads stay mediated', () => {
     expect(classifyWrite('POST', '/admin/review/1/send').tier).toBe('hitl');
@@ -265,6 +308,22 @@ describe('T2 selection + progressive skill loading', () => {
       async (o) => { schema = (o as { schema: unknown }).schema; return { success: true, text: `{"action":"campaign.update","args":{"ids":[${campA}],"fields":{"status":"paused"}}}`, provider: 't', model: 'm' } as never; }));
     expect(JSON.stringify(schema)).toContain('"enum":["campaign.update","campaign.delete"]');
   });
+  it('R2.9 datos_faltantes: planner output -> proposal + intent response; default []; non-array rejected', async () => {
+    const skill = loadCoworkSkills().find((m) => m.name === 'campaign-adjust')!;
+    const mk = (extra: string) => async () => ({ success: true, text: `{"action":"campaign.update","args":{"ids":[${campA}],"fields":{"status":"paused"}}${extra}}`, provider: 't', model: 'm' } as never);
+    const intent = { selected_ids: [String(campA)], current_view: 'campaigns', human_intent: 'pausá', constraints: {} };
+    const withDf = await runWithTenantScope(A, () => planAction(intent, skill, mk(',"datos_faltantes":["campaigns#999: sin presupuesto"]')));
+    expect(withDf.datos_faltantes).toEqual(['campaigns#999: sin presupuesto']);
+    const p = await runWithTenantScope(A, async () => propose(skill.name, skill.tools, withDf.action, withDf.args, { tenantId: A, userId: null, traceId: 'tdf1', selection: intent.selected_ids, datos_faltantes: withDf.datos_faltantes }));
+    expect(p.datos_faltantes).toEqual(['campaigns#999: sin presupuesto']);
+    expect(getProposal(p.proposal_id, A)!.datos_faltantes).toEqual(['campaigns#999: sin presupuesto']);
+    const noDf = await runWithTenantScope(A, () => planAction(intent, skill, mk('')));
+    expect(noDf.datos_faltantes).toBeUndefined();
+    const { ProposalSchema } = require('./contracts');
+    expect(ProposalSchema.safeParse({ ...p, datos_faltantes: 'x' }).success).toBe(false);
+    const { datos_faltantes: _d, ...bare } = p;
+    expect(ProposalSchema.parse(bare).datos_faltantes).toEqual([]);
+  });
   it('triggers match at word start: desactivá is not activar, postergar is not posts', () => {
     const { triggerHit } = require('./skills');
     expect(triggerHit('activa la campana', 'activar')).toBe(true);
@@ -275,11 +334,17 @@ describe('T2 selection + progressive skill loading', () => {
   it('the planner reads the skill\'s allowed_mcp_resources (live state of the selected records) before proposing', async () => {
     const skill = loadCoworkSkills().find((m) => m.name === 'campaign-adjust')!;
     let prompt = '';
+    // C19-d67be5: an UNSELECTED record of the same tenant must not reach the planner either.
+    const campA2 = Number(db.prepare("INSERT INTO campaigns (name, status, tenant_id) VALUES ('G-A-UNSELECTED', 'active', ?)").run(A).lastInsertRowid);
     await runWithTenantScope(A, () => planAction({ selected_ids: [String(campA)], current_view: 'campaigns', human_intent: 'pausá', constraints: {} }, skill,
       async (o) => { prompt = String((o as { prompt: string }).prompt); return { success: true, text: `{"action":"campaign.update","args":{"ids":[${campA}],"fields":{"status":"paused"}}}`, provider: 't', model: 'm' } as never; }));
     expect(prompt).toContain('## Live state (MCP resources, read-only)');
     expect(prompt).toContain('project://state/campaigns');
     expect(prompt).toContain('"name":"G-A"');
+    expect(prompt).not.toContain('G-A-UNSELECTED'); // unselected, same tenant
+    expect(prompt).not.toContain('"name":"G-B"'); // other tenant
+    expect(prompt).not.toContain(`"id":${campA2}`);
+    db.prepare('DELETE FROM campaigns WHERE id = ?').run(campA2);
   });
   it('a tool outside the skill allowed list is denied (403) and traced', async () => {
     const r = await post('/admin/cowork/intent', intent([campA], 'pausar', 'test.noop', {}));
@@ -333,6 +398,19 @@ describe('T3 HITL brake: exact diff before any write', () => {
     const j = await (await post('/admin/cowork/intent', intent([campA], 'borrar', 'campaign.delete', { ids: [campA] }))).json();
     expect(j.proposal.diffs[0].field).toBe('*');
     expect((await post(`/admin/cowork/proposals/${j.proposal.proposal_id}/reject`, {})).status).toBe(200);
+    expect(status(campA)).toBe('active');
+  });
+  it('confirmar_propuesta_hitl(approved=false) -> CANCELLED_BY_HUMAN, DB unchanged (R3.5, C19-5ccce4)', async () => {
+    const j = await (await post('/admin/cowork/intent', intent([campA], 'pausar', 'campaign.update', { ids: [campA], fields: { status: 'paused' } }))).json();
+    const r = await post(`/admin/cowork/proposals/${j.proposal.proposal_id}/confirm`, { approved: false, diff_sha256: j.diff_sha256 });
+    expect(r.status).toBe(200);
+    expect((await r.json()).status).toBe('CANCELLED_BY_HUMAN');
+    expect(status(campA)).toBe('active');
+    const { confirm } = await import('./engine');
+    const j2 = await (await post('/admin/cowork/intent', intent([campA], 'pausar', 'campaign.update', { ids: [campA], fields: { status: 'paused' } }))).json();
+    const out = runWithTenantScope(A, () => confirm(j2.proposal.proposal_id, false, { tenantId: A, userId: null, traceId: j2.proposal.trace_id } as never, (fn) => fn()));
+    expect(out.proposal.status).toBe('CANCELLED_BY_HUMAN');
+    expect(out.patch).toEqual([]);
     expect(status(campA)).toBe('active');
   });
 

@@ -42,6 +42,8 @@ export const ProposalSchema = z.object({
   summary: z.string().max(1000),
   /** Why the agent proposes this change (skill, selection method, intent): shown to the human. */
   justificacion: z.string().max(1000),
+  /** Honesty policy (R2.9): data the agent needed but the MCP resource did not have; it never invents it. */
+  datos_faltantes: z.array(z.string().max(300)).max(50).default([]),
   trace_id: z.string(),
   expires_at: z.string(),
 }).strict();

@@ -6,6 +6,9 @@ export const SENSITIVE_LEGACY = /^\/admin\/(?:.+\/)?(?:delete|send|test-send|rep
 /** External-effect verbs ANYWHERE in the path (exam rehearsal r4: /admin/publish/:id, ads push/boost/toggle-status,
  * platform comment hide, public-site deploy). Class rule, not a route list: a new route with one of these verbs is gated. */
 export const EXTERNAL_EFFECT = /^\/(?:admin|advocacy)\/(?:.+\/)?(?:publish|publish-now|push|boost|toggle-status|deploy|hide|send|share|launch)(?:\/|$)/;
+// EXCLUDED = migrated routes: their handlers answer 409 use_cowork under COWORK_STRICT (campaigns status/delete:
+// index.ts '/admin/campaigns/:id/...'; review delete: index.ts '/admin/review/:id/delete'), proven by gandalf.test.ts T1b;
+// approve/reject ARE the human decision. The real delete path is the typed draft.delete action behind the HITL card.
 const EXCLUDED = [/^\/admin\/cowork\//, /^\/admin\/campaigns\/\d+\/(?:delete|status)$/, /^\/admin\/review\/\d+\/(?:approve|approve-admin|reject|delete)$/];
 
 export const APPROVAL_HEADER = 'x-cowork-approved';
@@ -62,6 +65,10 @@ const EXEMPT_WRITE = /^\/admin\/(?:cowork\/|login$|logout$|setup-2fa$|2fa\/)/;
 export function classifyWrite(method: string, path: string): { tier: WriteTier; class: string } {
   const m = method.toUpperCase();
   if (m === 'GET' || m === 'HEAD' || m === 'OPTIONS') return { tier: 'exempt', class: 'read' };
+  // The browser extension is a UI surface too (C19-afc9ce): its quick-post creates a PENDING draft (low-risk create);
+  // any other extension write is unmapped -> hitl.
+  if (m === 'POST' && path === '/api/extension/quick-post') return { tier: 'mediated', class: 'extension_draft' };
+  if (/^\/api\/extension\//.test(path)) return { tier: 'hitl', class: 'unmapped' };
   if (!/^\/(?:admin|advocacy)(?:\/|$)/.test(path)) return { tier: 'exempt', class: 'not_panel_ui' };
   if (EXEMPT_WRITE.test(path)) return { tier: 'exempt', class: 'auth_or_cowork' };
   if (m !== 'POST') return { tier: 'hitl', class: 'http_mutation' };

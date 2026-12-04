@@ -16,13 +16,14 @@ allowed_mcp_tools: [tenant.enable, tenant.set_plan, tenant.suspend]
 3. Check pending proposals (MCP resource `project://state/proposals`) so the same change is not proposed twice.
 
 ## Rules
+- Si falta un dato en el recurso MCP, declararlo en datos_faltantes; nunca inventarlo.
 1. Map the intent to exactly one tool call: `tenant.enable` (activate/reactivate or create, plan + flags), `tenant.set_plan` (plan + flags, status kept) or `tenant.suspend` (reason `debt` -> suspended_debt, any other -> suspended_voluntary).
 2. Never suspend the `default` tenant (409 `default_tenant_protected`).
 3. Every call is sensitive: it only PROPOSES (AWAITING_HUMAN_APPROVAL, `HITL_DIFF_CARD`). The diff lists `tenants/<id>` (status, partner_id), `entitlement_snapshots/<id>` (status, plan, flags, partner_id) and `mcp_idempotency/<key>` (status_code null -> 200), before -> after; a new tenant is `tenants/new/*` (null -> status, plan, flags, partner_id). Nothing is written until a human confirms in the panel (/admin/cowork).
 4. On confirm the platform re-reads those values (compare-before-write: a changed value = 409 `stale_diff`) and applies with the same `executeTenant*` functions (idempotency record + `mcp_action_audit` row) in one transaction.
 
 ## Output
-JSON only: `{"action": "<tool>", "args": {...}}` with the tool's own arguments (`idempotency_key`, `tenant_ref`, `plan`, `flags`, `partner_id`, `reason`, `effective_at`).
+JSON only: `{"action": "<tool>", "args": {...}}` with the tool's own arguments (`idempotency_key`, `tenant_ref`, `plan`, `flags`, `partner_id`, `reason`, `effective_at`). Optional `"datos_faltantes": ["..."]` lists data absent from the MCP resource.
 
 ## Validation
 - The MCP call leaves `tenants`, `entitlement_snapshots`, `mcp_idempotency` and `mcp_action_audit` unchanged and returns the proposal.

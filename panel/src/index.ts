@@ -746,7 +746,6 @@ app.onError((err, c) => {
 
 // Extension API (browser extension quick-post). Must be registered before /admin middlewares
 // so it is not subject to CSRF or the admin IP allowlist.
-registerExtensionApi(app);
 
 // Apply white-label context to all admin routes before protected middleware runs.
 app.use('/admin', async (c, next) => {
@@ -784,6 +783,9 @@ const agentMediation: MiddlewareHandler = async (c, next) => {
 };
 app.use('/admin/*', agentMediation);
 app.use('/advocacy/*', agentMediation); // employee-advocacy pages: human buttons outside /admin
+// C19-afc9ce: the browser-extension API is a button too: its writes go through the same MCP mediation (registered after it).
+app.use('/api/extension/*', agentMediation);
+registerExtensionApi(app);
 
 /** Hono route pattern -> regex source: :p, :p{re}, :p? and * are all understood (never fails open). */
 function routePatternToRegex(pattern: string): string {

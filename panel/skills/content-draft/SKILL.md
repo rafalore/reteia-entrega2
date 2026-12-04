@@ -15,12 +15,13 @@ allowed_mcp_tools: [draft.approve, draft.reject, draft.delete]
 2. Read the live draft state before proposing (the diff `before` values come from the database, never from memory).
 
 ## Rules
+- Si falta un dato en el recurso MCP, declararlo en datos_faltantes; nunca inventarlo.
 1. Act ONLY on the selected drafts; published posts are read-only for this skill.
 2. Keep the brand voice; never invent prices, dates or claims that are not in the draft or in `constraints`.
 3. Every change is a proposal; the operator approves the exact before/after text.
 
 ## Output
-JSON only: `{"action": "draft.approve" | "draft.reject" | "draft.delete", "args": {"ids": [..]}}`.
+JSON only: `{"action": "draft.approve" | "draft.reject" | "draft.delete", "args": {"ids": [..]}}`. Optional `"datos_faltantes": ["..."]` lists data absent from the MCP resource.
 
 ## Approval rule (same as the review page)
 An admin approval sets status=approved and approved_by; a non-admin on a pending draft only marks it as editor-reviewed (approved_by). Approval notifies the draft.approved automations and stores the approved text in the brand memory.

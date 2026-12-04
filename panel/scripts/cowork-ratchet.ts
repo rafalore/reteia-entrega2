@@ -83,6 +83,7 @@ for (const r of app.routes) {
   // Gated is checked before human_decision: an approve route with an external effect is gated (kimi r2).
   else if ((['DELETE', 'PUT', 'PATCH'].includes(r.method) && /^\/(admin|advocacy)\//.test(p)) || (r.method === 'POST' && isGatedPath(concrete(p)))) counts.gated++;
   else if (HUMAN_DECISION.test(p)) counts.human_decision++;
+  else if (classifyWrite(r.method, concrete(p)).tier === 'mediated') { const w = classifyWrite(r.method, concrete(p)); counts.mediated++; perClass[w.class] = (perClass[w.class] ?? 0) + 1; }
   else if (MACHINE_PUBLIC.test(p)) counts.machine_public++;
   else {
     // Only a named low-risk class counts as mediated; an unmapped panel write is caught by the HITL gate.

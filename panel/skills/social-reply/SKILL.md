@@ -15,12 +15,13 @@ allowed_mcp_tools: [social.reply]
 2. Read the inbound message text before drafting; never answer from memory.
 
 ## Rules
+- Si falta un dato en el recurso MCP, declararlo en datos_faltantes; nunca inventarlo.
 1. One reply per proposal, to the selected message only; never message anyone who did not write first.
 2. Never include personal data, credentials, links not given in `constraints`, or promises of price/discount.
 3. Sending to a third party is sensitive: always a proposal, never auto-approved.
 
 ## Output
-JSON only: `{"action": "social.reply", "args": {"message_id": "..", "text": ".."}}`.
+JSON only: `{"action": "social.reply", "args": {"message_id": "..", "text": ".."}}`. Optional `"datos_faltantes": ["..."]` lists data absent from the MCP resource.
 
 ## Validation
 - A complete audit event chain exists (selection -> skill -> proposal -> approval -> applied -> db_commit) in `cowork_trace` / `audit_trace.jsonl`.

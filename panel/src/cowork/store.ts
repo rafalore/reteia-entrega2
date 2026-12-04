@@ -18,6 +18,7 @@ export function ensureCoworkTables(d: Database = db): void {
       patch_json TEXT NOT NULL DEFAULT '[]',
       summary TEXT NOT NULL DEFAULT '',
       justificacion TEXT NOT NULL DEFAULT '',
+      datos_faltantes_json TEXT NOT NULL DEFAULT '[]',
       status TEXT NOT NULL CHECK(status IN ('AWAITING_HUMAN_APPROVAL','APPROVED','COMMITTED','CANCELLED_BY_HUMAN','REJECTED','EXPIRED','CONFLICT','FAILED')),
       trace_id TEXT NOT NULL,
       created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
@@ -48,7 +49,7 @@ export function ensureCoworkTables(d: Database = db): void {
   `);
 }
 
-const PROPOSAL_COLS = 'proposal_id, tenant_id, user_id, skill, action, args_json, diffs_json, patch_json, summary, justificacion, status, trace_id, created_at, expires_at, decided_at, decided_by';
+const PROPOSAL_COLS = 'proposal_id, tenant_id, user_id, skill, action, args_json, diffs_json, patch_json, summary, justificacion, datos_faltantes_json, status, trace_id, created_at, expires_at, decided_at, decided_by';
 /** R3.4/R3.5: tables created with the old status CHECK (no COMMITTED/CANCELLED_BY_HUMAN) are rebuilt once; rows are kept verbatim. */
 export function migrateProposalStatusCheck(d: Database = db): boolean {
   const t = d.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'cowork_proposals'").get() as { sql: string } | null;
@@ -59,6 +60,7 @@ export function migrateProposalStatusCheck(d: Database = db): boolean {
     d.exec('DROP INDEX IF EXISTS idx_cowork_proposals_tenant_status');
     d.exec('DROP INDEX IF EXISTS idx_cowork_proposals_trace');
     ensureCoworkTables(d);
+    try { d.exec("ALTER TABLE cowork_proposals_pre_r35 ADD COLUMN datos_faltantes_json TEXT NOT NULL DEFAULT '[]'"); } catch { /* already present */ }
     d.exec(`INSERT INTO cowork_proposals (${PROPOSAL_COLS}) SELECT ${PROPOSAL_COLS} FROM cowork_proposals_pre_r35`);
     d.exec('DROP TABLE cowork_proposals_pre_r35');
   })();
@@ -68,6 +70,7 @@ ensureCoworkTables();
 // Tables created before the patch column existed get it here (idempotent).
 try { db.exec("ALTER TABLE cowork_proposals ADD COLUMN patch_json TEXT NOT NULL DEFAULT '[]'"); } catch { /* already present */ }
 try { db.exec("ALTER TABLE cowork_proposals ADD COLUMN justificacion TEXT NOT NULL DEFAULT ''"); } catch { /* already present */ }
+try { db.exec("ALTER TABLE cowork_proposals ADD COLUMN datos_faltantes_json TEXT NOT NULL DEFAULT '[]'"); } catch { /* already present */ }
 migrateProposalStatusCheck();
 
 // hash_v 2 (exam rehearsal r3): the timestamp is part of the chained hash. Rows written before keep v1.
@@ -129,14 +132,14 @@ export function getTrace(traceId: string, tenantId: string | null) {
 export function insertProposal(p: Proposal, tenantId: string | null, userId: number | null, patch: JsonPatchOp[]): void {
   // The RFC 6902 patch is computed from the in-memory diffs at propose time and stored verbatim:
   // JSON has no undefined, so re-deriving ops from stored diffs would turn 'remove' into 'replace null'.
-  db.prepare(`INSERT INTO cowork_proposals (proposal_id, tenant_id, user_id, skill, action, args_json, diffs_json, patch_json, summary, justificacion, status, trace_id, expires_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
+  db.prepare(`INSERT INTO cowork_proposals (proposal_id, tenant_id, user_id, skill, action, args_json, diffs_json, patch_json, summary, justificacion, datos_faltantes_json, status, trace_id, expires_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
     p.proposal_id, tenantId as never, userId as never, p.skill, p.action, JSON.stringify(p.args),
-    JSON.stringify(p.diffs, (_k, v) => (v === undefined ? null : v)), JSON.stringify(patch), p.summary, p.justificacion, p.status, p.trace_id, p.expires_at,
+    JSON.stringify(p.diffs, (_k, v) => (v === undefined ? null : v)), JSON.stringify(patch), p.summary, p.justificacion, JSON.stringify(p.datos_faltantes ?? []), p.status, p.trace_id, p.expires_at,
   );
 }
 
-type Row = { patch_json: string; proposal_id: string; tenant_id: string | null; user_id: number | null; skill: string; action: string; args_json: string; diffs_json: string; summary: string; justificacion: string | null; status: ProposalStatus; trace_id: string; expires_at: string };
+type Row = { patch_json: string; proposal_id: string; tenant_id: string | null; user_id: number | null; skill: string; action: string; args_json: string; diffs_json: string; summary: string; justificacion: string | null; datos_faltantes_json: string | null; status: ProposalStatus; trace_id: string; expires_at: string };
 
 export function getProposal(id: string, tenantId: string | null): (Proposal & { tenant_id: string | null; user_id: number | null; patch: JsonPatchOp[] }) | null {
   const r = db.prepare('SELECT * FROM cowork_proposals WHERE proposal_id = ? AND tenant_id IS ?').get(id, tenantId as never) as Row | null;
@@ -144,7 +147,7 @@ export function getProposal(id: string, tenantId: string | null): (Proposal & { 
   return {
     proposal_id: r.proposal_id, status: r.status, skill: r.skill, action: r.action,
     args: JSON.parse(r.args_json) as Record<string, unknown>, diffs: JSON.parse(r.diffs_json) as Proposal['diffs'],
-    summary: r.summary, justificacion: r.justificacion ?? '', trace_id: r.trace_id, expires_at: r.expires_at, tenant_id: r.tenant_id, user_id: r.user_id,
+    summary: r.summary, justificacion: r.justificacion ?? '', datos_faltantes: JSON.parse(r.datos_faltantes_json || '[]') as string[], trace_id: r.trace_id, expires_at: r.expires_at, tenant_id: r.tenant_id, user_id: r.user_id,
     patch: JSON.parse(r.patch_json || '[]') as JsonPatchOp[],
   };
 }
@@ -184,6 +187,6 @@ export function listPending(tenantId: string | null, limit = 100): Array<Proposa
   const rows = db.prepare("SELECT * FROM cowork_proposals WHERE tenant_id IS ? AND status = 'AWAITING_HUMAN_APPROVAL' ORDER BY created_at DESC LIMIT ?").all(tenantId as never, limit) as Array<Row & { created_at: string }>;
   return rows.map((r) => ({
     proposal_id: r.proposal_id, status: r.status, skill: r.skill, action: r.action, args: JSON.parse(r.args_json),
-    diffs: JSON.parse(r.diffs_json), summary: r.summary, justificacion: r.justificacion ?? '', trace_id: r.trace_id, expires_at: r.expires_at, created_at: r.created_at,
+    diffs: JSON.parse(r.diffs_json), summary: r.summary, justificacion: r.justificacion ?? '', datos_faltantes: JSON.parse(r.datos_faltantes_json || '[]') as string[], trace_id: r.trace_id, expires_at: r.expires_at, created_at: r.created_at,
   }));
 }

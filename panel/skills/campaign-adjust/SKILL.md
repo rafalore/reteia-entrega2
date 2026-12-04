@@ -15,6 +15,7 @@ allowed_mcp_tools: [campaign.update, campaign.delete]
 2. Read the live state of the selected campaigns (MCP resource `project://state/campaigns`) before proposing; never assume values from memory. The proposal diff `before` values are re-read from the database.
 
 ## Rules
+- Si falta un dato en el recurso MCP, declararlo en datos_faltantes; nunca inventarlo.
 1. Act ONLY on `selected_ids`; never on campaigns the operator did not select.
 2. Map the intent to exactly one tool call: `campaign.update` (fields) or `campaign.delete`.
 3. `status` must be one of active | paused | completed | archived.
@@ -22,7 +23,7 @@ allowed_mcp_tools: [campaign.update, campaign.delete]
 5. Every call is sensitive: it only PROPOSES; the operator approves the exact diff in the HITL card.
 
 ## Output
-JSON only: `{"action": "<tool>", "args": {...}}`. For update: `{"ids": [..], "fields": {..}}`. For delete: `{"ids": [..]}`.
+JSON only: `{"action": "<tool>", "args": {...}}`; optional `"datos_faltantes": ["..."]` (data absent from the MCP resource). For update: `{"ids": [..], "fields": {..}}`. For delete: `{"ids": [..]}`.
 
 ## Validation
 - A complete audit event chain exists (selection -> skill -> proposal -> approval -> applied -> db_commit) in `cowork_trace` / `audit_trace.jsonl`.

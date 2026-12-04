@@ -69,7 +69,7 @@ export function registerCoworkRoutes(app: Hono<any>, requireAuth: RequireAuth, r
       // Provenance for the card (R2.3): the planner's LLM, else the router's; 'deterministic' when none ran.
       const llm = ('llm' in plan && plan.llm) || choice.llm;
       const justificacion = `Skill ${choice.skill.name} v${choice.skill.version} (selección: ${choice.method}) propone ${plan.action} para "${intent.human_intent.slice(0, 200)}" sobre ${intent.selected_ids.length} registro(s) seleccionado(s).`;
-      const proposal = propose(choice.skill.name, choice.skill.tools, plan.action, plan.args, { ...ctx, justificacion });
+      const proposal = propose(choice.skill.name, choice.skill.tools, plan.action, plan.args, { ...ctx, justificacion, datos_faltantes: ('datos_faltantes' in plan && Array.isArray(plan.datos_faltantes)) ? plan.datos_faltantes : [] });
       const out: IntentResponse = {
         ui_component: 'HITL_DIFF_CARD', proposal, diff_sha256: diffSha256(proposal.diffs),
         skill_loaded: { name: choice.skill.name, version: choice.skill.version, method: choice.method },

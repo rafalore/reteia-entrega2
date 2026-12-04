@@ -4,7 +4,7 @@ Every mutating route of the Entrega 1 panel (E1 endpoint), the Entrega 2 path it
 
 | E1 endpoint (UI action) | E2 tier | E2 path | MCP/agent off |
 |---|---|---|---|
-| `POST /api/extension/quick-post` | machine_public | not a UI button (API key / webhook / MCP transport) | 503 agent_disabled (kill-switch) |
+| `POST /api/extension/quick-post` | mediated (extension_draft) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /webhooks/reteia/inbound` | machine_public | not a UI button (API key / webhook / MCP transport) | 503 agent_disabled (kill-switch) |
 | `POST /webhooks/agentic/:token` | machine_public | not a UI button (API key / webhook / MCP transport) | 503 agent_disabled (kill-switch) |
 | `POST /admin/health-cooldown` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |

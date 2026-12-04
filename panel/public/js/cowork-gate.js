@@ -17,6 +17,7 @@
       var p = card.proposal;
       box.appendChild(el('h3', 'Revisá el cambio antes de aplicarlo'));
       box.appendChild(el('p', p.summary + ' · ' + p.proposal_id + '. No se ejecutó nada todavía.'));
+      if (p.datos_faltantes && p.datos_faltantes.length) { box.appendChild(el('p', 'Datos faltantes declarados por el agente:')); var ul = el('ul'); p.datos_faltantes.forEach(function (x) { ul.appendChild(el('li', x)); }); box.appendChild(ul); }
       var t = el('table'); var h = el('tr'); ['Registro', 'Campo', 'Valor actual', 'Valor propuesto'].forEach(function (x) { h.appendChild(el('th', x)); }); t.appendChild(h);
       p.diffs.forEach(function (d) { var r = el('tr'); r.appendChild(el('td', d.entity + ' #' + d.id)); r.appendChild(el('td', d.field === '*' ? '(registro completo)' : d.field)); r.appendChild(el('td', show(d.before))); r.appendChild(el('td', d.after === undefined || d.after === null ? 'se elimina' : show(d.after))); t.appendChild(r); });
       box.appendChild(t);

@@ -7,7 +7,7 @@ import { insertProposal, getProposal, setProposalStatus, appendTrace, canonical,
 import { createHash } from 'node:crypto';
 import { assertAgentEnabled, AgentDisabledError } from '../agent-killswitch';
 
-export interface ActionContext { tenantId: string | null; userId: number | null; traceId: string; /** ids the human selected; typed args must stay inside it */ selection?: readonly string[]; /** the approving human (role-dependent actions, audit fields) */ actor?: { username: string; role: string }; /** live UI/business constraints, enforced server-side */ constraints?: Record<string, unknown>; /** why the agent proposes this (shown on the card); a default is derived when absent */ justificacion?: string; }
+export interface ActionContext { tenantId: string | null; userId: number | null; traceId: string; /** ids the human selected; typed args must stay inside it */ selection?: readonly string[]; /** the approving human (role-dependent actions, audit fields) */ actor?: { username: string; role: string }; /** live UI/business constraints, enforced server-side */ constraints?: Record<string, unknown>; /** why the agent proposes this (shown on the card); a default is derived when absent */ justificacion?: string; /** data the agent found missing in the MCP resource (honesty policy) */ datos_faltantes?: string[]; }
 export interface CoworkAction<A> {
   name: string;
   sensitive: boolean;
@@ -90,6 +90,7 @@ export function propose(skill: string, allowedTools: readonly string[], actionNa
     proposal_id: newProposalId(), status: 'AWAITING_HUMAN_APPROVAL', skill, action: actionName,
     args: parsed.data as Record<string, unknown>, diffs, summary: `${actionName}: ${diffs.length} field(s)`,
     justificacion: (ctx.justificacion ?? `Skill ${skill} propone ${actionName} sobre ${Array.isArray(ids) ? ids.length : 1} registro(s) seleccionado(s): ${diffs.length} campo(s) cambian.`).slice(0, 1000),
+    datos_faltantes: (ctx.datos_faltantes ?? []).slice(0, 50).map((x) => String(x).slice(0, 300)),
     trace_id: ctx.traceId, expires_at: new Date(Date.now() + ttlMinutes * 60_000).toISOString(),
   };
   tx(() => {
@@ -109,6 +110,8 @@ class StaleDiff extends Error { constructor(public detail: Record<string, unknow
  */
 export function confirm(proposalId: string, approved: boolean, ctx: ActionContext, runInTx: (fn: () => void) => void, expectedDiffSha256?: string, note?: string): { proposal: Proposal; patch: JsonPatchOp[] } {
   agentOn();
+  // R3.5 (C19-5ccce4): confirmar_propuesta_hitl(approved=false) cancels: CANCELLED_BY_HUMAN, nothing written.
+  if ((approved as unknown) === false) return { proposal: reject(proposalId, ctx, note), patch: [] };
   if (approved !== true) throw new CoworkError(400, 'approval_required', 'explicit approved=true is required');
   const p = getProposal(proposalId, ctx.tenantId);
   if (!p) throw new CoworkError(404, 'not_found', 'proposal not found');

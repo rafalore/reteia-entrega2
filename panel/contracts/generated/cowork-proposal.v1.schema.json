@@ -80,6 +80,15 @@
    "type": "string",
    "maxLength": 1000
   },
+  "datos_faltantes": {
+   "default": [],
+   "maxItems": 50,
+   "type": "array",
+   "items": {
+    "type": "string",
+    "maxLength": 300
+   }
+  },
   "trace_id": {
    "type": "string"
   },
@@ -96,6 +105,7 @@
   "diffs",
   "summary",
   "justificacion",
+  "datos_faltantes",
   "trace_id",
   "expires_at"
  ],

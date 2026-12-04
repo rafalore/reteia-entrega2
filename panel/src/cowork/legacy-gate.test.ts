@@ -97,7 +97,7 @@ describe('generic HITL gate — review r2 (fail closed)', () => {
   });
   it('no destructive verb exists outside the gated list, for POST, PUT, PATCH or ALL handlers', () => {
     const DESTRUCTIVE = /\/(remove|disable|unpublish|purge|wipe|destroy|erase|drop|terminate|deactivate)$/;
-    const offenders = app.routes.filter((r) => ['POST', 'PUT', 'PATCH'].includes(r.method) && DESTRUCTIVE.test(r.path)).map((r) => `${r.method} ${r.path}`);
+    const offenders = app.routes.filter((r) => ['POST', 'PUT', 'PATCH', 'DELETE', 'ALL'].includes(r.method) && DESTRUCTIVE.test(r.path) && !/^\/(admin|advocacy)\//.test(r.path) || (['POST', 'ALL'].includes(r.method) && DESTRUCTIVE.test(r.path))).map((r) => `${r.method} ${r.path}`);
     expect(offenders).toEqual([]);
   });
   it('every sensitive human route lives under /admin or /advocacy, where the gate is mounted', async () => {
@@ -105,6 +105,10 @@ describe('generic HITL gate — review r2 (fail closed)', () => {
     const concrete = (p: string) => p.replace(/:([A-Za-z0-9_]+)(\{[^}]+\})?\??/g, '1');
     const outside = app.routes.filter((r) => r.method === 'POST' && isGatedPath(concrete(r.path)) && !/^\/(admin|advocacy)\//.test(r.path)).map((r) => `${r.method} ${r.path}`);
     expect(outside).toEqual([]);
+    // C19-d20ad9: non-POST mutating handlers (PUT/PATCH/DELETE/ALL) outside the gate mounts must be machine/public API only.
+    const MACHINE = /^\/(api\/|mcp(\/|$)|webhooks\/|track-view$|docs\/|embed|health)/;
+    const outsideOther = app.routes.filter((r) => ['PUT', 'PATCH', 'DELETE', 'ALL'].includes(r.method) && !/^\/(admin|advocacy)(\/|$)/.test(r.path) && !MACHINE.test(r.path) && r.path !== '/*' && r.path !== '*').map((r) => `${r.method} ${r.path}`);
+    expect(outsideOther).toEqual([]);
   });
   it('HTTP DELETE is always gated (destructive): a real DELETE on an admin route answers a 202 HITL card and the row is intact', async () => {
     const del = app.routes.find((r) => r.method === 'DELETE' && r.path === '/admin/api/tutorials/:id');

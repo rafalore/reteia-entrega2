@@ -1,3 +1,4 @@
+import { IntentPayloadSchema } from '../cowork/contracts';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import {
@@ -90,7 +91,7 @@ const socialNetworkValues: [string, ...string[]] = [
 const toolArgumentSchemas = {
   // GNORM CW7: the agent can only PROPOSE through MCP; approval happens in the panel (human session).
   'cowork.propose': z.object({
-    intent: z.object({}).passthrough(),
+    intent: IntentPayloadSchema, // C19-fae26e: R2.1 contract enforced at the MCP boundary
     action: z.string().min(1).max(64),
     args: z.record(z.string(), z.unknown()),
   }).strict(),
@@ -110,7 +111,8 @@ const toolArgumentSchemas = {
     title: z.string().min(1, 'El título es obligatorio'),
     content: z.string().min(1, 'El contenido es obligatorio'),
     content_type: z.enum(['post', 'article']),
-    status: z.enum(['pending', 'approved', 'rejected', 'published']).optional(),
+    // C19-0452ad: the agent can only create PENDING drafts; approval/publication happen only in the human HITL flow.
+    status: z.enum(['pending']).optional(),
   }).strict(),
   schedule_post: z.object({
     draft_id: z.number().int().positive(),
