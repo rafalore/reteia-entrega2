@@ -260,3 +260,24 @@ describe('scanSsrfInjection', () => {
     expect(scanSsrfInjection(copy)).toBeNull();
   });
 });
+
+describe('SSRF_ALLOW_PRIVATE_HOSTS precise opt-in (1013 R19 hardening)', () => {
+  it('allows only the listed private host; every other private/metadata target stays blocked', async () => {
+    const { isUrlAllowed } = await import('./security');
+    const prev = { n: process.env.NODE_ENV, a: process.env.ALLOW_PRIVATE_IPS, h: process.env.SSRF_ALLOW_PRIVATE_HOSTS };
+    try {
+      process.env.NODE_ENV = 'production'; delete process.env.ALLOW_PRIVATE_IPS;
+      process.env.SSRF_ALLOW_PRIVATE_HOSTS = '192.168.200.2';
+      expect(await isUrlAllowed('http://192.168.200.2:11434/api/tags')).toBe(true);
+      expect(await isUrlAllowed('http://192.168.200.3:11434/')).toBe(false);
+      expect(await isUrlAllowed('http://169.254.169.254/latest/meta-data/')).toBe(false);
+      expect(await isUrlAllowed('http://127.0.0.1:4322/')).toBe(false);
+      delete process.env.SSRF_ALLOW_PRIVATE_HOSTS;
+      expect(await isUrlAllowed('http://192.168.200.2:11434/api/tags')).toBe(false);
+    } finally {
+      process.env.NODE_ENV = prev.n;
+      if (prev.a === undefined) delete process.env.ALLOW_PRIVATE_IPS; else process.env.ALLOW_PRIVATE_IPS = prev.a;
+      if (prev.h === undefined) delete process.env.SSRF_ALLOW_PRIVATE_HOSTS; else process.env.SSRF_ALLOW_PRIVATE_HOSTS = prev.h;
+    }
+  });
+});

@@ -1493,6 +1493,10 @@ async function resolveAllowedTarget(url: string, resolve: UrlResolver): Promise<
 
   const hostname = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
   if (!hostname) return null;
+  // Precise opt-in (1013 R19 SSRF hardening): SSRF_ALLOW_PRIVATE_HOSTS="192.168.200.2,ollama.lan" allows ONLY those
+  // exact private hosts (e.g. a local Ollama) instead of disabling the guard for every private address.
+  const allowHosts = (process.env.SSRF_ALLOW_PRIVATE_HOSTS || '').split(',').map((h) => h.trim().toLowerCase()).filter(Boolean);
+  if (allowHosts.includes(hostname)) return 'unpinned';
   if (hostname === 'localhost' || hostname.endsWith('.localhost')) return null;
   if (isIP(hostname.split('%')[0]) !== 0) return isBlockedAddress(hostname) ? null : 'unpinned';
 
