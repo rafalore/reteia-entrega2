@@ -135,10 +135,10 @@ Canales disponibles: LinkedIn, X / Twitter, Facebook, Instagram, Bluesky, TikTok
 
 ### Comportamiento según el modo
 
-| Modo del canal | `social_reply` sin `auto_approve` | `social_reply` con `auto_approve=true` |
-|---|---|---|
-| **Manual (OFF)** | Encola `pending_approval`. El humano aprueba/edita/publica en el panel. | Rechazado con error: el canal no tiene auto-reply habilitado. |
-| **Automático (ON)** | Encola `pending_approval` (comportamiento por defecto seguro). | La respuesta se marca `approved`. Google Business se envía directamente si hay conector; otras redes quedan `pending_manual` hasta tener conector de envío. |
+| Modo del canal | `social_reply` |
+|---|---|
+| **Manual (OFF)** | Encola `pending_approval`. El humano aprueba/edita/publica en el panel. |
+| **Automático (ON)** | Igual: encola `pending_approval`; solo un humano aprueba el envío. |
 
 > **Regla HITL:** El toggle de automatización solo lo puede cambiar un administrador. Todo canal empieza en modo manual. La activación real sobre cuentas reales requiere un **go humano explícito** por parte del administrador.
 
@@ -375,16 +375,12 @@ Ejemplo de respuesta:
 1. Un mensaje entrante llega por **webhook** desde SgChat a `/webhooks/reteia/inbound`.
 2. Reteia guarda el mensaje en `social_inbox_items` con estado `pending` (modo manual) o `auto` (modo automático).
 3. SgChat consume mensajes no leídos con `social_list_inbound(status=unread)`.
-4. SgChat genera una respuesta con sus guardrails/RAG y llama `social_reply` sin `auto_approve`.
+4. SgChat genera una respuesta con sus guardrails/RAG y llama `social_reply`.
 5. La respuesta queda en `social_replies` con estado `pending_approval`.
 6. Un humano revisa y aprueba (o edita) la respuesta en el **Unified Inbox** del panel Reteia.
 7. Solo después de la aprobación humana, Reteia publica la respuesta en la red social correspondiente.
 
-Para activar publicación automática real (`auto_approve=true`):
-
-- El canal debe tener activado el toggle de automatización SgChat.
-- Ambos lados deben confirmar el go por red.
-- Google Business es el único canal con envío directo implementado hoy; otras redes quedarán `pending_manual` hasta que se agregue su conector.
+No existe publicación automática por MCP: toda respuesta queda `pending_approval` y solo un humano la aprueba en el panel (`auto_approve` fue eliminado del esquema).
 
 ## 10. Seguridad y buenas prácticas
 
@@ -405,8 +401,7 @@ Para activar publicación automática real (`auto_approve=true`):
 | `400 Invalid arguments` | Faltan campos obligatorios o el tipo no coincide. | Revisá el `inputSchema` de la tool. |
 | `501 Webhook not configured` | No se configuró `reteia_webhook_secret`. | Completalo en la pantalla Conexión con SgChat. |
 | `401 Invalid signature` en webhook | El HMAC no coincide. | Asegurate de firmar el body raw exactamente como se envía, con el mismo secreto. |
-| `social_reply` devuelve `pending_approval` aunque el canal esté manual | **Es el comportamiento correcto.** HITL siempre encola para aprobación humana salvo `auto_approve=true` + toggle ON. | No es un error. |
-| `social_reply` con `auto_approve=true` devuelve error | El canal no tiene auto-reply habilitado. | Activá el toggle correspondiente o no envíes `auto_approve`. |
+| `social_reply` devuelve `pending_approval` aunque el canal esté manual | **Es el comportamiento correcto.** HITL siempre encola para aprobación humana siempre. | No es un error. |
 
 ## 12. Transporte Streamable HTTP (spec MCP 2025-2026)
 

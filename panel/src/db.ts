@@ -19,7 +19,8 @@ import { getCurrentTenantId, markCrossTenantDenied } from './tenant-scope';
  * PANEL_TENANT_STRICT_READS=0. Safe because inserts are stamped with the request tenant (phase 2 below) and
  * production data measured 2026-11-28 has only owner/'default' users, so no backfill is needed.
  */
-const scopeTid = (): string | null => (process.env.PANEL_TENANT_STRICT_READS === '0' ? null : getCurrentTenantId());
+// 1013 residual 3: the emergency opt-out is ignored in production (read scoping cannot be switched off by config there).
+const scopeTid = (): string | null => (process.env.PANEL_TENANT_STRICT_READS === '0' && process.env.NODE_ENV !== 'production' ? null : getCurrentTenantId());
 import { encryptSecret, decryptSecret } from './crypto';
 import {
   enforceLimit,
@@ -239,9 +240,27 @@ const rawExec = db.exec.bind(db);
   }
   return rawExec(sql);
 };
+// Recorded-but-tenant-safe statements (explicit tenant predicate bound to scopeTid()), exact normalized SQL only (kimi).
+const TENANT_SAFE_UNSCOPED = new Set<string>([
+  'SELECT * FROM video_jobs WHERE id = ? AND (? IS NULL OR tenant_id = ?)',
+]);
 function prepareScoped(sql: string, ...rest: unknown[]): ReturnType<typeof db.prepare> {
   const stmt = (rawPrepare as (...a: unknown[]) => ReturnType<typeof db.prepare>)(sql, ...rest);
   if (scopeById(sql, rest, stmt) || scopeList(sql, rest, stmt)) return stmt;
+  // 1013 residual 1: a tenant-table statement the rewriter could not scope (UNION, UPDATE..FROM, ...) and that
+  // carries no explicit tenant_id predicate is fail-CLOSED inside a tenant request (owner/background unchanged).
+  const norm = sql.replace(/\s+/g, ' ').trim();
+  if (unscopedTenantStatements.has(norm) && !TENANT_SAFE_UNSCOPED.has(norm)) {
+    for (const k of ['all', 'get', 'run', 'values', 'iterate'] as const) {
+      const f = (stmt as unknown as Record<string, ((...a: unknown[]) => unknown) | undefined>)[k];
+      if (typeof f !== 'function') continue;
+      (stmt as unknown as Record<string, unknown>)[k] = (...args: unknown[]) => {
+        if (scopeTid() !== null) throw new Error('tenant scope: statement shape cannot be tenant-scoped (fail-closed)');
+        return f.apply(stmt, args);
+      };
+    }
+    return stmt;
+  }
   const m = INSERT_RE.exec(sql);
   if (!m || /\btenant_id\b/i.test(m[2]) || !hasTenantColumn(m[1])) return stmt;
   const table = m[1];

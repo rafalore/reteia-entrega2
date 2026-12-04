@@ -1611,7 +1611,6 @@ Encola una respuesta a un mensaje entrante de red social. Por defecto queda pend
 | platform | string | Sí | Red social |
 | target_id | string | Sí | ID interno o external_item_id del mensaje |
 | text | string | Sí | Texto de la respuesta |
-| auto_approve | boolean | No | Aprobar automáticamente (requiere configuración explícita; default false) |
 
 ### tenant.enable
 

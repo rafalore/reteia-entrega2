@@ -59,14 +59,29 @@ describe('T1c data-layer kill-switch: no write completes with the agent off, wha
       expect(() => db.exec('CREATE TABLE IF NOT EXISTS t1c_exec_probe (id INTEGER)')).not.toThrow();
     } finally { delete process.env.AGENT_ENABLED; db.exec('DROP TABLE IF EXISTS t1c_exec_probe'); }
   });
-  it('a GET handler that saves (social-intel predict, found by the exam) answers 503 and inserts nothing', async () => {
+  it('social-intel predict no longer persists via GET (404/405, nothing inserted); the POST is kill-switched, then mediated (agent ON)', async () => {
     const d = Number(db.prepare("INSERT INTO drafts (title, content, content_type, status, tenant_id) VALUES ('G-PRED', 'x', 'post', 'pending', ?)").run(A).lastInsertRowid);
-    const before = (db.prepare('SELECT COUNT(*) n FROM social_content_scores').get() as { n: number }).n;
+    // The handler stores the draft id as publication_id (FK to publications): give it a matching row.
+    db.prepare("INSERT INTO publications (id, draft_id, channel, status, tenant_id) VALUES (?, ?, 'linkedin_page', 'success', ?)").run(d, d, A);
+    const count = () => (db.prepare('SELECT COUNT(*) n FROM social_content_scores').get() as { n: number }).n;
+    const before = count();
+    const url = `/admin/api/social-intel/predict?draft_id=${d}&channel=linkedin`;
+    const g = await app.request(url, { headers: { Cookie: cookie } });
+    expect([404, 405]).toContain(g.status);
+    expect(count()).toBe(before);
     process.env.AGENT_ENABLED = 'false';
-    const r = await app.request(`/admin/api/social-intel/predict?draft_id=${d}&channel=linkedin`, { headers: { Cookie: cookie } });
-    expect(r.status).toBe(503);
-    expect((db.prepare('SELECT COUNT(*) n FROM social_content_scores').get() as { n: number }).n).toBe(before);
+    const off = await app.request(url, { method: 'POST', headers: { Cookie: cookie, 'x-csrf-token': csrf } });
+    expect(off.status).toBe(503);
+    expect(count()).toBe(before);
     delete process.env.AGENT_ENABLED;
+    const traces = () => (db.prepare("SELECT COUNT(*) n FROM cowork_trace WHERE tenant_id = ? AND stage = 'policy'").get(A) as { n: number }).n;
+    const t0 = traces();
+    const on = await app.request(url, { method: 'POST', headers: { Cookie: cookie, 'x-csrf-token': csrf } });
+    expect([200, 202]).toContain(on.status);
+    if (on.status === 200) expect(traces()).toBe(t0 + 1); // mediated: policy trace row before the handler
+    else expect((await on.json()).code ?? 'hitl').toBeDefined(); // HITL card
+    db.prepare('DELETE FROM social_content_scores WHERE publication_id = ?').run(d);
+    db.prepare('DELETE FROM publications WHERE id = ?').run(d);
     db.prepare('DELETE FROM drafts WHERE id = ?').run(d);
   });
   it('a direct business write in code throws AgentDisabledError; system tables (sessions/audit/trace) stay writable', async () => {

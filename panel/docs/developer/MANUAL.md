@@ -420,7 +420,7 @@ sequenceDiagram
         M-->>S: result
     else social_reply
         M->>I: queueItemForSgChat / sendManualInboxReply
-        Note over I: auto_approve only if enabled
+        Note over I: always pending_approval (human approves)
         I->>SOC: real send only for google_business
         I-->>M: status
     end

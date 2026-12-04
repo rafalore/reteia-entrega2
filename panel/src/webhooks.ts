@@ -1,3 +1,4 @@
+import { pinnedFetch } from './security';
 import { createHmac } from 'crypto';
 import {
   createWebhook as dbCreateWebhook,
@@ -141,7 +142,8 @@ export async function triggerWebhook(
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 10000);
 
-      const res = await fetch(hook.url, {
+      const res = await pinnedFetch(hook.url, {
+        redirect: 'manual', // 1013 residual 4a: DNS-validated, pinned send; redirects never followed
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

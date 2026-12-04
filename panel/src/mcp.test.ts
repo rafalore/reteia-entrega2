@@ -330,22 +330,16 @@ describe('MCP social_list_inbound', () => {
  * MCP social_reply HITL
  *
  * Validates the social_reply tool's human-in-the-loop behavior: replies are
- * queued for approval unless the channel has auto-reply enabled and the
- * request explicitly requests auto_approve.
+ * always queued for a human to approve in the panel; the MCP client has no auto_approve.
  */
 describe('MCP social_reply HITL', () => {
-  // The standing-approval function is kept behind an explicit owner opt-in (exam rehearsal T3).
-  const __standing = process.env.COWORK_ALLOW_STANDING_APPROVAL;
-  beforeAll(() => { process.env.COWORK_ALLOW_STANDING_APPROVAL = '1'; });
-  afterAll(() => { if (__standing === undefined) delete process.env.COWORK_ALLOW_STANDING_APPROVAL; else process.env.COWORK_ALLOW_STANDING_APPROVAL = __standing; });
-
   /**
    * without auto_approve it queues pending_approval even when toggle is OFF.
    *
    * A social_reply call without auto_approve must always create a reply that
    * awaits human approval, regardless of the channel auto-reply setting.
    */
-  it('sin auto_approve encola pending_approval aunque toggle OFF', async () => {
+  it('encola pending_approval aunque toggle OFF', async () => {
     setSgChatAutoReply('twitter', false);
     const item = createTestItem('twitter', 'pending');
 
@@ -369,50 +363,19 @@ describe('MCP social_reply HITL', () => {
   });
 
   /**
-   * with auto_approve=true it fails if the channel has no auto-reply.
-   *
-   * Auto-approval is only allowed when the channel's auto-reply toggle is
-   * enabled; otherwise the tool must return an error.
+   * auto_approve is not part of the tool: the strict schema rejects it, even with the channel auto-reply ON,
+   * and no reply is created (an MCP client can never approve its own external send).
    */
-  it('con auto_approve=true falla si el canal no tiene auto-reply', async () => {
-    setSgChatAutoReply('twitter', false);
-    const item = createTestItem('twitter', 'pending');
-
-    const res = await mcpRequest('/v1/tools/call', {
-      name: 'social_reply',
-      arguments: { platform: 'twitter', target_id: item.id, text: 'Auto', auto_approve: true },
-    });
-    expect(res.status).toBe(500);
-    const data = await res.json();
-    expect(data.result.isError).toBe(true);
-    expect(JSON.stringify(data.result.content)).toContain('auto_approve');
-  });
-
-  /**
-   * with auto_approve=true it creates an approved reply if the channel auto-reply is ON.
-   *
-   * When both the request asks for auto_approve and the channel has auto-reply
-   * enabled, the reply is stored in approved status and not queued for manual review.
-   */
-  it('con auto_approve=true crea reply approved si el canal tiene auto-reply ON', async () => {
+  it('auto_approve is rejected even if the channel auto-reply is ON; nothing is created', async () => {
     setSgChatAutoReply('twitter', true);
     const item = createTestItem('twitter', 'auto');
 
     const res = await mcpRequest('/v1/tools/call', {
       name: 'social_reply',
-      arguments: { platform: 'twitter', target_id: item.id, text: 'Respuesta auto aprobada', auto_approve: true },
+      arguments: { platform: 'twitter', target_id: item.id, text: 'Auto', auto_approve: true },
     });
-    expect(res.status).toBe(200);
-    const data = await res.json();
-    expect(data.result.isError).toBe(false);
-    const parsed = JSON.parse(data.result.content[0].text);
-    expect(parsed.status).toBe('approved');
-    expect(parsed.pending_manual).toBe(false);
-
-    const replies = listSocialReplies({ inbox_item_id: item.id });
-    expect(replies.length).toBe(1);
-    expect(replies[0].status).toBe('approved');
-    expect(replies[0].text).toBe('Respuesta auto aprobada');
+    expect(res.status).not.toBe(200);
+    expect(listSocialReplies({ inbox_item_id: item.id }).length).toBe(0);
   });
 
   /**

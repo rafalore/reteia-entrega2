@@ -14612,7 +14612,7 @@ app.get('/admin/api/social-intel/creatives', requireAuth(async (c, _user) => {
   return c.json({ ranking, byStyle, byRatio });
 }, 'social_intel.view'));
 
-app.get('/admin/api/social-intel/predict', requireAuth(async (c, _user) => {
+app.post('/admin/api/social-intel/predict', requireAuth(async (c, _user) => {
   const draftId = parseInt(c.req.query('draft_id') || '');
   const channel = c.req.query('channel') || '';
   if (!draftId || !channel) {

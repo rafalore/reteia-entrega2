@@ -27,6 +27,14 @@ import { createUser, createSession } from './auth';
 import { assignRoleToUser, getRoleByName } from './rbac';
 import { resetRateLimits } from './security';
 
+// Handler-logic: the HITL gate for these routes is covered by src/cowork/legacy-gate.test.ts; the original handler
+// is exercised directly (COWORK_STRICT=0 is honored only under NODE_ENV=test), only for the calls that need it.
+async function direct<T>(fn: () => Promise<T>): Promise<T> {
+  const prev = process.env.COWORK_STRICT;
+  process.env.COWORK_STRICT = '0';
+  try { return await fn(); } finally { if (prev === undefined) delete process.env.COWORK_STRICT; else process.env.COWORK_STRICT = prev; }
+}
+
 const TOTP = 'JBSWY3DPEHPK3PXP';
 const RUN = Date.now();
 const TENANT_A = `rt2a-${RUN}`;
@@ -135,11 +143,11 @@ describe('RED TEAM: cross-tenant IDOR (brand voice / drafts / campaigns) (remedi
   });
 
   it('BLOCKED: B cannot overwrite A\'s profile', async () => {
-    const res = await authed('POST', `/admin/brand-voice/${bvId}`, form({
+    const res = await direct(() => authed('POST', `/admin/brand-voice/${bvId}`, form({
       name: `rt2-HIJACKED-BY-B-${RUN}`,
       description: 'modificado por tenant B',
       tone_words: 'hostil',
-    }), sessB, csrfB);
+    }), sessB, csrfB));
     expect(res.status).toBe(302);
     expect(getBrandVoiceProfile(bvId)?.name).toBe(MARKER_BV);
   });
@@ -155,13 +163,13 @@ describe('RED TEAM: cross-tenant IDOR (brand voice / drafts / campaigns) (remedi
   });
 
   it('BLOCKED: B cannot edit A\'s draft', async () => {
-    const res = await authed('POST', `/admin/review/${draftId}`, form({
+    const res = await direct(() => authed('POST', `/admin/review/${draftId}`, form({
       action: 'save',
       title: `rt2-draft-hijacked-${RUN}`,
       content: 'contenido inyectado por tenant B',
       category: 'ia',
       country: 'both',
-    }), sessB, csrfB);
+    }), sessB, csrfB));
     expect(res.status).toBe(404);
     const draft = getDraftById(draftId)!;
     expect(draft.title).toBe(MARKER_DRAFT);

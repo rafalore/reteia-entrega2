@@ -327,17 +327,11 @@ describe('Webhook /webhooks/reteia/inbound toggle behavior', () => {
 /**
  * MCP social_reply HITL behavior - Tests for the Model Context Protocol reply tool.
  *
- * Verifies that social_reply creates pending_approval replies when auto_approve
- * is absent, rejects auto_approve when the channel toggle is OFF, and creates
- * approved replies when the toggle is ON.
+ * Verifies that social_reply always creates pending_approval replies (a human approves in the panel)
+ * and that the removed auto_approve argument is rejected even when the channel auto-reply is ON.
  */
 describe('MCP social_reply HITL behavior', () => {
-  // The standing-approval function is kept behind an explicit owner opt-in (exam rehearsal T3).
-  const __standing = process.env.COWORK_ALLOW_STANDING_APPROVAL;
-  beforeAll(() => { process.env.COWORK_ALLOW_STANDING_APPROVAL = '1'; });
-  afterAll(() => { if (__standing === undefined) delete process.env.COWORK_ALLOW_STANDING_APPROVAL; else process.env.COWORK_ALLOW_STANDING_APPROVAL = __standing; });
-
-  it('social_reply sin auto_approve encola pending_approval aunque toggle OFF', async () => {
+  it('social_reply encola pending_approval aunque toggle OFF', async () => {
     setSgChatAutoReply('twitter', false);
     const item = createTestItem('twitter');
     const server = createMcpServer({ apiKey: 'test-key' });
@@ -355,21 +349,7 @@ describe('MCP social_reply HITL behavior', () => {
     expect(updated.status).toBe('pending_approval');
   });
 
-  it('social_reply con auto_approve=true falla si toggle OFF', async () => {
-    setSgChatAutoReply('twitter', false);
-    const item = createTestItem('twitter');
-    const server = createMcpServer({ apiKey: 'test-key' });
-    const res = await server.request('/v1/tools/call', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', authorization: 'Bearer test-key' },
-      body: JSON.stringify({ name: 'social_reply', arguments: { platform: 'twitter', target_id: item.id, text: 'Hola', auto_approve: true } }),
-    });
-    expect(res.status).toBe(500);
-    const data = await res.json();
-    expect(JSON.stringify(data)).toContain('auto_approve');
-  });
-
-  it('social_reply con auto_approve=true crea reply approved si toggle ON', async () => {
+  it('social_reply rejects auto_approve (no self-approval) even with the toggle ON; nothing is created', async () => {
     setSgChatAutoReply('twitter', true);
     const item = createTestItem('twitter');
     const server = createMcpServer({ apiKey: 'test-key' });
@@ -378,17 +358,7 @@ describe('MCP social_reply HITL behavior', () => {
       headers: { 'Content-Type': 'application/json', authorization: 'Bearer test-key' },
       body: JSON.stringify({ name: 'social_reply', arguments: { platform: 'twitter', target_id: item.id, text: 'Hola desde SgChat', auto_approve: true } }),
     });
-    expect(res.status).toBe(200);
-    const data = await res.json();
-    expect(data.result.isError).toBe(false);
-    expect(JSON.stringify(data.result.content)).toContain('approved');
-
-    const replies = listSocialReplies({ inbox_item_id: item.id });
-    expect(replies.length).toBe(1);
-    expect(replies[0].status).toBe('approved');
-    expect(replies[0].text).toBe('Hola desde SgChat');
-
-    const updated = getSocialInboxItemById(item.id);
-    expect(updated?.status).toBe('pending_approval');
+    expect(res.status).not.toBe(200);
+    expect(listSocialReplies({ inbox_item_id: item.id }).length).toBe(0);
   });
 });

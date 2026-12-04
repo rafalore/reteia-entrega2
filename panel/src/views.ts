@@ -8600,7 +8600,7 @@ export function reviewDetailPage(
           if (!container) return;
           container.innerHTML = '<span class="badge pending">Prediciendo...</span>';
           try {
-            const res = await fetch('/admin/api/social-intel/predict?draft_id=' + draftId + '&channel=' + encodeURIComponent(channel || 'default'));
+            const res = await fetch('/admin/api/social-intel/predict?draft_id=' + draftId + '&channel=' + encodeURIComponent(channel || 'default'), { method: 'POST', headers: { 'x-csrf-token': ((document.cookie.match(/csrf_token=([^;]+)/) || [])[1] || '') } });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || 'Error');
             const p = data.prediction;
@@ -9656,7 +9656,7 @@ export function abTestDetailPage(
           if (!container) return;
           container.innerHTML = '<span class="badge pending">...</span>';
           try {
-            const res = await fetch('/admin/api/social-intel/predict?draft_id=' + draftId + '&channel=default');
+            const res = await fetch('/admin/api/social-intel/predict?draft_id=' + draftId + '&channel=default', { method: 'POST', headers: { 'x-csrf-token': ((document.cookie.match(/csrf_token=([^;]+)/) || [])[1] || '') } });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || 'Error');
             const p = data.prediction;

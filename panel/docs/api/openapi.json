@@ -23336,12 +23336,6 @@
           "type": "string",
           "required": true,
           "description": "Texto de la respuesta"
-        },
-        {
-          "name": "auto_approve",
-          "type": "boolean",
-          "required": false,
-          "description": "Aprobar automáticamente (requiere configuración explícita; default false)"
         }
       ]
     },

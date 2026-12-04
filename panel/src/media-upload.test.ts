@@ -14,6 +14,12 @@ import { createUser, createSession, generateTOTPSecret } from './auth';
 import { config } from './config';
 import * as imageModule from './image';
 
+// Handler-logic test: the HITL gate in front of this route is covered by src/cowork/legacy-gate.test.ts;
+// here the original handler is exercised directly (COWORK_STRICT=0 is honored only under NODE_ENV=test).
+const __strictPrev = process.env.COWORK_STRICT;
+beforeAll(() => { process.env.COWORK_STRICT = '0'; });
+afterAll(() => { if (__strictPrev === undefined) delete process.env.COWORK_STRICT; else process.env.COWORK_STRICT = __strictPrev; });
+
 /**
  * cleanupTestData - Removes rows created during media upload tests.
  *

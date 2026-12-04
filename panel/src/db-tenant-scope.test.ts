@@ -219,6 +219,14 @@ describe('list/bulk tenant scoping (GNORM N39, A268 BOLA self-test)', () => {
   });
 });
 
+describe('unscopable shapes fail closed in a tenant request (1013 residual 1)', () => {
+  it('UNION on a tenant table throws for a tenant, runs for the owner', () => {
+    const sql = 'SELECT name FROM twitter_accounts UNION ALL SELECT name FROM tenants WHERE 1 = 0';
+    expect(() => runWithTenantScope('tenant-b', () => db.prepare(sql).all())).toThrow(/fail-closed/);
+    expect(() => runWithTenantScope(null, () => db.prepare(sql).all())).not.toThrow();
+  });
+});
+
 describe('UPDATE ... FROM is recorded, never rewritten as single-table (GNORM N39 review r2)', () => {
   it('records the statement', () => {
     db.prepare('UPDATE twitter_accounts SET status = tenants.status FROM tenants WHERE tenants.id = twitter_accounts.name AND twitter_accounts.id = 0');

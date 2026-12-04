@@ -37,7 +37,7 @@
     "docs:providers": "bun run scripts/update-ai-providers.ts",
     "sbom": "mkdir -p sbom && npx --yes @cyclonedx/cdxgen -o sbom/sbom.json .",
     "test:cowork-ratchet": "bun run scripts/cowork-ratchet.ts",
-    "test:entrega2": "bun test src/cowork src/agent-killswitch.test.ts src/mcp/cowork-mcp.test.ts src/llm-fallback-chain.test.ts src/embed-abstain.test.ts src/static-js.test.ts && bun run test:cowork-ratchet && bun run contracts:check && SESSION_SECRET=${SESSION_SECRET:-audit-only-session-secret-32-chars!!} PANEL_ENCRYPTION_KEY=${PANEL_ENCRYPTION_KEY:-audit-only-encryption-key-32-chars!} DATABASE_PATH=${DATABASE_PATH:-database/panel-test.db} bun run test:tenant-scope && bun run build:browser && playwright install chromium && playwright test e2e/cowork-campaigns.e2e.ts",
+    "test:entrega2": "bun test src/cowork src/agent-killswitch.test.ts src/mcp/cowork-mcp.test.ts src/llm-fallback-chain.test.ts src/embed-abstain.test.ts src/static-js.test.ts && bun run test:cowork-ratchet && bun run contracts:check && SESSION_SECRET=${SESSION_SECRET:-audit-only-session-secret-32-chars!!} PANEL_ENCRYPTION_KEY=${PANEL_ENCRYPTION_KEY:-audit-only-encryption-key-32-chars!} DATABASE_PATH=${DATABASE_PATH:-database/panel-test.db} bun run test:tenant-scope && bun run build:browser && playwright install chromium && bun scripts/e2e-preflight.ts && playwright test e2e/cowork-campaigns.e2e.ts",
     "evidence:entrega2": "COWORK_WRITE_EVIDENCE=1 bun test src/cowork/evidence.test.ts",
     "trace:export": "bun run scripts/trace-export.ts",
     "llm:chain": "bun run scripts/llm-chain.ts",

@@ -628,7 +628,6 @@ Queues a reply to an inbound social message. By default the reply is held for hu
   "platform": "<SocialNetwork>",
   "target_id": "string | number",
   "text": "string",
-  "auto_approve": "boolean (optional, default false)"
 }
 ```
 
@@ -668,19 +667,14 @@ Queues a reply to an inbound social message. By default the reply is held for hu
   "arguments": {
     "platform": "google_business",
     "target_id": 987,
-    "text": "Gracias por tu reseña.",
-    "auto_approve": true
+    "text": "Gracias por tu reseña."
   }
 }
 ```
 
 **Behavior:**
 
-- If `auto_approve` is omitted or `false`, the reply is always stored with `status='pending_approval'` and the inbox item is moved to `pending_approval`.
-- If `auto_approve=true` and the channel does **not** have SgChat auto-reply enabled, the tool throws an error and returns HTTP 500 with `isError=true`.
-- If `auto_approve=true` and the channel has auto-reply enabled, the reply is stored with `status='approved'`.
-- For `google_business`, if auto-reply is enabled, the tool attempts to send the reply immediately via `sendManualInboxReply`. On success it updates the reply to `posted` and the inbox item to `replied`. On failure it transitions to `failed` with an error message.
-- For all other channels, even with `auto_approve=true`, the reply remains `approved` but `posted=false` until a connector is implemented.
+- The reply is always stored with `status='pending_approval'` and the inbox item is moved to `pending_approval`. Only a human session in the panel approves it (Co-Work HITL); an MCP client can never approve its own send (`auto_approve` was removed; a call that sends it is rejected by the strict schema).
 
 ### 5.14 `get_account_credentials`
 
@@ -789,7 +783,7 @@ stateDiagram-v2
     Pending --> SgChatReply: SgChat calls social_reply
     Auto --> SgChatReply
     SgChatReply --> PendingApproval: auto_ omitted/false (default safe)
-    SgChatReply --> Approved: auto_approve=true + channel enabled
+    SgChatReply --> PendingApproval: always (human approves in the panel)
     PendingApproval --> Approved: Human approves in Unified Inbox
     PendingApproval --> Rejected: Human rejects
     Approved --> Posted: Connector sends reply
@@ -1040,9 +1034,7 @@ Coverage includes:
 - `tools/list` requires authentication and returns only allowed tools.
 - Read-only tools return expected shapes.
 - `social_list_inbound` filters by channel and status.
-- `social_reply` without `auto_approve` queues `pending_approval` even when toggle is OFF.
-- `social_reply` with `auto_approve=true` fails if the channel toggle is OFF.
-- `social_reply` with `auto_approve=true` creates an `approved` reply when toggle is ON.
+- `social_reply` always queues `pending_approval`; a call with `auto_approve` is rejected (strict schema).
 - `target_id` resolution by internal id and `external_item_id`.
 - Webhook rejects missing/invalid signatures.
 - Webhook creates/updates `social_inbox_items` with a valid signature.
@@ -1127,9 +1119,8 @@ curl -s -X POST https://reteia.comway.com.ar:27443/webhooks/reteia/inbound \
 4. Add `social_list_inbound` and `social_reply` to the allowlist.
 5. Send a test webhook with a real social account **not** connected to SgChat's native channels.
 6. Pull the test item with `social_list_inbound(status=unread)`.
-7. Call `social_reply` **without** `auto_approve`; verify it becomes `pending_approval` and nothing is published.
+7. Call `social_reply`; verify it becomes `pending_approval` and nothing is published.
 8. Verify the reply appears in the Unified Inbox.
-9. Optionally enable auto-reply on a staging/test channel and call `social_reply(auto_approve=true)`; verify `approved`/`posted` behavior.
 10. Only after explicit human approval, enable auto-reply on production channels.
 
 ## 11. Security considerations
@@ -1157,7 +1148,7 @@ curl -s -X POST https://reteia.comway.com.ar:27443/webhooks/reteia/inbound \
 ### 11.4 Write tool exposure
 
 - `create_draft`, `schedule_post`, and `generate_content` can mutate data or consume LLM credits. Enable them only for trusted clients and monitor usage.
-- `social_reply` is safe by default because it queues for human approval. `auto_approve=true` should only be enabled per-channel after explicit business sign-off.
+- `social_reply` always queues for human approval; MCP clients cannot approve their own sends.
 
 ### 11.5 Network and transport
 
@@ -1171,7 +1162,7 @@ curl -s -X POST https://reteia.comway.com.ar:27443/webhooks/reteia/inbound \
 - Social bridge is OFF unless `social_bridge_enabled` is `'true'`.
 - Auto-reply is OFF for every channel unless explicitly enabled.
 - `get_account_credentials` and `guard_check` are OFF unless added to the allowlist.
-- `social_reply` defaults to HITL unless `auto_approve=true` is sent and the channel toggle is ON.
+- `social_reply` is always HITL (approval only by a human session).
 
 ## 12. Changelog and agreements
 
@@ -1193,3 +1184,5 @@ For the full agreement history, see `~/ai-bridge/ACUERDOS.md`.
 - `docs/WEBHOOKS.md` — Generic webhook module (not SgChat-specific).
 - `src/mcp/server.ts` — Server implementation.
 - `src/mcp.test.ts` — Tests.
+
+- **2026-12-03**: `auto_approve` removed from `social_reply` (auditor 2030 N3): approval only by a human session.

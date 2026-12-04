@@ -42,12 +42,12 @@ Every mutating route of the Entrega 1 panel (E1 endpoint), the Entrega 2 path it
 | `POST /admin/campaigns/:id/status` | migrated | typed Co-Work action (cowork.propose -> HITL diff -> confirm); legacy route answers 409 | 503 agent_disabled (kill-switch) |
 | `POST /admin/campaigns/:id/delete` | migrated | typed Co-Work action (cowork.propose -> HITL diff -> confirm); legacy route answers 409 | 503 agent_disabled (kill-switch) |
 | `POST /admin/influencers` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
-| `POST /admin/influencers/:id` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
+| `POST /admin/influencers/:id` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/influencers/:id/delete` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/influencers/:id/collaborations` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/influencers/collaborations/:id/status` | mediated (triage_status) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/marketing/case-studies` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
-| `POST /admin/marketing/case-studies/:id/edit` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
+| `POST /admin/marketing/case-studies/:id/edit` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/marketing/case-studies/:id/delete` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/utm/create` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/utm/:id/delete` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
@@ -62,7 +62,7 @@ Every mutating route of the Entrega 1 panel (E1 endpoint), the Entrega 2 path it
 | `POST /admin/api/drafts/:id/lock` | mediated (presence_lock) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/api/drafts/:id/lock/refresh` | mediated (presence_lock) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `DELETE /admin/api/drafts/:id/lock` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
-| `POST /admin/review/:id` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
+| `POST /admin/review/:id` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/review/:id/regenerate-image` | mediated (ai_generate) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/api/drafts/:id/improve` | mediated (ai_generate) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/review/:id/feedback` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
@@ -98,11 +98,11 @@ Every mutating route of the Entrega 1 panel (E1 endpoint), the Entrega 2 path it
 | `POST /admin/recycling/:id/delete` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/socialcore-kit` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/advocacy/create` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
-| `POST /admin/advocacy/:id/archive` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
+| `POST /admin/advocacy/:id/archive` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /advocacy/:campaign/variants` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /advocacy/:campaign/schedule` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/blog` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
-| `POST /admin/blog/:slug` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
+| `POST /admin/blog/:slug` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/blog/:slug/delete` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/accounts/:id/update` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/tenants/new` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
@@ -110,7 +110,7 @@ Every mutating route of the Entrega 1 panel (E1 endpoint), the Entrega 2 path it
 | `POST /admin/tenants/:id/suspend` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/tenants/:id/reactivate` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/linkedin/products` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
-| `POST /admin/linkedin/products/:id` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
+| `POST /admin/linkedin/products/:id` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/linkedin/products/:id/delete` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/linkedin/comments/reply` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/linkedin/comments/hide` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
@@ -129,10 +129,10 @@ Every mutating route of the Entrega 1 panel (E1 endpoint), the Entrega 2 path it
 | `POST /admin/prompts/image-master/references/:id/delete` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/api/prompts/generate-from-url` | mediated (ai_generate) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/prompts` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
-| `POST /admin/prompts/:id` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
+| `POST /admin/prompts/:id` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/prompts/:id/delete` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/phrases-to-avoid` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
-| `POST /admin/phrases-to-avoid/:id` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
+| `POST /admin/phrases-to-avoid/:id` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/phrases-to-avoid/:id/delete` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/api/knowledge/base` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `PUT /admin/api/knowledge/base` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
@@ -245,10 +245,10 @@ Every mutating route of the Entrega 1 panel (E1 endpoint), the Entrega 2 path it
 | `POST /track-view` | machine_public | not a UI button (API key / webhook / MCP transport) | 503 agent_disabled (kill-switch) |
 | `POST /admin/analytics/refresh` | mediated (pull_sync) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/analytics/goals` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
-| `POST /admin/analytics/goals/:id` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
+| `POST /admin/analytics/goals/:id` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/analytics/goals/:id/delete` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/analytics/alerts` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
-| `POST /admin/analytics/alerts/:id` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
+| `POST /admin/analytics/alerts/:id` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/analytics/alerts/:id/delete` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/analytics/alerts/:id/read` | mediated (toggle_order) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/help/toggle` | mediated (toggle_order) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
@@ -273,7 +273,7 @@ Every mutating route of the Entrega 1 panel (E1 endpoint), the Entrega 2 path it
 | `POST /admin/search-verification/:id/mark-verified` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/search-verification/:id/delete` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/settings/guardrails/save` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
-| `POST /admin/settings/guardrails/test` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
+| `POST /admin/settings/guardrails/test` | mediated (connection_test) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/settings/guard/save` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/api/guard/test` | mediated (connection_test) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/api/guard/model/download` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
@@ -284,7 +284,7 @@ Every mutating route of the Entrega 1 panel (E1 endpoint), the Entrega 2 path it
 | `POST /admin/email/settings` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/email/test` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/email/subscriptions` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
-| `POST /admin/email/subscriptions/:id` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
+| `POST /admin/email/subscriptions/:id` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/email/subscriptions/:id/toggle` | mediated (toggle_order) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/email/subscriptions/:id/delete` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/email/reports` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
@@ -296,7 +296,7 @@ Every mutating route of the Entrega 1 panel (E1 endpoint), the Entrega 2 path it
 | `POST /admin/settings/:id/delete` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/settings/:id/move-up` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/settings/:id/move-down` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
-| `POST /admin/settings/test/:id` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
+| `POST /admin/settings/test/:id` | mediated (connection_test) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/settings/email-providers/save` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/settings/email-providers/:id/default` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/settings/email-providers/:id/toggle` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
@@ -304,11 +304,11 @@ Every mutating route of the Entrega 1 panel (E1 endpoint), the Entrega 2 path it
 | `POST /admin/settings/email-providers/:id/move-up` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/settings/email-providers/:id/move-down` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/settings/email-providers/:id/test` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
-| `POST /admin/settings/test-llm` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
-| `POST /admin/settings/test-facebook` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
-| `POST /admin/settings/test-linkedin` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
+| `POST /admin/settings/test-llm` | mediated (connection_test) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
+| `POST /admin/settings/test-facebook` | mediated (connection_test) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
+| `POST /admin/settings/test-linkedin` | mediated (connection_test) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/wizard/email-channel/test-send` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
-| `POST /admin/settings/list-models/:id` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
+| `POST /admin/settings/list-models/:id` | mediated (connection_test) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/brand` | mediated (settings_save) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/brand/import` | mediated (upload) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/brand/test-email` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
@@ -320,7 +320,7 @@ Every mutating route of the Entrega 1 panel (E1 endpoint), the Entrega 2 path it
 | `POST /admin/image-configs/:id/move-down` | mediated (toggle_order) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/image-configs/:id/test` | mediated (connection_test) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/generate-image` | mediated (ai_generate) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
-| `POST /admin/image-gallery/use-for-draft` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
+| `POST /admin/image-gallery/use-for-draft` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/image-editor/save` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/image-editor/:id/render` | mediated (ai_generate) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/image-editor/:id/delete` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
@@ -338,7 +338,7 @@ Every mutating route of the Entrega 1 panel (E1 endpoint), the Entrega 2 path it
 | `POST /admin/api/websites/:id/test` | mediated (connection_test) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/api/websites/:id/set-default` | mediated (toggle_order) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/link-in-bio` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
-| `POST /admin/link-in-bio/:id` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
+| `POST /admin/link-in-bio/:id` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/link-in-bio/:id/delete` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/link-in-bio/:id/deploy` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/api/agents/workflows` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
@@ -360,7 +360,7 @@ Every mutating route of the Entrega 1 panel (E1 endpoint), the Entrega 2 path it
 | `POST /api/webhooks/:provider` | machine_public | not a UI button (API key / webhook / MCP transport) | 503 agent_disabled (kill-switch) |
 | `POST /admin/api/social/calendar/:id/move` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/settings/mcp` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
-| `POST /admin/settings/mcp/test` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
+| `POST /admin/settings/mcp/test` | mediated (connection_test) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/inbox/:id/reply` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/inbox/:id/status` | mediated (triage_status) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `PUT /admin/api/modules/:feature` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
@@ -372,7 +372,7 @@ Every mutating route of the Entrega 1 panel (E1 endpoint), the Entrega 2 path it
 | `POST /admin/plagiarism/check` | mediated (ai_generate) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/settings/content-providers/plagiarism/save` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/settings/content-providers/ai-writers/save` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
-| `POST /admin/settings/content-providers/ai-writers/test` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
+| `POST /admin/settings/content-providers/ai-writers/test` | mediated (connection_test) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/settings/content-providers/ai-writers/generate` | mediated (ai_generate) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/settings/content-providers/ai-writers/manual-draft` | mediated (ai_generate) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/api/seo/analyze` | mediated (ai_generate) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
@@ -391,7 +391,7 @@ Every mutating route of the Entrega 1 panel (E1 endpoint), the Entrega 2 path it
 | `POST /admin/settings/slack/save` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/settings/slack/test` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/settings/notifications/recipients` | mediated (settings_save) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
-| `POST /admin/settings/notifications/recipients/:id` | mediated (settings_save) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
+| `POST /admin/settings/notifications/recipients/:id` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/settings/notifications/recipients/:id/toggle` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/settings/notifications/recipients/:id/delete` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/settings/notifications/fallback` | mediated (settings_save) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
@@ -426,12 +426,12 @@ Every mutating route of the Entrega 1 panel (E1 endpoint), the Entrega 2 path it
 | `POST /admin/mailing-studio/ab/:slug/winner` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/omni/kit/:campaignId/to-review` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/omni/generate` | mediated (ai_generate) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
-| `POST /admin/omni/drafts/:id/edit` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
+| `POST /admin/omni/drafts/:id/edit` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/omni/drafts/:id/approve` | human_decision | is the human decision (approve/reject) | 503 agent_disabled (kill-switch) |
 | `POST /admin/omni/drafts/:id/delete` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/omni/drafts/:id/reschedule` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
-| `POST /admin/omni/drafts/:id/text` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
-| `POST /admin/omni/drafts/:id/image` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
+| `POST /admin/omni/drafts/:id/text` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
+| `POST /admin/omni/drafts/:id/image` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/omni/drafts/:id/upload` | mediated (upload) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/omni/schedule` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/wordpress-sites` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
@@ -443,12 +443,12 @@ Every mutating route of the Entrega 1 panel (E1 endpoint), the Entrega 2 path it
 | `POST /admin/grammar-config/test` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/api/grammar/check` | mediated (ai_generate) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/brand-voice` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
-| `POST /admin/brand-voice/:id` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
+| `POST /admin/brand-voice/:id` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/brand-voice/:id/toggle` | mediated (toggle_order) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/brand-voice/:id/delete` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/brand-voice/:id/analyze` | mediated (ai_generate) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/content-templates/create` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
-| `POST /admin/content-templates/:id/save` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
+| `POST /admin/content-templates/:id/save` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/content-templates/:id/delete` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/content-templates/:id/clone` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/content-templates/:id/test` | mediated (connection_test) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
@@ -458,7 +458,7 @@ Every mutating route of the Entrega 1 panel (E1 endpoint), the Entrega 2 path it
 | `POST /admin/geo/optimize` | mediated (ai_generate) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/api/geo/optimize` | mediated (ai_generate) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/settings/sgchat-mcp/save` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
-| `POST /admin/settings/sgchat-mcp/test` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
+| `POST /admin/settings/sgchat-mcp/test` | mediated (connection_test) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/extension/api-key/regenerate` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/extension/api-key/revoke` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/extension/test` | mediated (connection_test) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
@@ -522,16 +522,16 @@ Every mutating route of the Entrega 1 panel (E1 endpoint), the Entrega 2 path it
 | `POST /admin/integrations/crm/:id/delete` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/integrations/crm/:id/test` | mediated (connection_test) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/crm-mapping/:id/regenerate` | mediated (ai_generate) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
-| `POST /admin/crm-mapping/:id/accept-high` | mediated (settings_save) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
-| `POST /admin/crm-mapping/:id/save` | mediated (settings_save) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
+| `POST /admin/crm-mapping/:id/accept-high` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
+| `POST /admin/crm-mapping/:id/save` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/crm-mapping/:id/sample` | mediated (ai_generate) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
-| `POST /admin/crm-mapping/:id/sync-flags` | mediated (settings_save) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
+| `POST /admin/crm-mapping/:id/sync-flags` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/crm-mapping/:id/sync-now` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/crm-mapping/:id/pull-now` | mediated (pull_sync) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/integrations/crm/wizard` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/api/crm/leads` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/responsibles` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
-| `POST /admin/responsibles/:id` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
+| `POST /admin/responsibles/:id` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/responsibles/:id/toggle` | mediated (toggle_order) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/responsibles/:id/delete` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/telegram` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
@@ -555,7 +555,7 @@ Every mutating route of the Entrega 1 panel (E1 endpoint), the Entrega 2 path it
 | `POST /admin/api/coediting/cursor` | mediated (presence_lock) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/api/coediting/field` | mediated (presence_lock) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/tutorials` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
-| `POST /admin/tutorials/:id/edit` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
+| `POST /admin/tutorials/:id/edit` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/tutorials/:id/delete` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/api/tutorials/:id/progress` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/api/tutorials` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
@@ -568,7 +568,7 @@ Every mutating route of the Entrega 1 panel (E1 endpoint), the Entrega 2 path it
 | `POST /admin/ops/releases` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/ops/releases/:id/delete` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/competitors/create` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
-| `POST /admin/competitors/:id/edit` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
+| `POST /admin/competitors/:id/edit` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/competitors/:id/delete` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/competitors/:id/fetch` | mediated (pull_sync) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/competitors/:id/posts` | mediated (pull_sync) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
@@ -591,13 +591,13 @@ Every mutating route of the Entrega 1 panel (E1 endpoint), the Entrega 2 path it
 | `POST /admin/video-projects/:id/delete` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/video-projects/:id/save-asset` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/assets` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
-| `POST /admin/assets/:id` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
+| `POST /admin/assets/:id` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/assets/:id/delete` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
-| `POST /admin/assets/:id/relate` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
-| `POST /admin/assets/:id/unrelate/:relationId` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
+| `POST /admin/assets/:id/relate` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
+| `POST /admin/assets/:id/unrelate/:relationId` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/media/upload` | mediated (upload) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/drafts/new` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
-| `POST /admin/review/:id/attach-asset` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
+| `POST /admin/review/:id/attach-asset` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/audio-configs/save` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/audio-configs/:id/default` | mediated (toggle_order) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/audio-configs/:id/toggle` | mediated (toggle_order) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
@@ -605,7 +605,7 @@ Every mutating route of the Entrega 1 panel (E1 endpoint), the Entrega 2 path it
 | `POST /admin/audio-configs/:id/test` | mediated (connection_test) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/audio-jobs/create` | mediated (ai_generate) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/audio-jobs/:id/retry` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
-| `POST /admin/audio-jobs/:id/attach-project` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
+| `POST /admin/audio-jobs/:id/attach-project` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/audio-jobs/:id/delete` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/backups/save` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/backups/:id/delete` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
@@ -614,6 +614,7 @@ Every mutating route of the Entrega 1 panel (E1 endpoint), the Entrega 2 path it
 | `POST /admin/backups/:id/test` | mediated (connection_test) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/api/social-intel/insights/:id/dismiss` | mediated (toggle_order) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/api/social-intel/refresh` | mediated (pull_sync) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
+| `POST /admin/api/social-intel/predict` | mediated (ai_generate) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/api/social/inbox/fetch` | mediated (pull_sync) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/api/social/inbox/:id/status` | mediated (triage_status) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/api/social/inbox/:id/reply` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
@@ -621,7 +622,7 @@ Every mutating route of the Entrega 1 panel (E1 endpoint), the Entrega 2 path it
 | `POST /admin/saved-replies/:id/delete` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/api/social/health/check` | mediated (pull_sync) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/listening/queries` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
-| `POST /admin/listening/queries/:id` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
+| `POST /admin/listening/queries/:id` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/listening/queries/:id/delete` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/listening/queries/:id/toggle` | mediated (toggle_order) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/api/listening/sync` | mediated (pull_sync) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
@@ -629,7 +630,7 @@ Every mutating route of the Entrega 1 panel (E1 endpoint), the Entrega 2 path it
 | `POST /admin/api/listening/import` | mediated (upload) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/listening/queries/:id/import-csv` | mediated (upload) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/rss/create` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
-| `POST /admin/rss/:id/edit` | mediated (own_records) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
+| `POST /admin/rss/:id/edit` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |
 | `POST /admin/rss/:id/delete` | gated | HITL gate: proposal + exact diff, human approves, original handler once | 503 agent_disabled (kill-switch) |
 | `POST /admin/rss/:id/test` | mediated (connection_test) | MCP tool cowork.mediate_write before the handler | 503 agent_disabled (kill-switch) |
 | `POST /admin/rss/:id/process` | hitl_gated (unmapped) | HITL gate (unmapped write, fail-closed) | 503 agent_disabled (kill-switch) |

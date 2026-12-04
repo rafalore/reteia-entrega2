@@ -1,11 +1,10 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import {
-  db, getAllCampaigns, getSocialInboxItems, getSocialInboxItemById, updateSocialInboxItem, createSocialReply, updateSocialReplyStatus, getAccountCredentials, isSgChatAutoReplyEnabled, type PublicationChannel,
+  db, getAllCampaigns, getSocialInboxItems, getSocialInboxItemById, updateSocialInboxItem, createSocialReply, getAccountCredentials, type PublicationChannel,
 } from '../db';
 import { generateContent } from '../llm';
 import { getNetworkPerformance } from '../social-intel/engine';
-import { sendManualInboxReply } from '../inbox';
 import { guardCheckMcpTool } from '../guardrails';
 import {
   ACCOUNT_NETWORK_VALUES,
@@ -157,7 +156,6 @@ const toolArgumentSchemas = {
     platform: z.enum(socialNetworkValues as [string, ...string[]]),
     target_id: z.union([z.string(), z.number()]),
     text: z.string().min(1, 'El texto de la respuesta es obligatorio'),
-    auto_approve: z.boolean().optional(),
   }).strict(),
   get_account_credentials: z.object({
     platform: z.string().optional(),
@@ -368,7 +366,6 @@ function buildToolsList(allowedTools?: string[]) {
           platform: { type: 'string', enum: socialNetworkValues, description: 'Red social' },
           target_id: { type: 'string', description: 'ID interno o external_item_id del mensaje' },
           text: { type: 'string', description: 'Texto de la respuesta' },
-          auto_approve: { type: 'boolean', description: 'Aprobar automáticamente (requiere configuración explícita; default false)' },
         },
         required: ['platform', 'target_id', 'text'],
       },
@@ -1145,11 +1142,8 @@ async function executeTool(
     }
 
     case 'social_reply': {
-      const { platform, target_id, text, auto_approve: requestedAutoApprove } = args as z.infer<typeof toolArgumentSchemas.social_reply>;
-      // GNORM CW7 (exam rehearsal): an AI client can never self-approve an external message. auto_approve is
-      // honored only as a STANDING human authorization the owner turned on explicitly
-      // (COWORK_ALLOW_STANDING_APPROVAL=1 + channel auto-reply); otherwise the reply waits in the panel.
-      const auto_approve = requestedAutoApprove === true && process.env.COWORK_ALLOW_STANDING_APPROVAL === '1' ? true : undefined;
+      const { platform, target_id, text } = args as z.infer<typeof toolArgumentSchemas.social_reply>;
+      // An MCP client can never approve its own external message: the reply always waits for a human session in the panel.
       let item = getSocialInboxItemById(Number(target_id));
       if (!item) {
         const byExternal = db
@@ -1160,12 +1154,8 @@ async function executeTool(
       if (!item) {
         throw new Error('Inbox item no encontrado');
       }
-      if (auto_approve === true && !isSgChatAutoReplyEnabled(item.channel)) {
-        throw new Error(`auto_approve=true requiere que el canal ${item.channel} tenga SgChat auto-reply habilitado.`);
-      }
-
       // Gate único HITL: todas las respuestas pasan por social_replies.
-      const replyStatus = auto_approve === true ? 'approved' : 'pending_approval';
+      const replyStatus = 'pending_approval';
       const reply = createSocialReply({
         inbox_item_id: item.id,
         platform: item.channel,
@@ -1174,37 +1164,14 @@ async function executeTool(
       });
       updateSocialInboxItem(item.id, { status: 'pending_approval' });
 
-      let finalStatus = replyStatus;
-      let posted = false;
-      let note = auto_approve === true
-        ? 'Respuesta aprobada automáticamente. El canal debe tener conector de envío para publicar.'
-        : 'Respuesta de SgChat encolada como pending_approval. El humano la aprueba/edita/publica en el panel de Reteia.';
-
-      // Solo con auto_approve + auto-reply habilitado intentamos envío real.
-      // Hoy solo Google Business tiene conector de respuesta implementado.
-      if (auto_approve === true && item.channel === 'google_business') {
-        const sendResult = await sendManualInboxReply(item.id, text, null, 'sgchat');
-        if (sendResult.success && !sendResult.pendingManual) {
-          updateSocialReplyStatus(reply.id, 'posted');
-          updateSocialInboxItem(item.id, { status: 'replied' });
-          finalStatus = 'posted';
-          posted = true;
-          note = 'Respuesta aprobada automáticamente y enviada a Google Business.';
-        } else if (sendResult.success && sendResult.pendingManual) {
-          note = 'Respuesta aprobada automáticamente. Requiere envío manual (review no sincronizada o canal sin conector).';
-        } else {
-          updateSocialReplyStatus(reply.id, 'failed', { error_message: sendResult.error || 'No se pudo enviar automáticamente' });
-          finalStatus = 'failed';
-          note = `Respuesta aprobada automáticamente pero no se pudo enviar: ${sendResult.error || 'Error desconocido'}`;
-        }
-      }
+      const note = 'Respuesta de SgChat encolada como pending_approval. El humano la aprueba/edita/publica en el panel de Reteia.';
 
       return {
         ok: true,
         reply_id: reply.id,
-        status: finalStatus,
-        posted,
-        pending_manual: !posted && auto_approve !== true,
+        status: replyStatus,
+        posted: false,
+        pending_manual: true,
         note,
       };
     }

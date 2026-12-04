@@ -106,9 +106,15 @@ describe('generic HITL gate — review r2 (fail closed)', () => {
     const outside = app.routes.filter((r) => r.method === 'POST' && isGatedPath(concrete(r.path)) && !/^\/(admin|advocacy)\//.test(r.path)).map((r) => `${r.method} ${r.path}`);
     expect(outside).toEqual([]);
   });
-  it('HTTP DELETE is always gated (destructive): proposal first, nothing deleted', async () => {
-    const del = app.routes.find((r) => r.method === 'DELETE' && r.path.startsWith('/admin/'));
+  it('HTTP DELETE is always gated (destructive): a real DELETE on an admin route answers a 202 HITL card and the row is intact', async () => {
+    const del = app.routes.find((r) => r.method === 'DELETE' && r.path === '/admin/api/tutorials/:id');
     expect(del).toBeDefined();
+    const tid = Number(db.prepare("INSERT INTO video_tutorials (title, video_url, category, sort_order, is_active) VALUES ('GATE-DEL', 'https://example.com/v', 'general', 0, 1)").run().lastInsertRowid);
+    const r = await app.request(del!.path.replace(':id', String(tid)), { method: 'DELETE', headers: { Cookie: cookie, 'x-csrf-token': csrf, accept: 'application/json' } });
+    expect(r.status).toBe(202);
+    expect((await r.json()).proposal.proposal_id).toBeDefined();
+    expect(db.prepare('SELECT 1 FROM video_tutorials WHERE id = ?').get(tid)).toBeTruthy();
+    db.prepare('DELETE FROM video_tutorials WHERE id = ?').run(tid);
   });
   it('trailing slash never reaches a gated handler (Hono strict routing tripwire)', async () => {
     pub = newPub();

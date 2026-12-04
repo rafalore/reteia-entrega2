@@ -62,10 +62,12 @@ describe('A280 cross-tenant probe: tenant A never sees tenant B data (GNORM N47)
   it('no GET route by id or list page returns tenant B rows to tenant A', async () => {
     const paths = new Set<string>();
     for (const r of (app as unknown as { routes: Array<{ method: string; path: string }> }).routes) {
-      if (r.method !== 'GET' || !r.path.startsWith('/admin') || /\*|logout|export|download|\.csv|stream|sse|events/.test(r.path)) continue;
-      const params = r.path.match(/:\w+/g) ?? [];
+      // 1013 residual 2: export/download/csv by id are probed too (only long-lived streams are skipped);
+      // multi-param routes get every param set to tenant B's ids.
+      if (r.method !== 'GET' || !r.path.startsWith('/admin') || /\*|logout|stream|sse|events/.test(r.path)) continue;
+      const params = r.path.match(/:\w+(?:\{[^}]*\})?\??/g) ?? [];
       if (params.length === 0) paths.add(r.path);
-      else if (params.length === 1 && params[0] === ':id') for (const id of IDS[B]) paths.add(r.path.replace(':id', String(id)));
+      else for (const id of IDS[B]) paths.add(params.reduce((acc, prm) => acc.replace(prm, String(id)), r.path));
     }
     const leaks: string[] = [];
     for (const p of paths) {

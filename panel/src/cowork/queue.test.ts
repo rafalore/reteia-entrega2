@@ -43,12 +43,11 @@ describe('MCP writes are proposals; humans approve them from the queue', () => {
     expect(ok.status).toBe(302);
     expect((db.prepare("SELECT COUNT(*) n FROM drafts WHERE title = 'MCP-QUEUE-DRAFT'").get() as { n: number }).n).toBe(1);
   });
-  it('MCP social_reply with auto_approve=true still waits for a human (no standing authorization by default)', async () => {
-    delete process.env.COWORK_ALLOW_STANDING_APPROVAL;
+  it('MCP social_reply has no auto_approve: the argument is rejected and no reply is approved or even created', async () => {
     const item = Number(db.prepare("INSERT INTO social_inbox_items (channel, account_id, external_item_id, item_type, content, status, tenant_id) VALUES ('instagram', 1, 'queue-auto-1', 'comment', 'hola', 'unread', 'default')").run().lastInsertRowid);
     await (await rpc('tools/call', { name: 'social_reply', arguments: { platform: 'instagram', target_id: String(item), text: 'auto?', auto_approve: true } })).json();
     const row = db.prepare('SELECT status FROM social_replies WHERE inbox_item_id = ?').get(item) as { status: string } | null;
-    expect(row?.status).toBe('pending_approval');
+    expect(row ?? null).toBeNull();
     db.prepare('DELETE FROM social_replies WHERE inbox_item_id = ?').run(item);
     db.prepare('DELETE FROM social_inbox_items WHERE id = ?').run(item);
   });
