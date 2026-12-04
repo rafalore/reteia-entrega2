@@ -14,6 +14,11 @@ describe('INFORME_ENTREGA2 numbers are consistent', () => {
     const seen = new Map(tiers.map((m) => [m[1]!, Number(m[2])]));
     expect(seen.size).toBe(7);
     expect([...seen.values()].reduce((a, b) => a + b, 0)).toBe(total);
+    // C19-d4c315 (again): the tier TABLE rows must match the census line too.
+    for (const [k, v] of seen) {
+      const row = report.match(new RegExp('^\\| `' + k + '` \\| (?:\\*\\*)?(\\d+)', 'm'));
+      if (row) expect(Number(row[1]), `table row ${k}`).toBe(v);
+    }
   });
   it('every delivered skill is described in the report and the stated count matches', () => {
     const skills = readdirSync(join(ROOT, 'skills')).filter((d) => existsSync(join(ROOT, 'skills', d, 'SKILL.md')));

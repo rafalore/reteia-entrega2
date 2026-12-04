@@ -48,7 +48,7 @@ El primer paso fue una **auditoría exhaustiva y automatizada** de la tabla de r
 | `human_decision` | 12 | Botones de aprobar/rechazar en colas de revisión: **son** el paso de aprobación humana de un flujo existente; se median y trazan como toda escritura. |
 | `mediated` | 208 | Escrituras de bajo riesgo en clases nombradas de solo creación/lectura: la herramienta MCP `cowork.mediate_write` decide antes del handler; traza antes/después. |
 | `hitl_gated` | 227 | Escrituras sin clase nombrada (credenciales, proveedores, usuarios, facturación...): compuerta HITL por defecto (fail-closed). |
-| `machine_public` | 14 | Rutas públicas de máquina, según la clasificación del ratchet. |
+| `machine_public` | 13 | Rutas públicas de máquina, según la clasificación del ratchet. |
 | `exempt` | 10 | Entradas exentas, según la clasificación del ratchet. |
 
 La propiedad más importante del ratchet es que **solo puede bajar**: al migrar un botón se actualiza el censo con `bun run scripts/cowork-ratchet.ts --update`, y el conteo de ciegos queda clavado en cero. Esto convierte a "Zero Blind Buttons" en una invariante de regresión continua y no en una afirmación declarativa: cualquier ruta nueva que escriba sin pasar por el agente rompe el build.
