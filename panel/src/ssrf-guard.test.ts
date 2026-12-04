@@ -274,6 +274,9 @@ describe('SSRF_ALLOW_PRIVATE_HOSTS precise opt-in (1013 R19 hardening)', () => {
       expect(await isUrlAllowed('http://127.0.0.1:4322/')).toBe(false);
       delete process.env.SSRF_ALLOW_PRIVATE_HOSTS;
       expect(await isUrlAllowed('http://192.168.200.2:11434/api/tags')).toBe(false);
+      // the blanket ALLOW_PRIVATE_IPS=true is ignored in production
+      process.env.ALLOW_PRIVATE_IPS = 'true';
+      expect(await isUrlAllowed('http://169.254.169.254/latest/meta-data/')).toBe(false);
     } finally {
       process.env.NODE_ENV = prev.n;
       if (prev.a === undefined) delete process.env.ALLOW_PRIVATE_IPS; else process.env.ALLOW_PRIVATE_IPS = prev.a;

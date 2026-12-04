@@ -1488,7 +1488,8 @@ async function resolveAllowedTarget(url: string, resolve: UrlResolver): Promise<
   }
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
 
-  if (process.env.ALLOW_PRIVATE_IPS === 'true') return 'unpinned';
+  // 1013 R19 residual: the blanket opt-out is IGNORED in production (use SSRF_ALLOW_PRIVATE_HOSTS there).
+  if (process.env.ALLOW_PRIVATE_IPS === 'true' && process.env.NODE_ENV !== 'production') return 'unpinned';
   if (process.env.NODE_ENV === 'test') return 'unpinned';
 
   const hostname = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');

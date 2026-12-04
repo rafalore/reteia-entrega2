@@ -546,7 +546,7 @@ export async function callByokProvider(
 
   const ssrfError = await assertUrlAllowed(url);
   if (ssrfError) {
-    return { ok: false, text: '', model: input.model, error: `${ssrfError} Si usás un endpoint de tu red local, configurá ALLOW_PRIVATE_IPS=true en el servidor.` };
+    return { ok: false, text: '', model: input.model, error: `${ssrfError} Si usás un endpoint de tu red local, configurá SSRF_ALLOW_PRIVATE_HOSTS=<host> en el servidor (ALLOW_PRIVATE_IPS solo fuera de producción).` };
   }
 
   const controller = new AbortController();
